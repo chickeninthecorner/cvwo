@@ -10,7 +10,10 @@ import (
 
 func hashPassword(password string) (string, error) {
 	bytes, err := bcrypt.GenerateFromPassword([]byte(password), 10)
-	return string(bytes), fmt.Errorf("hashPassword: %w", err)
+	if err != nil {
+		return "", fmt.Errorf("hashPassword: %w", err)
+	}
+	return string(bytes), nil
 }
 
 func isPasswordHash(password string, hash string) bool {
