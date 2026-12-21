@@ -1,66 +1,16 @@
 import { Link } from 'react-router-dom'
 import { useState } from "react"
 import { Typography } from '@mui/material'
+import type { CommentResponse, CommentData } from '../utils/comment';
+import { unpackComments } from '../utils/comment';
 
 interface CommentBoxProps {
 	commentData: CommentData;
 	depth: number;
 }
 
-interface ProfileResponse {
-    id: number;
-    username: string;
-    rating: number;
-    createdAt: string;
-}
-
-interface ProfileData {
-    id: number;
-    username: string;
-    rating: number;
-    createdAt: Date;
-}
-
-interface CommentResponse {
-	id: number;
-	profile: ProfileResponse;
-    createdAt: string;
-    body: string;
-	replyCount: number;
-    replies: CommentResponse[];
-}
-
 interface MessageResponse {
 	message: string
-}
-
-interface CommentData {
-	id: number;
-	profile: ProfileData;
-	createdAt: Date;
-	body: string;
-	replyCount: number;
-    replies: CommentData[];
-}
-
-function unpackProfile(profile: ProfileResponse): ProfileData {
-    return {
-        id: profile.id,
-        username: profile.username,
-        rating: profile.rating,
-        createdAt: new Date(profile.createdAt),
-    }
-}
-
-function unpackComments(comments: CommentResponse[]): CommentData[] {
-	return comments.map((comment) => ({
-		id: comment.id,
-		profile: unpackProfile(comment.profile),
-		body: comment.body,
-		createdAt: new Date(comment.createdAt),
-		replyCount: comment.replyCount,
-        replies: unpackComments(comment.replies),
-	}));
 }
 
 export default function CommentBox(props: CommentBoxProps) {

@@ -3,79 +3,13 @@ import { Typography } from '@mui/material'
 import CommentBox from "../components/CommentBox.tsx"
 import { Link } from 'react-router-dom'
 import { useParams } from "react-router-dom"
+import type { PostResponse, PostData } from '../utils/post'
+import { unpackComments } from '../utils/comment'
+import { unpackProfile } from '../utils/profile'
 
-interface ProfileResponse {
-    id: number;
-    username: string;
-    rating: number;
-    createdAt: string;
-}
-
-interface ProfileData {
-    id: number;
-    username: string;
-    rating: number;
-    createdAt: Date;
-}
-
-interface PostResponse {
-    id: number;
-	profile: ProfileResponse
-    title: string;
-    body: string;
-    createdAt: string;
-	comments: CommentResponse[];
-}
-
-interface CommentResponse {
-	id: number;
-	profile: ProfileResponse;
-    createdAt: string;
-    body: string;
-	replyCount: number;
-    replies: CommentResponse[];
-}
 
 interface MessageResponse {
 	message: string
-}
-
-interface CommentData {
-    id: number;
-	profile: ProfileData;
-	createdAt: Date;
-	body: string;
-	replyCount: number;
-    replies: CommentData[];
-}
-
-interface PostData {
-    id: number;
-	profile: ProfileData;
-    title: string;
-    body: string;
-    createdAt: Date;
-	comments: Array<CommentData>;
-}
-
-function unpackProfile(profile: ProfileResponse): ProfileData {
-    return {
-        id: profile.id,
-        username: profile.username,
-        rating: profile.rating,
-        createdAt: new Date(profile.createdAt),
-    }
-}
-
-function unpackComments(comments: CommentResponse[]): CommentData[] {
-	return comments.map((comment) => ({
-		id: comment.id,
-		profile: unpackProfile(comment.profile),
-		body: comment.body,
-		createdAt: new Date(comment.createdAt),
-		replyCount: comment.replyCount,
-        replies: unpackComments(comment.replies),
-	}));
 }
 
 export default function PostPage() {

@@ -1,0 +1,31 @@
+import { unpackProfile } from "./profile";
+import type { ProfileData, ProfileResponse } from "./profile";
+
+export interface CommentResponse {
+	id: number;
+	profile: ProfileResponse;
+    createdAt: string;
+    body: string;
+	replyCount: number;
+    replies: CommentResponse[];
+}
+
+export interface CommentData {
+	id: number;
+	profile: ProfileData;
+	createdAt: Date;
+	body: string;
+	replyCount: number;
+    replies: CommentData[];
+}
+
+export function unpackComments(comments: CommentResponse[]): CommentData[] {
+	return comments.map((comment) => ({
+		id: comment.id,
+		profile: unpackProfile(comment.profile),
+		body: comment.body,
+		createdAt: new Date(comment.createdAt),
+		replyCount: comment.replyCount,
+        replies: unpackComments(comment.replies),
+	}));
+}
