@@ -2,44 +2,64 @@ import { Link } from 'react-router-dom'
 import { useState } from "react"
 import { Typography } from '@mui/material'
 
-interface CommentData {
-	id: number;
-	userId: number;
-	username: string;
-	createdAt: Date;
-	body: string;
-	replyCount: number;
-    replies: CommentData[];
-}
-
 interface CommentBoxProps {
 	commentData: CommentData;
 	depth: number;
 }
 
+interface ProfileResponse {
+    id: number;
+    username: string;
+    rating: number;
+    createdAt: string;
+}
+
+interface ProfileData {
+    id: number;
+    username: string;
+    rating: number;
+    createdAt: Date;
+}
+
 interface CommentResponse {
 	id: number;
-	userId: number;
-    username: string;
+	profile: ProfileResponse;
     createdAt: string;
     body: string;
 	replyCount: number;
-	replies: CommentResponse[];
+    replies: CommentResponse[];
 }
 
 interface MessageResponse {
 	message: string
 }
 
+interface CommentData {
+	id: number;
+	profile: ProfileData;
+	createdAt: Date;
+	body: string;
+	replyCount: number;
+    replies: CommentData[];
+}
+
+function unpackProfile(profile: ProfileResponse): ProfileData {
+    return {
+        id: profile.id,
+        username: profile.username,
+        rating: profile.rating,
+        createdAt: new Date(profile.createdAt),
+    }
+}
+
 function unpackComments(comments: CommentResponse[]): CommentData[] {
-	return comments.map((comment: CommentResponse) => ({
+	return comments.map((comment) => ({
 		id: comment.id,
-		userId: comment.userId,
-		username: comment.username,
+		profile: unpackProfile(comment.profile),
 		body: comment.body,
 		createdAt: new Date(comment.createdAt),
 		replyCount: comment.replyCount,
-		replies: unpackComments(comment.replies)
+        replies: unpackComments(comment.replies),
 	}));
 }
 
@@ -78,7 +98,7 @@ export default function CommentBox(props: CommentBoxProps) {
 	return (
 		<div className={className}>
 			<Typography variant='caption'>
-                Posted by <Link to={`/users/${commentData.userId}`}>{commentData.username}</Link> at {commentData.createdAt.toTimeString()}
+                Posted by <Link to={`/users/${commentData.profile.id}`}>{commentData.profile.username}</Link> at {commentData.createdAt.toTimeString()}
             </Typography>
             <Typography variant='body1'>
 				{commentData.body}

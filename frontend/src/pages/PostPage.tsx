@@ -4,9 +4,23 @@ import CommentBox from "../components/CommentBox.tsx"
 import { Link } from 'react-router-dom'
 import { useParams } from "react-router-dom"
 
-interface PostResponse {
-	userId: number;
+interface ProfileResponse {
+    id: number;
     username: string;
+    rating: number;
+    createdAt: string;
+}
+
+interface ProfileData {
+    id: number;
+    username: string;
+    rating: number;
+    createdAt: Date;
+}
+
+interface PostResponse {
+    id: number;
+	profile: ProfileResponse
     title: string;
     body: string;
     createdAt: string;
@@ -15,8 +29,7 @@ interface PostResponse {
 
 interface CommentResponse {
 	id: number;
-	userId: number;
-    username: string;
+	profile: ProfileResponse;
     createdAt: string;
     body: string;
 	replyCount: number;
@@ -28,9 +41,8 @@ interface MessageResponse {
 }
 
 interface CommentData {
-	id: number;
-	userId: number;
-	username: string;
+    id: number;
+	profile: ProfileData;
 	createdAt: Date;
 	body: string;
 	replyCount: number;
@@ -38,19 +50,27 @@ interface CommentData {
 }
 
 interface PostData {
-	userId: number;
-    username: string;
+    id: number;
+	profile: ProfileData;
     title: string;
     body: string;
     createdAt: Date;
 	comments: Array<CommentData>;
 }
 
+function unpackProfile(profile: ProfileResponse): ProfileData {
+    return {
+        id: profile.id,
+        username: profile.username,
+        rating: profile.rating,
+        createdAt: new Date(profile.createdAt),
+    }
+}
+
 function unpackComments(comments: CommentResponse[]): CommentData[] {
 	return comments.map((comment) => ({
 		id: comment.id,
-		userId: comment.userId,
-		username: comment.username,
+		profile: unpackProfile(comment.profile),
 		body: comment.body,
 		createdAt: new Date(comment.createdAt),
 		replyCount: comment.replyCount,
@@ -80,8 +100,8 @@ export default function PostPage() {
 			const data = await response.json() as PostResponse;
 
             setPostData({
-				userId: data.userId,
-                username: data.username,
+                id: data.id,
+				profile: unpackProfile(data.profile),
                 title: data.title,
                 body: data.body,
                 createdAt: new Date(data.createdAt),
@@ -112,7 +132,7 @@ export default function PostPage() {
         <div className="body">
             <Typography variant='h2'>{postData.title}</Typography>
             <Typography variant='caption'>
-                Posted by <Link to={`/users/${postData.userId}`}>{postData.username}</Link> at {postData.createdAt.toTimeString()}
+                Posted by <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link> at {postData.createdAt.toTimeString()}
             </Typography>
             <Typography variant='body1' gutterBottom={true}>
                 {postData.body}
