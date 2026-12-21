@@ -141,7 +141,7 @@ export default function PostPage() {
                 Comments
             </Typography>
 			{
-				postData.comments.map((comment, index) => <CommentBox key={index} commentData={comment} depth={0}/>)
+				postData.comments.map((comment, _) => <CommentBox key={comment.id} commentData={comment} depth={0}/>)
 			}
         </div>
     );

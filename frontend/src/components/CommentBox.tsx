@@ -106,10 +106,8 @@ export default function CommentBox(props: CommentBoxProps) {
 			{errorMsg !== null && <p>{errorMsg}</p>}
 			{(commentData.replyCount > commentData.replies.length) && <button onClick={() => fetchReplies()}>Load more replies</button>}
 			{
-				commentData.replies.map((comment, index) => 
-					<>
-						<CommentBox key={index} commentData={comment} depth={props.depth + 1}/>
-					</>
+				commentData.replies.map((comment, _) => 
+					<CommentBox key={comment.id} commentData={comment} depth={props.depth + 1}/>
 				)
 			}
 		</div>
