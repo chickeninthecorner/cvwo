@@ -5,7 +5,7 @@ CREATE TABLE comments (
 	user_id INT, /*allow null for deletions*/
 	created_at TIMESTAMPTZ DEFAULT now() NOT NULL,
 	body VARCHAR(500), /*allow null for deletions*/
-	replies INT DEFAULT 0
+	reply_count INT DEFAULT 0
 );
 
 INSERT INTO comments (
@@ -27,7 +27,7 @@ INSERT INTO comments (
 VALUES (1, 1, 'This is an older comment!');
 
 
-UPDATE comments SET replies = 1 WHERE id = 1;
+UPDATE comments SET reply_count = 1 WHERE id = 1;
 INSERT INTO comments (
 	post_id,
 	parent_id,
@@ -35,7 +35,7 @@ INSERT INTO comments (
 	body)
 VALUES (1, 1, 1, 'This is a REPLY!');
 
-UPDATE comments SET replies = 1 WHERE id = 4;
+UPDATE comments SET reply_count = 1 WHERE id = 4;
 INSERT INTO comments (
 	post_id,
 	parent_id,
@@ -43,7 +43,7 @@ INSERT INTO comments (
 	body)
 VALUES (1, 4, 1, 'This is another REPLY!');
 
-UPDATE comments SET replies = 2 WHERE id = 1;
+UPDATE comments SET reply_count = 2 WHERE id = 1;
 INSERT INTO comments (
 	post_id,
 	parent_id,

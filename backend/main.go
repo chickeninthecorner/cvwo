@@ -288,7 +288,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 
 	// === Get comments
 	rows, err := pool.Query(r.Context(),
-		"SELECT comments.id, users.id, comments.created_at, body, replies FROM comments INNER JOIN users ON comments.user_id = users.id WHERE post_id = ($1) AND parent_id IS NULL ORDER BY comments.created_at DESC", postID)
+		"SELECT comments.id, users.id, comments.created_at, body, reply_count FROM comments INNER JOIN users ON comments.user_id = users.id WHERE post_id = ($1) AND parent_id IS NULL ORDER BY comments.created_at DESC", postID)
 	if err != nil {
 		slog.Error("Error querying database", "err", err)
 		writeMessage(w, "Error querying database", http.StatusInternalServerError)
@@ -353,7 +353,7 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 	// === Get replies
 	var resBody []Comment
 	rows, err := pool.Query(r.Context(),
-		"SELECT comments.id, users.id, comments.created_at, body, replies FROM comments INNER JOIN users ON comments.user_id = users.id WHERE parent_id = ($1) ORDER BY comments.created_at DESC", commentID)
+		"SELECT comments.id, users.id, comments.created_at, body, reply_count FROM comments INNER JOIN users ON comments.user_id = users.id WHERE parent_id = ($1) ORDER BY comments.created_at DESC", commentID)
 	if err != nil {
 		slog.Error("error querying database", "err", err)
 		writeMessage(w, "error querying database", http.StatusInternalServerError)
