@@ -44,7 +44,7 @@ type Comment struct {
 	Replies    []Comment `json:"replies"`
 }
 
-type PostData struct {
+type Post struct {
 	UserID     int       `json:"userId"`
 	Username   string    `json:"username"`
 	CreatedAt  time.Time `json:"createdAt"`
@@ -52,6 +52,13 @@ type PostData struct {
 	Title      string    `json:"title"`
 	Body       string    `json:"body"`
 	Comments   []Comment `json:"comments"`
+}
+
+type User struct {
+	ID        int       `json:"id"`
+	Username  string    `json:"username"`
+	Rating    int       `json:"rating"`
+	CreatedAt time.Time `json:"createdAt"`
 }
 
 func main() {
@@ -72,6 +79,7 @@ func main() {
 	mux.HandleFunc("/api/protected", handleProtected)
 	mux.HandleFunc("/api/posts/{postID}", handlePosts)
 	mux.HandleFunc("/api/comments/{commentID}/replies", handleCommentReplies)
+	mux.HandleFunc("/api/users/{userID}", handleUsers)
 
 	log.Fatal(http.ListenAndServe(":8080", mux))
 }
@@ -151,6 +159,15 @@ func handleRegister(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleLogin(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173") // cannot be * if we allow credentials
+	w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+	w.Header().Set("Access-Control-Allow-Credentials", "true")
+
+	if r.Method != http.MethodPost {
+		return
+	}
+
 	// === Read JSON response
 	byteData, _ := io.ReadAll(r.Body)
 
@@ -226,18 +243,18 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 		&authorID)
 	if err != nil {
 		slog.Error("Error querying database", "err", err)
-		writeMessage(w, "Error querying database", http.StatusBadRequest)
+		writeMessage(w, "Error querying database", http.StatusInternalServerError)
 		return
 	}
 
-	var resBody PostData
+	var resBody Post
 
 	// === Get post author username
 	err = pool.QueryRow(r.Context(), "SELECT id, username FROM users WHERE id = ($1)", authorID).Scan(
 		&resBody.UserID, &resBody.Username)
 	if err != nil {
 		slog.Error("Error querying database", "err", err)
-		writeMessage(w, "Error querying database", http.StatusBadRequest)
+		writeMessage(w, "Error querying database", http.StatusInternalServerError)
 		return
 	}
 
@@ -247,7 +264,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 		&resBody.CreatedAt, &resBody.ActivityAt, &resBody.Title, &resBody.Body)
 	if err != nil {
 		slog.Error("Error querying database", "err", err)
-		writeMessage(w, "Error querying database", http.StatusBadRequest)
+		writeMessage(w, "Error querying database", http.StatusInternalServerError)
 		return
 	}
 
@@ -255,8 +272,8 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	rows, err := pool.Query(r.Context(),
 		"SELECT comments.id, users.id, username, comments.created_at, body, replies FROM comments INNER JOIN users ON comments.user_id = users.id WHERE post_id = ($1) AND parent_id IS NULL ORDER BY comments.created_at DESC", postID)
 	if err != nil {
-		slog.Error("error querying database", "err", err)
-		writeMessage(w, "error querying database", http.StatusBadRequest)
+		slog.Error("Error querying database", "err", err)
+		writeMessage(w, "Error querying database", http.StatusInternalServerError)
 		return
 	}
 	defer rows.Close()
@@ -264,8 +281,8 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var comment Comment
 		if err := rows.Scan(&comment.ID, &comment.UserID, &comment.Username, &comment.CreatedAt, &comment.Body, &comment.ReplyCount); err != nil {
-			slog.Error("error scanning row", "err", err)
-			writeMessage(w, "error querying database", http.StatusBadRequest)
+			slog.Error("Error scanning row", "err", err)
+			writeMessage(w, "Error querying database", http.StatusInternalServerError)
 			return
 		}
 		// temp
@@ -314,7 +331,7 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 		"SELECT comments.id, users.id, username, comments.created_at, body, replies FROM comments INNER JOIN users ON comments.user_id = users.id WHERE parent_id = ($1) ORDER BY comments.created_at DESC", commentID)
 	if err != nil {
 		slog.Error("error querying database", "err", err)
-		writeMessage(w, "error querying database", http.StatusBadRequest)
+		writeMessage(w, "error querying database", http.StatusInternalServerError)
 		return
 	}
 	defer rows.Close()
@@ -322,8 +339,8 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var comment Comment
 		if err := rows.Scan(&comment.ID, &comment.UserID, &comment.Username, &comment.CreatedAt, &comment.Body, &comment.ReplyCount); err != nil {
-			slog.Error("error scanning row", "err", err)
-			writeMessage(w, "error querying database", http.StatusBadRequest)
+			slog.Error("Error scanning row", "err", err)
+			writeMessage(w, "Error querying database", http.StatusInternalServerError)
 			return
 		}
 		// TODO
@@ -337,6 +354,42 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rows.Close()
+
+	// === Encode in JSON
+	marshalledResBody, err := json.Marshal(resBody)
+	if err != nil {
+		slog.Error("Error marshalling response body", "err", err)
+		writeMessage(w, "Error marshalling response body", http.StatusInternalServerError)
+		return
+	}
+
+	// === Respond
+	w.Header().Set("Content-Type", "application/json")
+	_, err = w.Write(marshalledResBody)
+	if err != nil {
+		slog.Warn("Error writing response", "err", err)
+		return
+	}
+}
+
+func handleUsers(w http.ResponseWriter, r *http.Request) {
+	userID, err := authorize(r)
+
+	// TODO: users should be able to get a limited profile of other users
+	if err != nil || r.PathValue("userID") != fmt.Sprintf("%d", userID) {
+		writeMessage(w, err.Error(), http.StatusUnauthorized)
+		return
+	}
+
+	// === Get profile
+	var resBody User
+	err = pool.QueryRow(r.Context(), "SELECT id, username, rating, created_at FROM users WHERE id = ($1)", userID).
+		Scan(&resBody.ID, &resBody.Username, &resBody.Rating, &resBody.CreatedAt)
+	if err != nil {
+		slog.Error("Error querying database", "err", err)
+		writeMessage(w, "Error querying database", http.StatusInternalServerError)
+		return
+	}
 
 	// === Encode in JSON
 	marshalledResBody, err := json.Marshal(resBody)
