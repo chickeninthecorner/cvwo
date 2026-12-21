@@ -364,7 +364,7 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var userID int
 		var comment Comment
-		if err := rows.Scan(&comment.ID, userID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount); err != nil {
+		if err := rows.Scan(&comment.ID, &userID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount); err != nil {
 			slog.Error("Error scanning row", "err", err)
 			writeMessage(w, "Error querying database", http.StatusInternalServerError)
 			return
