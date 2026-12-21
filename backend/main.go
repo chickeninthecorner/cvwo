@@ -9,6 +9,7 @@ import (
 	"log"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -118,6 +119,38 @@ func getProfile(r *http.Request, id int) (Profile, error) {
 	if err != nil {
 		return result, err
 	}
+
+	return result, nil
+}
+
+func getPostDetails(r *http.Request, id int) (Post, error) {
+	// Gets post information without comments, useful for preview in home page
+
+	var result Post
+	result.ID = id
+
+	// === Get post author user id
+	var authorID int
+	err := pool.QueryRow(r.Context(), "SELECT user_id FROM posts WHERE id = ($1)", id).Scan(
+		&authorID)
+	if err != nil {
+		return result, err
+	}
+
+	// === Get post author profile
+	result.Profile, err = getProfile(r, authorID)
+	if err != nil {
+		return result, err
+	}
+
+	// === Get post details
+	err = pool.QueryRow(r.Context(),
+		"SELECT created_at, activity_at, title, body FROM posts WHERE id = ($1)", id).Scan(
+		&result.CreatedAt, &result.ActivityAt, &result.Title, &result.Body)
+	if err != nil {
+		return result, err
+	}
+
 	return result, nil
 }
 
@@ -245,44 +278,18 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	postID := r.PathValue("postID")
-
-	// === Get post author user id
-	var authorID int
-	err := pool.QueryRow(r.Context(), "SELECT user_id FROM posts WHERE id = ($1)", postID).Scan(
-		&authorID)
+	postID, err := strconv.Atoi(r.PathValue("postID"))
 	if err != nil {
-		slog.Error("Error querying database", "err", err)
-		writeMessage(w, "Error querying database", http.StatusInternalServerError)
-		return
-	}
-
-	var resBody Post
-
-	// === Get post author username
-	// err = pool.QueryRow(r.Context(), "SELECT id, username FROM users WHERE id = ($1)", authorID).Scan(
-	// 	&resBody.UserID, &resBody.Username)
-	// if err != nil {
-	// 	slog.Error("Error querying database", "err", err)
-	// 	writeMessage(w, "Error querying database", http.StatusInternalServerError)
-	// 	return
-	// }
-
-	// == Get post author profile
-	resBody.Profile, err = getProfile(r, authorID)
-	if err != nil {
-		slog.Error("Error querying database", "err", err)
-		writeMessage(w, "Error querying database", http.StatusInternalServerError)
+		slog.Error("Error parsing path value", "err", err)
+		writeMessage(w, "Error parsing path value", http.StatusInternalServerError)
 		return
 	}
 
 	// === Get post details
-	err = pool.QueryRow(r.Context(),
-		"SELECT created_at, activity_at, title, body FROM posts WHERE id = ($1)", postID).Scan(
-		&resBody.CreatedAt, &resBody.ActivityAt, &resBody.Title, &resBody.Body)
+	resBody, err := getPostDetails(r, postID)
 	if err != nil {
-		slog.Error("Error querying database", "err", err)
-		writeMessage(w, "Error querying database", http.StatusInternalServerError)
+		slog.Error("Error getting post details", "err", err)
+		writeMessage(w, "Error getting post details", http.StatusInternalServerError)
 		return
 	}
 
