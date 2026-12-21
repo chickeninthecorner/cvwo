@@ -34,6 +34,13 @@ var pool *pgxpool.Pool
 var authError = errors.New("Unauthorized")
 var expiredError = errors.New("Session expired")
 
+type Profile struct {
+	ID        int       `json:"id"`
+	Username  string    `json:"username"`
+	Rating    int       `json:"rating"`
+	CreatedAt time.Time `json:"createdAt"`
+}
+
 type Comment struct {
 	ID         int       `json:"id"`
 	UserID     int       `json:"userId"`
@@ -52,13 +59,6 @@ type Post struct {
 	Title      string    `json:"title"`
 	Body       string    `json:"body"`
 	Comments   []Comment `json:"comments"`
-}
-
-type User struct {
-	ID        int       `json:"id"`
-	Username  string    `json:"username"`
-	Rating    int       `json:"rating"`
-	CreatedAt time.Time `json:"createdAt"`
 }
 
 func main() {
@@ -376,7 +376,7 @@ func handleUsers(w http.ResponseWriter, r *http.Request) {
 	userID, err := authorize(r)
 
 	// === Get profile
-	var resBody User
+	var resBody Profile
 	err = pool.QueryRow(r.Context(), "SELECT id, username, rating, created_at FROM users WHERE id = ($1)", userID).
 		Scan(&resBody.ID, &resBody.Username, &resBody.Rating, &resBody.CreatedAt)
 	if err != nil {
