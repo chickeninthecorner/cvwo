@@ -1,0 +1,52 @@
+CREATE TABLE comments (
+	id BIGSERIAL PRIMARY KEY NOT NULL,
+	post_id INT NOT NULL,
+	parent_id INT,
+	user_id INT, /*allow null for deletions*/
+	created_at TIMESTAMPTZ DEFAULT now() NOT NULL,
+	body VARCHAR(500), /*allow null for deletions*/
+	replies INT DEFAULT 0
+);
+
+INSERT INTO comments (
+	post_id,
+	user_id,
+	body)
+VALUES (1, 1, 'This is a comment!');
+
+INSERT INTO comments (
+	post_id,
+	user_id,
+	body)
+VALUES (1, 1, 'This is a newer comment!');
+
+INSERT INTO comments (
+	post_id,
+	user_id,
+	body)
+VALUES (1, 1, 'This is an older comment!');
+
+
+UPDATE comments SET replies = 1 WHERE id = 1;
+INSERT INTO comments (
+	post_id,
+	parent_id,
+	user_id,
+	body)
+VALUES (1, 1, 1, 'This is a REPLY!');
+
+UPDATE comments SET replies = 1 WHERE id = 4;
+INSERT INTO comments (
+	post_id,
+	parent_id,
+	user_id,
+	body)
+VALUES (1, 4, 1, 'This is another REPLY!');
+
+UPDATE comments SET replies = 2 WHERE id = 1;
+INSERT INTO comments (
+	post_id,
+	parent_id,
+	user_id,
+	body)
+VALUES (1, 1, 1, 'This is a REPLY!');
