@@ -128,26 +128,17 @@ func getPostDetails(r *http.Request, id int) (Post, error) {
 	// Gets post information without comments, useful for preview in home page
 
 	var result Post
-	result.ID = id
 
-	// === Get post author user id
-	var authorID int
-	err := pool.QueryRow(r.Context(), "SELECT user_id FROM posts WHERE id = ($1)", id).Scan(
-		&authorID)
-	if err != nil {
-		return result, fmt.Errorf("getPostDetails: %w", err)
-	}
-
-	// === Get post author profile
-	result.Profile, err = getProfile(r, authorID)
-	if err != nil {
-		return result, fmt.Errorf("getPostDetails: %w", err)
-	}
-
-	// === Get post details
-	err = pool.QueryRow(r.Context(),
-		"SELECT created_at, activity_at, title, body, comment_count FROM posts WHERE id = ($1)", id).Scan(
-		&result.CreatedAt, &result.ActivityAt, &result.Title, &result.Body, &result.CommentCount)
+	err := pool.QueryRow(r.Context(), `
+		SELECT 	posts.id, users.id, users.username, users.rating,
+				posts.created_at, posts.activity_at, posts.title, posts.body,
+				posts.comment_count
+		FROM users
+		INNER JOIN posts ON users.id = posts.user_id
+		WHERE posts.id = ($1);`, id).
+		Scan(&result.ID, &result.Profile.ID, &result.Profile.Username, &result.Profile.Rating,
+			&result.CreatedAt, &result.ActivityAt, &result.Title, &result.Body,
+			&result.CommentCount)
 	if err != nil {
 		return result, fmt.Errorf("getPostDetails: %w", err)
 	}
