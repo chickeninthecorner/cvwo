@@ -412,15 +412,18 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleUsers(w http.ResponseWriter, r *http.Request) {
-	userID := r.PathValue("userID")
+	userID, err := strconv.Atoi(r.PathValue("userID"))
+	if err != nil {
+		slog.Error("Error parsing path value", "err", err)
+		writeMessage(w, "Error parsing path value", http.StatusInternalServerError)
+		return
+	}
 
 	// === Get profile
-	var resBody Profile
-	err := pool.QueryRow(r.Context(), "SELECT id, username, rating, created_at FROM users WHERE id = ($1)", userID).
-		Scan(&resBody.ID, &resBody.Username, &resBody.Rating, &resBody.CreatedAt)
+	resBody, err := getProfile(r, userID)
 	if err != nil {
-		slog.Error("Error querying database", "err", err)
-		writeMessage(w, "Error querying database", http.StatusInternalServerError)
+		slog.Error("Error getting profile", "err", err)
+		writeMessage(w, "Error getting profile", http.StatusInternalServerError)
 		return
 	}
 
