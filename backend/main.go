@@ -375,12 +375,6 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 func handleUsers(w http.ResponseWriter, r *http.Request) {
 	userID, err := authorize(r)
 
-	// TODO: users should be able to get a limited profile of other users
-	if err != nil || r.PathValue("userID") != fmt.Sprintf("%d", userID) {
-		writeMessage(w, err.Error(), http.StatusUnauthorized)
-		return
-	}
-
 	// === Get profile
 	var resBody User
 	err = pool.QueryRow(r.Context(), "SELECT id, username, rating, created_at FROM users WHERE id = ($1)", userID).
