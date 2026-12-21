@@ -6,6 +6,7 @@ import './index.css'
 import HomePage from './pages/HomePage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PostPage from './pages/PostPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
 
 const router = createBrowserRouter([
     {
@@ -16,6 +17,10 @@ const router = createBrowserRouter([
     {
         path: '/posts/:id',
         element: <PostPage/>,
+    },
+    {
+        path: '/login',
+        element: <LoginPage/>
     }
 ]);
 
