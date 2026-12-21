@@ -3,13 +3,14 @@ package main
 import (
 	"crypto/rand"
 	"encoding/base64"
+	"fmt"
 
 	"golang.org/x/crypto/bcrypt"
 )
 
 func hashPassword(password string) (string, error) {
 	bytes, err := bcrypt.GenerateFromPassword([]byte(password), 10)
-	return string(bytes), err
+	return string(bytes), fmt.Errorf("hashPassword: %w", err)
 }
 
 func isPasswordHash(password string, hash string) bool {
@@ -20,5 +21,8 @@ func isPasswordHash(password string, hash string) bool {
 func generateToken(length int) (string, error) {
 	bytes := make([]byte, length)
 	_, err := rand.Read(bytes)
-	return base64.URLEncoding.EncodeToString(bytes), err
+	if err != nil {
+		return "", fmt.Errorf("generateToken: %w", err)
+	}
+	return base64.URLEncoding.EncodeToString(bytes), nil
 }

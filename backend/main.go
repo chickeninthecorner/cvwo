@@ -117,7 +117,7 @@ func getProfile(r *http.Request, id int) (Profile, error) {
 	err := pool.QueryRow(r.Context(), "SELECT id, username, rating, created_at FROM users WHERE id = ($1)", id).
 		Scan(&result.ID, &result.Username, &result.Rating, &result.CreatedAt)
 	if err != nil {
-		return result, err
+		return result, fmt.Errorf("getProfile: %w", err)
 	}
 
 	return result, nil
@@ -134,13 +134,13 @@ func getPostDetails(r *http.Request, id int) (Post, error) {
 	err := pool.QueryRow(r.Context(), "SELECT user_id FROM posts WHERE id = ($1)", id).Scan(
 		&authorID)
 	if err != nil {
-		return result, err
+		return result, fmt.Errorf("getPostDetails: %w", err)
 	}
 
 	// === Get post author profile
 	result.Profile, err = getProfile(r, authorID)
 	if err != nil {
-		return result, err
+		return result, fmt.Errorf("getPostDetails: %w", err)
 	}
 
 	// === Get post details
@@ -148,20 +148,25 @@ func getPostDetails(r *http.Request, id int) (Post, error) {
 		"SELECT created_at, activity_at, title, body FROM posts WHERE id = ($1)", id).Scan(
 		&result.CreatedAt, &result.ActivityAt, &result.Title, &result.Body)
 	if err != nil {
-		return result, err
+		return result, fmt.Errorf("getPostDetails: %w", err)
 	}
 
 	return result, nil
 }
 
-func writeMessage(w http.ResponseWriter, message string, statusCode int) {
+func writeMessage(w http.ResponseWriter, message string, statusCode int) error {
 	w.WriteHeader(statusCode)
 
 	resBody := ErrorResponseBody{Message: message}
 	marshalledResBody, _ := json.Marshal(resBody)
 
 	w.Header().Set("Content-Type", "application/json")
-	w.Write(marshalledResBody)
+	_, err := w.Write(marshalledResBody)
+	if err != nil {
+		return fmt.Errorf("writeMessage: %w", err)
+	}
+
+	return nil
 }
 
 func handleRegister(w http.ResponseWriter, r *http.Request) {
@@ -175,7 +180,7 @@ func handleRegister(w http.ResponseWriter, r *http.Request) {
 	var count int
 	err := pool.QueryRow(r.Context(), "SELECT COUNT(*) FROM users WHERE username = ($1)", reqBody.Username).Scan(&count)
 	if err != nil {
-		slog.Error("Error querying database", "err", err)
+		slog.Error("handleRegister error", "err", err)
 		writeMessage(w, "Error registering", http.StatusInternalServerError)
 		return
 	}
@@ -187,13 +192,13 @@ func handleRegister(w http.ResponseWriter, r *http.Request) {
 	// === Write to database
 	hashedPassword, err := hashPassword(reqBody.Password)
 	if err != nil {
-		slog.Error("Error hashing password", "err", err)
+		slog.Error("handleRegister error", "err", err)
 		writeMessage(w, "Error registering", http.StatusInternalServerError)
 		return
 	}
 	_, err = pool.Exec(r.Context(), "INSERT INTO users (username, password_hash) VALUES ($1, $2);", reqBody.Username, hashedPassword)
 	if err != nil {
-		slog.Error("Error inserting password to database", "err", err)
+		slog.Error("handleRegister error", "err", err)
 		writeMessage(w, "Error registering", http.StatusInternalServerError)
 		return
 	}
@@ -252,7 +257,7 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 		userID, sessionToken, csrfToken, time.Now().Add(24*time.Hour))
 	if err != nil {
 		writeMessage(w, "Error logging in", http.StatusInternalServerError)
-		slog.Error("Error inserting session to database", "err", err)
+		slog.Error("handleLogin error", "err", err)
 		return
 	}
 
@@ -262,7 +267,7 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 func handleProtected(w http.ResponseWriter, r *http.Request) {
 	userID, err := authorize(r)
 	if err != nil {
-		writeMessage(w, err.Error(), http.StatusUnauthorized)
+		writeMessage(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
 
@@ -280,7 +285,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 
 	postID, err := strconv.Atoi(r.PathValue("postID"))
 	if err != nil {
-		slog.Error("Error parsing path value", "err", err)
+		slog.Error("handlePosts error", "err", err)
 		writeMessage(w, "Error parsing path value", http.StatusInternalServerError)
 		return
 	}
@@ -288,7 +293,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	// === Get post details
 	resBody, err := getPostDetails(r, postID)
 	if err != nil {
-		slog.Error("Error getting post details", "err", err)
+		slog.Error("handlePosts error", "err", err)
 		writeMessage(w, "Error getting post details", http.StatusInternalServerError)
 		return
 	}
@@ -297,8 +302,8 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	rows, err := pool.Query(r.Context(),
 		"SELECT comments.id, users.id, comments.created_at, body, reply_count FROM comments INNER JOIN users ON comments.user_id = users.id WHERE post_id = ($1) AND parent_id IS NULL ORDER BY comments.created_at DESC", postID)
 	if err != nil {
-		slog.Error("Error querying database", "err", err)
-		writeMessage(w, "Error querying database", http.StatusInternalServerError)
+		slog.Error("handlePosts error", "err", err)
+		writeMessage(w, "Error getting comments", http.StatusInternalServerError)
 		return
 	}
 	defer rows.Close()
@@ -307,14 +312,14 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 		var userID int
 		var comment Comment
 		if err := rows.Scan(&comment.ID, &userID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount); err != nil {
-			slog.Error("Error scanning row", "err", err)
-			writeMessage(w, "Error querying database", http.StatusInternalServerError)
+			slog.Error("handlePosts error", "err", err)
+			writeMessage(w, "Error getting comments", http.StatusInternalServerError)
 			return
 		}
 		comment.Profile, err = getProfile(r, userID)
 		if err != nil {
-			slog.Error("Error querying database", "err", err)
-			writeMessage(w, "Error querying database", http.StatusInternalServerError)
+			slog.Error("handlePosts error", "err", err)
+			writeMessage(w, "Error getting comments", http.StatusInternalServerError)
 			return
 		}
 		// temp
@@ -324,7 +329,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := rows.Err(); err != nil {
-		slog.Error("error reading rows", "err", err)
+		slog.Error("handlePosts error", "err", err)
 		return
 	}
 	rows.Close()
@@ -332,18 +337,14 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	// === Encode in JSON
 	marshalledResBody, err := json.Marshal(resBody)
 	if err != nil {
-		slog.Error("Error marshalling response body", "err", err)
-		writeMessage(w, "Error marshalling response body", http.StatusInternalServerError)
+		slog.Error("handlePosts error", "err", err)
+		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
 		return
 	}
 
 	// === Respond
 	w.Header().Set("Content-Type", "application/json")
-	_, err = w.Write(marshalledResBody)
-	if err != nil {
-		slog.Warn("Error writing response", "err", err)
-		return
-	}
+	w.Write(marshalledResBody)
 }
 
 func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
@@ -362,8 +363,8 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 	rows, err := pool.Query(r.Context(),
 		"SELECT comments.id, users.id, comments.created_at, body, reply_count FROM comments INNER JOIN users ON comments.user_id = users.id WHERE parent_id = ($1) ORDER BY comments.created_at DESC", commentID)
 	if err != nil {
-		slog.Error("error querying database", "err", err)
-		writeMessage(w, "error querying database", http.StatusInternalServerError)
+		slog.Error("handleCommentReplies error", "err", err)
+		writeMessage(w, "Error getting replies", http.StatusInternalServerError)
 		return
 	}
 	defer rows.Close()
@@ -372,14 +373,14 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 		var userID int
 		var comment Comment
 		if err := rows.Scan(&comment.ID, &userID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount); err != nil {
-			slog.Error("Error scanning row", "err", err)
-			writeMessage(w, "Error querying database", http.StatusInternalServerError)
+			slog.Error("handleCommentReplies error", "err", err)
+			writeMessage(w, "Error getting replies", http.StatusInternalServerError)
 			return
 		}
 		comment.Profile, err = getProfile(r, userID)
 		if err != nil {
-			slog.Error("Error querying database", "err", err)
-			writeMessage(w, "Error querying database", http.StatusInternalServerError)
+			slog.Error("handleCommentReplies error", "err", err)
+			writeMessage(w, "Error getting replies", http.StatusInternalServerError)
 			return
 		}
 		// TODO
@@ -389,7 +390,8 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := rows.Err(); err != nil {
-		slog.Error("error reading rows", "err", err)
+		slog.Error("handleCommentReplies error", "err", err)
+		writeMessage(w, "Error getting replies", http.StatusInternalServerError)
 		return
 	}
 	rows.Close()
@@ -397,24 +399,20 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 	// === Encode in JSON
 	marshalledResBody, err := json.Marshal(resBody)
 	if err != nil {
-		slog.Error("Error marshalling response body", "err", err)
-		writeMessage(w, "Error marshalling response body", http.StatusInternalServerError)
+		slog.Error("handleCommentReplies error", "err", err)
+		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
 		return
 	}
 
 	// === Respond
 	w.Header().Set("Content-Type", "application/json")
 	_, err = w.Write(marshalledResBody)
-	if err != nil {
-		slog.Warn("Error writing response", "err", err)
-		return
-	}
 }
 
 func handleUsers(w http.ResponseWriter, r *http.Request) {
 	userID, err := strconv.Atoi(r.PathValue("userID"))
 	if err != nil {
-		slog.Error("Error parsing path value", "err", err)
+		slog.Error("handleUsers error", "err", err)
 		writeMessage(w, "Error parsing path value", http.StatusInternalServerError)
 		return
 	}
@@ -422,7 +420,7 @@ func handleUsers(w http.ResponseWriter, r *http.Request) {
 	// === Get profile
 	resBody, err := getProfile(r, userID)
 	if err != nil {
-		slog.Error("Error getting profile", "err", err)
+		slog.Error("handleUsers error", "err", err)
 		writeMessage(w, "Error getting profile", http.StatusInternalServerError)
 		return
 	}
@@ -430,16 +428,12 @@ func handleUsers(w http.ResponseWriter, r *http.Request) {
 	// === Encode in JSON
 	marshalledResBody, err := json.Marshal(resBody)
 	if err != nil {
-		slog.Error("Error marshalling response body", "err", err)
-		writeMessage(w, "Error marshalling response body", http.StatusInternalServerError)
+		slog.Error("handleUsers error", "err", err)
+		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
 		return
 	}
 
 	// === Respond
 	w.Header().Set("Content-Type", "application/json")
-	_, err = w.Write(marshalledResBody)
-	if err != nil {
-		slog.Warn("Error writing response", "err", err)
-		return
-	}
+	w.Write(marshalledResBody)
 }
