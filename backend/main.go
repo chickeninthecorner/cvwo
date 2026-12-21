@@ -43,8 +43,7 @@ type Profile struct {
 
 type Comment struct {
 	ID         int       `json:"id"`
-	UserID     int       `json:"userId"`
-	Username   string    `json:"username"`
+	Profile    Profile   `json:"profile"`
 	CreatedAt  time.Time `json:"createdAt"`
 	Body       string    `json:"body"`
 	ReplyCount int       `json:"replyCount"`
@@ -52,8 +51,8 @@ type Comment struct {
 }
 
 type Post struct {
-	UserID     int       `json:"userId"`
-	Username   string    `json:"username"`
+	ID         int       `json:"id"`
+	Profile    Profile   `json:"profile"`
 	CreatedAt  time.Time `json:"createdAt"`
 	ActivityAt time.Time `json:"activityAt"`
 	Title      string    `json:"title"`
@@ -109,6 +108,17 @@ func authorize(r *http.Request) (int, error) {
 	}
 
 	return userID, nil
+}
+
+func getProfile(r *http.Request, id int) (Profile, error) {
+	var result Profile
+
+	err := pool.QueryRow(r.Context(), "SELECT id, username, rating, created_at FROM users WHERE id = ($1)", id).
+		Scan(&result.ID, &result.Username, &result.Rating, &result.CreatedAt)
+	if err != nil {
+		return result, err
+	}
+	return result, nil
 }
 
 func writeMessage(w http.ResponseWriter, message string, statusCode int) {
@@ -250,8 +260,16 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	var resBody Post
 
 	// === Get post author username
-	err = pool.QueryRow(r.Context(), "SELECT id, username FROM users WHERE id = ($1)", authorID).Scan(
-		&resBody.UserID, &resBody.Username)
+	// err = pool.QueryRow(r.Context(), "SELECT id, username FROM users WHERE id = ($1)", authorID).Scan(
+	// 	&resBody.UserID, &resBody.Username)
+	// if err != nil {
+	// 	slog.Error("Error querying database", "err", err)
+	// 	writeMessage(w, "Error querying database", http.StatusInternalServerError)
+	// 	return
+	// }
+
+	// == Get post author profile
+	resBody.Profile, _ = getProfile(r, authorID)
 	if err != nil {
 		slog.Error("Error querying database", "err", err)
 		writeMessage(w, "Error querying database", http.StatusInternalServerError)
@@ -270,7 +288,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 
 	// === Get comments
 	rows, err := pool.Query(r.Context(),
-		"SELECT comments.id, users.id, username, comments.created_at, body, replies FROM comments INNER JOIN users ON comments.user_id = users.id WHERE post_id = ($1) AND parent_id IS NULL ORDER BY comments.created_at DESC", postID)
+		"SELECT comments.id, users.id, comments.created_at, body, replies FROM comments INNER JOIN users ON comments.user_id = users.id WHERE post_id = ($1) AND parent_id IS NULL ORDER BY comments.created_at DESC", postID)
 	if err != nil {
 		slog.Error("Error querying database", "err", err)
 		writeMessage(w, "Error querying database", http.StatusInternalServerError)
@@ -279,9 +297,16 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 
 	for rows.Next() {
+		var userID int
 		var comment Comment
-		if err := rows.Scan(&comment.ID, &comment.UserID, &comment.Username, &comment.CreatedAt, &comment.Body, &comment.ReplyCount); err != nil {
+		if err := rows.Scan(&comment.ID, &userID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount); err != nil {
 			slog.Error("Error scanning row", "err", err)
+			writeMessage(w, "Error querying database", http.StatusInternalServerError)
+			return
+		}
+		comment.Profile, err = getProfile(r, userID)
+		if err != nil {
+			slog.Error("Error querying database", "err", err)
 			writeMessage(w, "Error querying database", http.StatusInternalServerError)
 			return
 		}
@@ -328,7 +353,7 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 	// === Get replies
 	var resBody []Comment
 	rows, err := pool.Query(r.Context(),
-		"SELECT comments.id, users.id, username, comments.created_at, body, replies FROM comments INNER JOIN users ON comments.user_id = users.id WHERE parent_id = ($1) ORDER BY comments.created_at DESC", commentID)
+		"SELECT comments.id, users.id, comments.created_at, body, replies FROM comments INNER JOIN users ON comments.user_id = users.id WHERE parent_id = ($1) ORDER BY comments.created_at DESC", commentID)
 	if err != nil {
 		slog.Error("error querying database", "err", err)
 		writeMessage(w, "error querying database", http.StatusInternalServerError)
@@ -337,9 +362,16 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 
 	for rows.Next() {
+		var userID int
 		var comment Comment
-		if err := rows.Scan(&comment.ID, &comment.UserID, &comment.Username, &comment.CreatedAt, &comment.Body, &comment.ReplyCount); err != nil {
+		if err := rows.Scan(&comment.ID, userID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount); err != nil {
 			slog.Error("Error scanning row", "err", err)
+			writeMessage(w, "Error querying database", http.StatusInternalServerError)
+			return
+		}
+		comment.Profile, err = getProfile(r, userID)
+		if err != nil {
+			slog.Error("Error querying database", "err", err)
 			writeMessage(w, "Error querying database", http.StatusInternalServerError)
 			return
 		}
@@ -373,11 +405,11 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleUsers(w http.ResponseWriter, r *http.Request) {
-	userID, err := authorize(r)
+	userID := r.PathValue("userID")
 
 	// === Get profile
 	var resBody Profile
-	err = pool.QueryRow(r.Context(), "SELECT id, username, rating, created_at FROM users WHERE id = ($1)", userID).
+	err := pool.QueryRow(r.Context(), "SELECT id, username, rating, created_at FROM users WHERE id = ($1)", userID).
 		Scan(&resBody.ID, &resBody.Username, &resBody.Rating, &resBody.CreatedAt)
 	if err != nil {
 		slog.Error("Error querying database", "err", err)
