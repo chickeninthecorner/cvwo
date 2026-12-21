@@ -7,6 +7,7 @@ export interface PostResponse {
     title: string;
     body: string;
     createdAt: string;
+	commentCount: number;
 	comments: CommentResponse[];
 }
 
@@ -16,5 +17,6 @@ export interface PostData {
     title: string;
     body: string;
     createdAt: Date;
+	commentCount: number;
 	comments: CommentData[];
 }

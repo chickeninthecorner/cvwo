@@ -1,10 +1,11 @@
 CREATE TABLE posts (
 	id BIGSERIAL PRIMARY KEY NOT NULL,
 	user_id INT,  /*allow null for deletions*/
-	created_at TIMESTAMPTZ DEFAULT now() NOT NULL,
-	activity_at TIMESTAMPTZ DEFAULT now() NOT NULL,
 	title VARCHAR(50) NOT NULL,
-	body VARCHAR(500) /*allow null for deletions*/
+	body VARCHAR(500), /*allow null for deletions*/
+	comment_count INT DEFAULT 0 NOT NULL,
+	created_at TIMESTAMPTZ DEFAULT now() NOT NULL,
+	activity_at TIMESTAMPTZ DEFAULT now() NOT NULL
 );
 
 INSERT INTO posts (

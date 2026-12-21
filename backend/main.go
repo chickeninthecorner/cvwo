@@ -52,13 +52,14 @@ type Comment struct {
 }
 
 type Post struct {
-	ID         int       `json:"id"`
-	Profile    Profile   `json:"profile"`
-	CreatedAt  time.Time `json:"createdAt"`
-	ActivityAt time.Time `json:"activityAt"`
-	Title      string    `json:"title"`
-	Body       string    `json:"body"`
-	Comments   []Comment `json:"comments"`
+	ID           int       `json:"id"`
+	Profile      Profile   `json:"profile"`
+	CreatedAt    time.Time `json:"createdAt"`
+	ActivityAt   time.Time `json:"activityAt"`
+	Title        string    `json:"title"`
+	Body         string    `json:"body"`
+	CommentCount int       `json:"commentCount"`
+	Comments     []Comment `json:"comments"`
 }
 
 func main() {
@@ -145,8 +146,8 @@ func getPostDetails(r *http.Request, id int) (Post, error) {
 
 	// === Get post details
 	err = pool.QueryRow(r.Context(),
-		"SELECT created_at, activity_at, title, body FROM posts WHERE id = ($1)", id).Scan(
-		&result.CreatedAt, &result.ActivityAt, &result.Title, &result.Body)
+		"SELECT created_at, activity_at, title, body, comment_count FROM posts WHERE id = ($1)", id).Scan(
+		&result.CreatedAt, &result.ActivityAt, &result.Title, &result.Body, &result.CommentCount)
 	if err != nil {
 		return result, fmt.Errorf("getPostDetails: %w", err)
 	}

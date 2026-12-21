@@ -39,6 +39,7 @@ export default function PostPage() {
                 title: data.title,
                 body: data.body,
                 createdAt: new Date(data.createdAt),
+                commentCount: data.commentCount,
 				comments: unpackComments(data.comments),
             });
         } catch (error) {
@@ -72,7 +73,7 @@ export default function PostPage() {
                 {postData.body}
             </Typography>
 			<Typography variant='h4'>
-                Comments
+                Comments ({postData.commentCount})
             </Typography>
 			{
 				postData.comments.map((comment, _) => <CommentBox key={comment.id} commentData={comment} depth={0}/>)
