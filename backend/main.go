@@ -269,7 +269,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	// }
 
 	// == Get post author profile
-	resBody.Profile, _ = getProfile(r, authorID)
+	resBody.Profile, err = getProfile(r, authorID)
 	if err != nil {
 		slog.Error("Error querying database", "err", err)
 		writeMessage(w, "Error querying database", http.StatusInternalServerError)
