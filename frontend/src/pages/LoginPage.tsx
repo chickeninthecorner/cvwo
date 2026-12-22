@@ -1,7 +1,9 @@
 import { Typography, TextField, Stack, Button, Alert, Box} from "@mui/material"
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useContext } from "react";
+import { AuthContext } from "../App";
 import React from "react";
+import { unpackProfile, type ProfileResponse } from "../utils/profile";
 
 interface Credentials {
 	username: string;
@@ -13,17 +15,24 @@ interface MessageResponse {
 }
 
 export default function LoginPage() {
+	const [_, setAuthProfile] = useContext(AuthContext);
+
 	const [credentials, setCredentials] = useState<Credentials>({username: "", password: ""})
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 	const [isOk, setIsOk] = useState<boolean>(false); // temp
 	const navigate = useNavigate();
-
+	
 	const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setCredentials({...credentials, password: e.target.value});
 	}
 
 	const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setCredentials({...credentials, username: e.target.value});
+	}
+
+	// Not sure if this is the best way to handle it, fix later
+	if (setAuthProfile == null) {
+		throw new Error("Missing AuthContext provider")
 	}
 
 	const handleLogin = async () => {
@@ -40,12 +49,16 @@ export default function LoginPage() {
                 },
             );
 
-			const data = await response.json() as MessageResponse;
 			if (!response.ok) {
-				throw new Error(data.message);
+				const err = (await response.json()) as MessageResponse;
+				throw new Error(err.message);
 			}
+
+			const data = await response.json() as ProfileResponse;
+
 			setIsOk(true);
 			setErrorMsg(null);
+			setAuthProfile(unpackProfile(data));
 			
 			setTimeout(() => navigate("/"), 3000);
 		} 
