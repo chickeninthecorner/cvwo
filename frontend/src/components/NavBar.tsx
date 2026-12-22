@@ -47,11 +47,14 @@ export default function NavBar() {
 			<AppBar>
 				<Container maxWidth="xl">
 					<Toolbar>
-						<Typography variant="h6" sx={{fontWeight: "bold", paddingRight: 3}}>Dog Forums</Typography>
+						<Typography variant="h5" sx={{fontWeight: "bold", paddingRight: 3}}>Dog Forums</Typography>
 						<Button variant="text" sx={buttonSx} onClick={() => navigate('/')}>Home</Button>
 						<Button variant="text" sx={buttonSx} onClick={() => navigate('/posts')}>Posts</Button>
+						{authProfile !== null && <Button variant="text" sx={buttonSx} onClick={() => navigate(`/users/${authProfile.id}`)}>{authProfile.username}</Button>}
 						{authProfile === null && <Button variant="text" sx={{...buttonSx, marginLeft: 'auto'}} onClick={() => navigate('/login')}>Login</Button>}
-						{authProfile !== null && <Button variant="text" sx={{...buttonSx, marginLeft: 'auto'}} onClick={() => handleLogout()}>Log out</Button>}
+						{authProfile !== null && <>
+							<Button variant="text" sx={{...buttonSx, marginLeft: 'auto'}} onClick={() => handleLogout()}>Log out</Button>
+						</>}
 					</Toolbar>
 				</Container>
 			</AppBar>
