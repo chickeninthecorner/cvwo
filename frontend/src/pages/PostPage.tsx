@@ -60,7 +60,8 @@ export default function PostPage() {
         <div className="body">
             <Typography variant='h2'>{postData.title}</Typography>
             <Typography variant='caption'>
-                Posted by <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link> at {postData.createdAt.toTimeString()}
+                Posted by <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link> at {postData.createdAt.toTimeString()} 
+                Last activity at {postData.activityAt.toTimeString()}
             </Typography>
             <Typography variant='body1' gutterBottom={true}>
                 {postData.body}
