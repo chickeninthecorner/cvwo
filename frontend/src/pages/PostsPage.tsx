@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react"
 import { Typography } from '@mui/material'
-import type { PostResponse, PostData } from '../utils/post.ts'
-import { unpackPosts } from "../utils/post.ts"
-import PostBox from "../components/PostBox.tsx"
-
-interface MessageResponse {
-	message: string
-}
+import { unpackPosts } from "../utils/post.js"
+import PostBox from "../components/PostBox.js"
+import type { MessageResponse } from "../utils/message.js"
+import type { PostResponse, PostData } from '../utils/post.js'
 
 export default function PostPage() {
     const [postsData, setPostsData] = useState<PostData[] | null>(null);

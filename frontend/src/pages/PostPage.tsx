@@ -1,17 +1,11 @@
 import { useEffect, useState } from "react"
+import { useParams, Link } from "react-router-dom"
 import { Typography } from '@mui/material'
-import CommentBox from "../components/CommentBox.tsx"
-import { Link } from 'react-router-dom'
-import { useParams } from "react-router-dom"
-import type { PostResponse, PostData } from '../utils/post'
-import { unpackComments } from '../utils/comment'
-import { unpackProfile } from '../utils/profile'
 import { unpackPost } from "../utils/post"
-import { getConvenientElapsedString } from "../utils/date.ts"
-
-interface MessageResponse {
-	message: string
-}
+import { getConvenientElapsedString } from "../utils/date"
+import CommentBox from "../components/CommentBox"
+import type { MessageResponse } from "../utils/message"
+import type { PostResponse, PostData } from '../utils/post'
 
 export default function PostPage() {
     const { id } = useParams<{ id: string }>();

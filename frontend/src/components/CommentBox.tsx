@@ -1,17 +1,14 @@
 import { Link } from 'react-router-dom'
-import { useState } from "react"
+import { useState } from 'react'
 import { Typography, Box, Button } from '@mui/material'
-import type { CommentResponse, CommentData } from '../utils/comment';
-import { unpackComments } from '../utils/comment';
-import { getConvenientElapsedString } from '../utils/date';
+import { unpackComments } from '../utils/comment.js';
+import { getConvenientElapsedString } from '../utils/date.js';
+import type { MessageResponse } from '../utils/message.js';
+import type { CommentResponse, CommentData } from '../utils/comment.js';
 
 interface CommentBoxProps {
 	commentData: CommentData;
 	depth: number;
-}
-
-interface MessageResponse {
-	message: string
 }
 
 export default function CommentBox(props: CommentBoxProps) {

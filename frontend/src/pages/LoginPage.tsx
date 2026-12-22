@@ -1,17 +1,14 @@
-import { Typography, TextField, Stack, Button, Alert, Box} from "@mui/material"
+import { useState, useContext} from "react";
 import { useNavigate } from "react-router-dom";
-import { useState, useContext } from "react";
-import { AuthContext } from "../App";
-import React from "react";
-import { unpackProfile, type ProfileResponse } from "../utils/profile";
+import { Typography, TextField, Stack, Button, Alert, Box } from "@mui/material"
+import { AuthContext } from "../App.js";
+import { unpackProfile } from "../utils/profile.js";
+import type { MessageResponse } from "../utils/message.js";
+import type { ProfileResponse } from "../utils/profile.js";
 
 interface Credentials {
 	username: string;
 	password: string;
-}
-
-interface MessageResponse {
-	message: string;
 }
 
 export default function LoginPage() {

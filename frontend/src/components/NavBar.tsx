@@ -1,7 +1,7 @@
-import { AppBar, Button, Container, Toolbar, Typography, Box } from "@mui/material";
+import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { useContext, useEffect } from "react";
-import { AuthContext } from "../App";
+import { AppBar, Button, Container, Toolbar, Typography } from "@mui/material";
+import { AuthContext } from "../App.js";
 
 export default function NavBar() {
 	const navigate = useNavigate() 

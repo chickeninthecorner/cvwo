@@ -3,19 +3,17 @@ import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom'
 import './index.css'
 import { Box } from '@mui/material'
 
-import HomePage from './pages/HomePage.jsx'
-import NotFoundPage from './pages/NotFoundPage.jsx'
-import PostPage from './pages/PostPage.jsx'
-import PostsPage from './pages/PostsPage.jsx'
-import LoginPage from './pages/LoginPage.jsx'
+import HomePage from './pages/HomePage.js'
+import NotFoundPage from './pages/NotFoundPage.js'
+import PostPage from './pages/PostPage.js'
+import PostsPage from './pages/PostsPage.js'
+import LoginPage from './pages/LoginPage.js'
 import UserPage from './pages/UserPage.js'
 import NavBar from './components/NavBar.js'
-
-import { unpackProfile, type ProfileData, type ProfileResponse } from './utils/profile.js'
-
-interface MessageResponse {
-	message: string
-}
+import { getCookie } from './utils/cookies.js'
+import { unpackProfile } from './utils/profile.js'
+import type { ProfileData, ProfileResponse } from './utils/profile.js'
+import type { MessageResponse } from './utils/message.js'
 
 // Not sure if this is the best way to handle it, fix later
 export const AuthContext = createContext<[null | ProfileData, null | React.Dispatch<React.SetStateAction<ProfileData | null>>]>([null, null]);
@@ -54,23 +52,6 @@ const router = createBrowserRouter([
         ],
     }
 ]);
-
-// copied from w3 schools
-function getCookie(cname: string) {
-    let name = cname + "=";
-    let decodedCookie = decodeURIComponent(document.cookie);
-    let ca = decodedCookie.split(';');
-    for(let i = 0; i <ca.length; i++) {
-        let c = ca[i];
-        while (c.charAt(0) == ' ') {
-            c = c.substring(1);
-        }
-        if (c.indexOf(name) == 0) {
-            return c.substring(name.length, c.length);
-        }
-    }
-    return "";
-}
 
 export default function App() {
 

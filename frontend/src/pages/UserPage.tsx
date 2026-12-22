@@ -1,13 +1,10 @@
 import { useState, useEffect } from "react"
 import { useParams } from "react-router-dom";
 import { Typography } from "@mui/material"
-import type { ProfileResponse, ProfileData } from "../utils/profile";
-import { unpackProfile } from "../utils/profile";
-import { getConvenientElapsedString } from "../utils/date";
-
-interface MessageResponse {
-	message: string
-}
+import { unpackProfile } from "../utils/profile.js";
+import { getConvenientElapsedString } from "../utils/date.js";
+import type { MessageResponse } from "../utils/message.js";
+import type { ProfileResponse, ProfileData } from "../utils/profile.js";
 
 export default function UserPage() {
 	const { id } = useParams<{ id: string }>();

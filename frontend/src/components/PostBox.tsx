@@ -1,8 +1,7 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate} from 'react-router-dom'
 import { Typography, Button, Box } from '@mui/material'
-import { useNavigate } from 'react-router-dom';
-import type { PostData } from '../utils/post';
-import { getConvenientElapsedString } from '../utils/date';
+import { getConvenientElapsedString } from '../utils/date.js';
+import type { PostData } from '../utils/post.js';
 
 interface PostBoxProps {
 	postData: PostData;
