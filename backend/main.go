@@ -147,12 +147,12 @@ func getPostDetails(r *http.Request, id int) (Post, error) {
 }
 
 func writeMessage(w http.ResponseWriter, message string, statusCode int) error {
+	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
 
 	resBody := ErrorResponseBody{Message: message}
 	marshalledResBody, _ := json.Marshal(resBody)
 
-	w.Header().Set("Content-Type", "application/json")
 	_, err := w.Write(marshalledResBody)
 	if err != nil {
 		return fmt.Errorf("writeMessage: %w", err)
