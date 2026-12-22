@@ -82,7 +82,7 @@ func main() {
 	mux.HandleFunc("/api/posts/{postID}", handlePosts)
 	mux.HandleFunc("/api/comments/{commentID}/replies", handleCommentReplies)
 	mux.HandleFunc("/api/users/{userID}", handleUsers)
-	// mux.HandleFunc("/api/authprofile", handleAuthProfile)
+	mux.HandleFunc("/api/authprofile", handleAuthProfile)
 
 	log.Fatal(http.ListenAndServe(":8080", mux))
 }
@@ -502,6 +502,45 @@ func handleUsers(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		slog.Error("handleUsers error", "err", err)
 		writeMessage(w, "Error getting profile", http.StatusInternalServerError)
+		return
+	}
+
+	// === Encode in JSON
+	marshalledResBody, err := json.Marshal(resBody)
+	if err != nil {
+		slog.Error("handleUsers error", "err", err)
+		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
+		return
+	}
+
+	// === Respond
+	w.Write(marshalledResBody)
+}
+
+func handleAuthProfile(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
+	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token")
+	w.Header().Set("Access-Control-Allow-Credentials", "true")
+
+	if r.Method != http.MethodGet {
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+
+	// === Authenticate and get ID
+	userID, err := authorize(r)
+	if err != nil {
+		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
+		return
+	}
+
+	// === Get profile
+	resBody, err := getProfile(r.Context(), userID)
+	if err != nil {
+		slog.Error("handleAuthProfile error", "err", err)
+		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
 		return
 	}
 
