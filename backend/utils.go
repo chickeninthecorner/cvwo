@@ -29,3 +29,11 @@ func generateToken(length int) (string, error) {
 	}
 	return base64.URLEncoding.EncodeToString(bytes), nil
 }
+
+func truncateRunes(str string, length int) string {
+	runes := []rune(str)
+	if len(runes) > length {
+		return string(runes[:length-3]) + "..."
+	}
+	return str
+}

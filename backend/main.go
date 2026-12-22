@@ -78,6 +78,7 @@ func main() {
 	mux.HandleFunc("/api/register", handleRegister)
 	mux.HandleFunc("/api/login", handleLogin)
 	mux.HandleFunc("/api/protected", handleProtected)
+	mux.HandleFunc("/api/posts", handlePostsNoID)
 	mux.HandleFunc("/api/posts/{postID}", handlePosts)
 	mux.HandleFunc("/api/comments/{commentID}/replies", handleCommentReplies)
 	mux.HandleFunc("/api/users/{userID}", handleUsers)
@@ -347,6 +348,58 @@ func handlePostsNoID(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		return
 	}
+
+	// === Get posts
+	var resBody []Post
+
+	rows, err := pool.Query(r.Context(), `
+		SELECT 	posts.id, users.id, users.username, users.rating,
+				posts.created_at, posts.activity_at, posts.title, posts.body,
+				posts.comment_count
+		FROM users
+		INNER JOIN posts ON posts.user_id = users.id
+		ORDER BY posts.created_at DESC`)
+	if err != nil {
+		slog.Error("handlePostsNoID error", "err", err)
+		writeMessage(w, "Error getting posts", http.StatusInternalServerError)
+		return
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var post Post
+		err := rows.Scan(&post.ID, &post.Profile.ID, &post.Profile.Username, &post.Profile.Rating,
+			&post.CreatedAt, &post.ActivityAt, &post.Title, &post.Body,
+			&post.CommentCount)
+		if err != nil {
+			slog.Error("handlePostsNoID error", "err", err)
+			writeMessage(w, "Error getting posts", http.StatusInternalServerError)
+			return
+		}
+
+		post.Body = truncateRunes(post.Body, 50)
+
+		resBody = append(resBody, post)
+	}
+
+	if err := rows.Err(); err != nil {
+		slog.Error("handlePostsNoID error", "err", err)
+		writeMessage(w, "Error getting posts", http.StatusInternalServerError)
+		return
+	}
+	rows.Close()
+
+	// === Encode in JSON
+	marshalledResBody, err := json.Marshal(resBody)
+	if err != nil {
+		slog.Error("handlePostsNoID error", "err", err)
+		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
+		return
+	}
+
+	// === Respond
+	w.Header().Set("Content-Type", "application/json")
+	w.Write(marshalledResBody)
 }
 
 func handleCommentReplies(w http.ResponseWriter, r *http.Request) {

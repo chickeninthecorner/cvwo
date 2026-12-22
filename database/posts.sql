@@ -13,3 +13,10 @@ INSERT INTO posts (
 	title,
 	body)
 VALUES (1, 'Hello!', 'This is a post!');
+
+INSERT INTO posts (
+	user_id,
+	title,
+	body)
+VALUES 	(1, 'Hello!', 'VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!!
+		VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!!');
