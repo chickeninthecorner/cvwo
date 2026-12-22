@@ -82,6 +82,7 @@ func main() {
 	mux.HandleFunc("/api/posts/{postID}", handlePosts)
 	mux.HandleFunc("/api/comments/{commentID}/replies", handleCommentReplies)
 	mux.HandleFunc("/api/users/{userID}", handleUsers)
+	// mux.HandleFunc("/api/authprofile", handleAuthProfile)
 
 	log.Fatal(http.ListenAndServe(":8080", mux))
 }
@@ -239,6 +240,7 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 		Value:    sessionToken,
 		Expires:  time.Now().Add(24 * time.Hour),
 		HttpOnly: true,
+		Path:     "/",
 	})
 
 	http.SetCookie(w, &http.Cookie{
@@ -246,6 +248,7 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 		Value:    csrfToken,
 		Expires:  time.Now().Add(24 * time.Hour),
 		HttpOnly: false,
+		Path:     "/",
 	})
 
 	// === Store session information
