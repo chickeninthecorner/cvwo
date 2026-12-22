@@ -302,7 +302,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	resBody.Comments = []Comment{}
 
 	rows, err := pool.Query(r.Context(),
-		"SELECT comments.id, users.id, comments.created_at, body, reply_count FROM comments INNER JOIN users ON comments.user_id = users.id WHERE post_id = ($1) AND parent_id IS NULL ORDER BY comments.created_at DESC", postID)
+		"SELECT comments.id, users.id, comments.created_at, body, reply_count FROM comments INNER JOIN users ON comments.user_id = users.id WHERE post_id = ($1) AND parent_id IS NULL ORDER BY comments.created_at", postID)
 	if err != nil {
 		slog.Error("handlePosts error", "err", err)
 		writeMessage(w, "Error getting comments", http.StatusInternalServerError)
@@ -368,7 +368,7 @@ func handlePostsNoID(w http.ResponseWriter, r *http.Request) {
 				posts.comment_count
 		FROM users
 		INNER JOIN posts ON posts.user_id = users.id
-		ORDER BY posts.created_at DESC`)
+		ORDER BY posts.created_at`)
 	if err != nil {
 		slog.Error("handlePostsNoID error", "err", err)
 		writeMessage(w, "Error getting posts", http.StatusInternalServerError)
@@ -432,7 +432,7 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 		FROM comments
 		INNER JOIN users ON users.id = comments.user_id
 		WHERE comments.parent_id = $1
-		ORDER BY comments.created_at DESC`, commentID)
+		ORDER BY comments.created_at`, commentID)
 	if err != nil {
 		slog.Error("handleCommentReplies: query", "commentID", commentID, "err", err)
 		writeMessage(w, "Error getting replies", http.StatusInternalServerError)
