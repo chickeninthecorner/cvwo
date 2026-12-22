@@ -1,5 +1,5 @@
 import type { ProfileResponse, ProfileData } from "./profile";
-import type { CommentResponse, CommentData } from "./comment";
+import { type CommentResponse, type CommentData, unpackComments } from "./comment";
 import { unpackProfile } from "./profile";
 
 export interface PostResponse {
@@ -20,6 +20,18 @@ export interface PostData {
     createdAt: Date;
 	commentCount: number;
 	comments: CommentData[];
+}
+
+export function unpackPost(post: PostResponse): PostData {
+	return {
+		id: post.id,
+		profile: unpackProfile(post.profile),
+		title: post.title,
+		body: post.body,
+		createdAt: new Date(post.createdAt),
+		commentCount: post.commentCount,
+		comments: unpackComments(post.comments),
+	};
 }
 
 export function unpackPosts(posts: PostResponse[]): PostData[] {

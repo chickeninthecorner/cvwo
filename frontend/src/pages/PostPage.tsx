@@ -6,7 +6,7 @@ import { useParams } from "react-router-dom"
 import type { PostResponse, PostData } from '../utils/post'
 import { unpackComments } from '../utils/comment'
 import { unpackProfile } from '../utils/profile'
-
+import { unpackPost } from "../utils/post"
 
 interface MessageResponse {
 	message: string
@@ -34,15 +34,7 @@ export default function PostPage() {
 			const data = await response.json() as PostResponse;
             console.log(data)
 
-            setPostData({
-                id: data.id,
-				profile: unpackProfile(data.profile),
-                title: data.title,
-                body: data.body,
-                createdAt: new Date(data.createdAt),
-                commentCount: data.commentCount,
-				comments: unpackComments(data.comments),
-            });
+            setPostData(unpackPost(data));
         } catch (error) {
             setErrorMsg((error as Error).message);
         }
