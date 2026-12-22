@@ -425,27 +425,29 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 	commentID := r.PathValue("commentID")
 
 	// === Get replies
-	var resBody []Comment
-	rows, err := pool.Query(r.Context(),
-		"SELECT comments.id, users.id, comments.created_at, body, reply_count FROM comments INNER JOIN users ON comments.user_id = users.id WHERE parent_id = ($1) ORDER BY comments.created_at DESC", commentID)
+	resBody := []Comment{}
+	rows, err := pool.Query(r.Context(), `
+		SELECT 	comments.id, comments.created_at, comments.body, comments.reply_count,
+				users.id, users.username, users.rating, users.created_at
+		FROM comments
+		INNER JOIN users ON users.id = comments.user_id
+		WHERE comments.parent_id = $1
+		ORDER BY comments.created_at DESC`, commentID)
 	if err != nil {
-		slog.Error("handleCommentReplies error", "err", err)
+		slog.Error("handleCommentReplies: query", "commentID", commentID, "err", err)
 		writeMessage(w, "Error getting replies", http.StatusInternalServerError)
 		return
 	}
 	defer rows.Close()
 
 	for rows.Next() {
-		var userID int
 		var comment Comment
-		if err := rows.Scan(&comment.ID, &userID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount); err != nil {
-			slog.Error("handleCommentReplies error", "err", err)
-			writeMessage(w, "Error getting replies", http.StatusInternalServerError)
-			return
-		}
-		comment.Profile, err = getProfile(r.Context(), userID)
+		err := rows.Scan(
+			&comment.ID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount,
+			&comment.Profile.ID, &comment.Profile.Username, &comment.Profile.Rating, &comment.Profile.CreatedAt,
+		)
 		if err != nil {
-			slog.Error("handleCommentReplies error", "err", err)
+			slog.Error("handleCommentReplies: scan", "commentID", commentID, "err", err)
 			writeMessage(w, "Error getting replies", http.StatusInternalServerError)
 			return
 		}
