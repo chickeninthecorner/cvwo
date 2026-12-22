@@ -1,0 +1,57 @@
+import { useState, useEffect } from "react"
+import { useParams } from "react-router-dom";
+import { Typography } from "@mui/material"
+import type { ProfileResponse, ProfileData } from "../utils/profile";
+import { unpackProfile } from "../utils/profile";
+
+interface MessageResponse {
+	message: string
+}
+
+export default function UserPage() {
+	const { id } = useParams<{ id: string }>();
+	const [profileData, setProfileData] = useState<ProfileData | null>(null)
+	const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+	const fetchPostData = async () => {
+			try {
+				const response = await fetch(
+					`http://localhost:8080/api/users/${id}`,
+					{
+						method: "GET",
+					},
+				);
+	
+				if (!response.ok) {
+					const err = (await response.json()) as MessageResponse;
+					throw new Error(err.message);
+				}
+	
+				const data = await response.json() as ProfileResponse;
+				console.log(data)
+	
+				setProfileData(unpackProfile(data));
+			} catch (error) {
+				setErrorMsg((error as Error).message);
+			}
+		};
+	
+	useEffect(() => {fetchPostData()}, [])
+	
+	if (errorMsg !== null) {
+	return (
+			<>
+				<h1>{errorMsg}</h1>
+			</>
+		)
+	}
+
+	if (profileData != null)
+	return (
+		<>
+			<Typography variant='h2'>{`${profileData.username}'s profile`}</Typography>
+			<Typography variant='body1'>{`Rating: ${profileData.rating}`}</Typography>
+			<Typography variant='body1'>{`Account created at ${profileData.createdAt.toTimeString()}`}</Typography>
+		</>
+	);
+}
