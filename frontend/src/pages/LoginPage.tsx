@@ -1,4 +1,4 @@
-import { Typography, TextField, Stack, Button, Alert } from "@mui/material"
+import { Typography, TextField, Stack, Button, Alert, Box} from "@mui/material"
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import React from "react";
@@ -56,7 +56,7 @@ export default function LoginPage() {
 	}
 
 	return (
-		<>
+		<Box>
 			<Typography variant="h2" gutterBottom={true}>
 				Login
 			</Typography>
@@ -67,6 +67,6 @@ export default function LoginPage() {
 				{errorMsg !== null && <Alert severity="error">{errorMsg}</Alert>}
 				{isOk && <Alert severity="success">Successfully logged in!</Alert>}
 			</Stack>
-		</>
+		</Box>
 	);
 }
