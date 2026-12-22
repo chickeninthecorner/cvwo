@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -148,7 +149,6 @@ func getPostDetails(ctx context.Context, id int) (Post, error) {
 }
 
 func writeMessage(w http.ResponseWriter, message string, statusCode int) error {
-	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
 
 	resBody := ErrorResponseBody{Message: message}
@@ -163,6 +163,8 @@ func writeMessage(w http.ResponseWriter, message string, statusCode int) error {
 }
 
 func handleRegister(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
 	// === Read JSON response
 	byteData, _ := io.ReadAll(r.Body)
 
@@ -208,6 +210,8 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		return
 	}
+
+	w.Header().Set("Content-Type", "application/json")
 
 	// === Read JSON response
 	byteData, _ := io.ReadAll(r.Body)
@@ -258,6 +262,8 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleProtected(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
 	userID, err := authorize(r)
 	if err != nil {
 		writeMessage(w, "Unauthorized", http.StatusUnauthorized)
@@ -275,6 +281,8 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		return
 	}
+
+	w.Header().Set("Content-Type", "application/json")
 
 	postID, err := strconv.Atoi(r.PathValue("postID"))
 	if err != nil {
@@ -294,6 +302,9 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	// === Get comments
 	rows, err := pool.Query(r.Context(),
 		"SELECT comments.id, users.id, comments.created_at, body, reply_count FROM comments INNER JOIN users ON comments.user_id = users.id WHERE post_id = ($1) AND parent_id IS NULL ORDER BY comments.created_at DESC", postID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return
+	}
 	if err != nil {
 		slog.Error("handlePosts error", "err", err)
 		writeMessage(w, "Error getting comments", http.StatusInternalServerError)
@@ -336,7 +347,6 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// === Respond
-	w.Header().Set("Content-Type", "application/json")
 	w.Write(marshalledResBody)
 }
 
@@ -348,6 +358,8 @@ func handlePostsNoID(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		return
 	}
+
+	w.Header().Set("Content-Type", "application/json")
 
 	// === Get posts
 	var resBody []Post
@@ -398,7 +410,6 @@ func handlePostsNoID(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// === Respond
-	w.Header().Set("Content-Type", "application/json")
 	w.Write(marshalledResBody)
 }
 
@@ -410,6 +421,8 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		return
 	}
+
+	w.Header().Set("Content-Type", "application/json")
 
 	commentID := r.PathValue("commentID")
 
@@ -460,11 +473,12 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// === Respond
-	w.Header().Set("Content-Type", "application/json")
-	_, err = w.Write(marshalledResBody)
+	w.Write(marshalledResBody)
 }
 
 func handleUsers(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
 	userID, err := strconv.Atoi(r.PathValue("userID"))
 	if err != nil {
 		slog.Error("handleUsers error", "err", err)
@@ -489,6 +503,5 @@ func handleUsers(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// === Respond
-	w.Header().Set("Content-Type", "application/json")
 	w.Write(marshalledResBody)
 }
