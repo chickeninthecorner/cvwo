@@ -32,6 +32,7 @@ export default function PostPage() {
             }
 
 			const data = await response.json() as PostResponse;
+            console.log(data)
 
             setPostData({
                 id: data.id,

@@ -12,7 +12,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -300,11 +299,10 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// === Get comments
+	resBody.Comments = []Comment{}
+
 	rows, err := pool.Query(r.Context(),
 		"SELECT comments.id, users.id, comments.created_at, body, reply_count FROM comments INNER JOIN users ON comments.user_id = users.id WHERE post_id = ($1) AND parent_id IS NULL ORDER BY comments.created_at DESC", postID)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return
-	}
 	if err != nil {
 		slog.Error("handlePosts error", "err", err)
 		writeMessage(w, "Error getting comments", http.StatusInternalServerError)
