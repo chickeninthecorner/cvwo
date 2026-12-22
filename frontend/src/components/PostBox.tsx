@@ -15,7 +15,8 @@ export default function PostBox(props: PostBoxProps) {
 		<Box sx={{p: 3, border: '1px solid grey'}}>
 			<Typography variant='h4'>{props.postData.title}</Typography>
 			<Typography variant='caption'>
-				Posted by <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link> at {postData.createdAt.toTimeString()}
+				Posted by <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link> at {postData.createdAt.toTimeString()}. 
+				Last activity at {postData.activityAt.toTimeString()}		
 			</Typography>
 			<Typography variant='body1'>
 				{postData.body}
