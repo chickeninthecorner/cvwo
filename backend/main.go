@@ -77,6 +77,7 @@ func main() {
 
 	mux.HandleFunc("/api/register", handleRegister)
 	mux.HandleFunc("/api/login", handleLogin)
+	mux.HandleFunc("/api/logout", handleLogout)
 	mux.HandleFunc("/api/protected", handleProtected)
 	mux.HandleFunc("/api/posts", handlePostsNoID)
 	mux.HandleFunc("/api/posts/{postID}", handlePosts)
@@ -261,6 +262,43 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeMessage(w, fmt.Sprintf("User ID %d authenticated", userID), http.StatusOK)
+}
+
+func handleLogout(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173") // cannot be * if we allow credentials
+	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token")
+	w.Header().Set("Access-Control-Allow-Credentials", "true")
+
+	if r.Method != http.MethodGet {
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+
+	// === Get session token cookie
+	reqSessionTokenCookie, err := r.Cookie("session_token")
+	if err != nil {
+		slog.Warn("handleLogout warn", "err", err)
+		writeMessage(w, "Invalid session", http.StatusUnauthorized)
+		return
+	}
+
+	// === Get CSRF token
+	reqCSRFToken := r.Header.Get("X-CSRF-Token")
+
+	// === Delete session
+	_, err = pool.Exec(r.Context(), `
+		DELETE FROM sessions
+		WHERE session_token = ($1) AND csrf_token = ($2);
+		`, reqSessionTokenCookie.Value, reqCSRFToken)
+	if err != nil {
+		slog.Warn("handleLogout warn", "err", err)
+		writeMessage(w, "Invalid session", http.StatusUnauthorized)
+		return
+	}
+
+	writeMessage(w, "Session deleted", http.StatusOK)
 }
 
 func handleProtected(w http.ResponseWriter, r *http.Request) {

@@ -14,3 +14,8 @@ export function getCookie(cname: string) {
     }
     return "";
 }
+
+export function setCookie(cname: string, cvalue: string, cdate: Date) {
+	let expires = "expires="+ cdate.toUTCString();
+	document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/";
+}

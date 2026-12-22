@@ -2,13 +2,45 @@ import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppBar, Button, Container, Toolbar, Typography } from "@mui/material";
 import { AuthContext } from "../App.js";
+import { getCookie, setCookie } from "../utils/cookies.js";
 
 export default function NavBar() {
 	const navigate = useNavigate() 
 
-	const [authProfile, _] = useContext(AuthContext);
+	const [authProfile, setAuthProfile] = useContext(AuthContext);
 
 	const buttonSx = {color: "white"};
+
+	// Not sure if this is the best way to handle it, fix later
+	if (setAuthProfile == null) {
+		throw new Error("Missing AuthContext provider")
+	}
+
+	const token = getCookie('csrf_token');
+
+	const handleLogout = async () => {
+		try {
+			await fetch(
+				`http://localhost:8080/api/logout`,
+				{
+					method: "GET",
+					credentials: "include",
+					headers: {
+						"Content-Type": "application/json",
+						'X-CSRF-Token': token,
+					},
+				},
+			);
+		} 
+		catch (error) {
+			console.log(error);
+		}
+		finally {
+			setAuthProfile(null);
+			setCookie('csrf_token', '', new Date(new Date().getMilliseconds() - new Date().getMilliseconds()));
+			setCookie('session_token', '', new Date(new Date().getMilliseconds() - new Date().getMilliseconds()));
+		}
+	}
 
 	return (
 		<>
@@ -19,6 +51,7 @@ export default function NavBar() {
 						<Button variant="text" sx={buttonSx} onClick={() => navigate('/')}>Home</Button>
 						<Button variant="text" sx={buttonSx} onClick={() => navigate('/posts')}>Posts</Button>
 						{authProfile === null && <Button variant="text" sx={{...buttonSx, marginLeft: 'auto'}} onClick={() => navigate('/login')}>Login</Button>}
+						{authProfile !== null && <Button variant="text" sx={{...buttonSx, marginLeft: 'auto'}} onClick={() => handleLogout()}>Log out</Button>}
 					</Toolbar>
 				</Container>
 			</AppBar>
