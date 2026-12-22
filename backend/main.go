@@ -112,10 +112,10 @@ func authorize(r *http.Request) (int, error) {
 	return userID, nil
 }
 
-func getProfile(r *http.Request, id int) (Profile, error) {
+func getProfile(ctx context.Context, id int) (Profile, error) {
 	var result Profile
 
-	err := pool.QueryRow(r.Context(), "SELECT id, username, rating, created_at FROM users WHERE id = ($1)", id).
+	err := pool.QueryRow(ctx, "SELECT id, username, rating, created_at FROM users WHERE id = ($1)", id).
 		Scan(&result.ID, &result.Username, &result.Rating, &result.CreatedAt)
 	if err != nil {
 		return result, fmt.Errorf("getProfile: %w", err)
@@ -124,12 +124,12 @@ func getProfile(r *http.Request, id int) (Profile, error) {
 	return result, nil
 }
 
-func getPostDetails(r *http.Request, id int) (Post, error) {
+func getPostDetails(ctx context.Context, id int) (Post, error) {
 	// Gets post information without comments, useful for preview in home page
 
 	var result Post
 
-	err := pool.QueryRow(r.Context(), `
+	err := pool.QueryRow(ctx, `
 		SELECT 	posts.id, users.id, users.username, users.rating,
 				posts.created_at, posts.activity_at, posts.title, posts.body,
 				posts.comment_count
@@ -283,7 +283,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// === Get post details
-	resBody, err := getPostDetails(r, postID)
+	resBody, err := getPostDetails(r.Context(), postID)
 	if err != nil {
 		slog.Error("handlePosts error", "err", err)
 		writeMessage(w, "Error getting post details", http.StatusInternalServerError)
@@ -308,7 +308,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 			writeMessage(w, "Error getting comments", http.StatusInternalServerError)
 			return
 		}
-		comment.Profile, err = getProfile(r, userID)
+		comment.Profile, err = getProfile(r.Context(), userID)
 		if err != nil {
 			slog.Error("handlePosts error", "err", err)
 			writeMessage(w, "Error getting comments", http.StatusInternalServerError)
@@ -337,6 +337,16 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	// === Respond
 	w.Header().Set("Content-Type", "application/json")
 	w.Write(marshalledResBody)
+}
+
+func handlePostsNoID(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
+	if r.Method != http.MethodGet {
+		return
+	}
 }
 
 func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
@@ -369,7 +379,7 @@ func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
 			writeMessage(w, "Error getting replies", http.StatusInternalServerError)
 			return
 		}
-		comment.Profile, err = getProfile(r, userID)
+		comment.Profile, err = getProfile(r.Context(), userID)
 		if err != nil {
 			slog.Error("handleCommentReplies error", "err", err)
 			writeMessage(w, "Error getting replies", http.StatusInternalServerError)
@@ -410,7 +420,7 @@ func handleUsers(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// === Get profile
-	resBody, err := getProfile(r, userID)
+	resBody, err := getProfile(r.Context(), userID)
 	if err != nil {
 		slog.Error("handleUsers error", "err", err)
 		writeMessage(w, "Error getting profile", http.StatusInternalServerError)
