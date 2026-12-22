@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { Typography } from "@mui/material"
 import type { ProfileResponse, ProfileData } from "../utils/profile";
 import { unpackProfile } from "../utils/profile";
+import { getConvenientElapsedString } from "../utils/date";
 
 interface MessageResponse {
 	message: string
@@ -51,7 +52,7 @@ export default function UserPage() {
 		<>
 			<Typography variant='h2'>{`${profileData.username}'s profile`}</Typography>
 			<Typography variant='body1'>{`Rating: ${profileData.rating}`}</Typography>
-			<Typography variant='body1'>{`Account created at ${profileData.createdAt.toTimeString()}`}</Typography>
+			<Typography variant='body1'>{`Account created ${getConvenientElapsedString(profileData.createdAt)}`}</Typography>
 		</>
 	);
 }

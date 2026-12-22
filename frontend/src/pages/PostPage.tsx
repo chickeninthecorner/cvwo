@@ -7,6 +7,7 @@ import type { PostResponse, PostData } from '../utils/post'
 import { unpackComments } from '../utils/comment'
 import { unpackProfile } from '../utils/profile'
 import { unpackPost } from "../utils/post"
+import { getConvenientElapsedString } from "../utils/date.ts"
 
 interface MessageResponse {
 	message: string
@@ -60,8 +61,8 @@ export default function PostPage() {
         <div className="body">
             <Typography variant='h2'>{postData.title}</Typography>
             <Typography variant='caption'>
-                Posted by <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link> at {postData.createdAt.toTimeString()} 
-                Last activity at {postData.activityAt.toTimeString()}
+                Posted by <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link> {getConvenientElapsedString(postData.createdAt)}.  
+                Last activity {getConvenientElapsedString(postData.activityAt)}
             </Typography>
             <Typography variant='body1' gutterBottom={true}>
                 {postData.body}

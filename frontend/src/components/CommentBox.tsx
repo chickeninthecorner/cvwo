@@ -3,6 +3,7 @@ import { useState } from "react"
 import { Typography, Box, Button } from '@mui/material'
 import type { CommentResponse, CommentData } from '../utils/comment';
 import { unpackComments } from '../utils/comment';
+import { getConvenientElapsedString } from '../utils/date';
 
 interface CommentBoxProps {
 	commentData: CommentData;
@@ -53,7 +54,7 @@ export default function CommentBox(props: CommentBoxProps) {
 	return (
 		<Box className={className} sx={sx}>
 			<Typography variant='caption'>
-                Posted by <Link to={`/users/${commentData.profile.id}`}>{commentData.profile.username}</Link> at {commentData.createdAt.toTimeString()}
+                Posted by <Link to={`/users/${commentData.profile.id}`}>{commentData.profile.username}</Link> at {getConvenientElapsedString(commentData.createdAt)}
             </Typography>
             <Typography variant='body1'>
 				{commentData.body}
