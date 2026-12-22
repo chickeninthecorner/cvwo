@@ -261,7 +261,24 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeMessage(w, fmt.Sprintf("User ID %d authenticated", userID), http.StatusOK)
+	// === Get profile
+	resBody, err := getProfile(r.Context(), userID)
+	if err != nil {
+		slog.Error("handleLogin error", "err", err)
+		writeMessage(w, "Error authenticating", http.StatusInternalServerError)
+		return
+	}
+
+	// === Encode in JSON
+	marshalledResBody, err := json.Marshal(resBody)
+	if err != nil {
+		slog.Error("handleLogin error", "err", err)
+		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
+		return
+	}
+
+	// === Respond
+	w.Write(marshalledResBody)
 }
 
 func handleLogout(w http.ResponseWriter, r *http.Request) {
