@@ -38,6 +38,13 @@ export default function PostPage() {
         fetchPostData();
     }, []);
 
+    if (errorMsg !== null) {
+		return (
+			<>
+				<h1>{errorMsg}</h1>
+			</>
+		)
+    }
 
     if (postsData === null) {
         return (<></>);
