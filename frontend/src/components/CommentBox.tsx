@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useState } from "react"
-import { Typography } from '@mui/material'
+import { Typography, Box, Button } from '@mui/material'
 import type { CommentResponse, CommentData } from '../utils/comment';
 import { unpackComments } from '../utils/comment';
 
@@ -44,9 +44,14 @@ export default function CommentBox(props: CommentBoxProps) {
     };
 
 	const className = props.depth > 0 ? 'comment-box__reply' : '';
+	const sx = {
+		p: 2, 
+		border: props.depth == 0 ? '1px solid grey' : '',
+		paddingBottom: props.depth == 0 ? 2 : 0
+	}
 
 	return (
-		<div className={className}>
+		<Box className={className} sx={sx}>
 			<Typography variant='caption'>
                 Posted by <Link to={`/users/${commentData.profile.id}`}>{commentData.profile.username}</Link> at {commentData.createdAt.toTimeString()}
             </Typography>
@@ -54,12 +59,12 @@ export default function CommentBox(props: CommentBoxProps) {
 				{commentData.body}
 			</Typography>
 			{errorMsg !== null && <p>{errorMsg}</p>}
-			{(commentData.replyCount > commentData.replies.length) && <button onClick={() => fetchReplies()}>Load more replies</button>}
+			{(commentData.replyCount > commentData.replies.length) && <Button onClick={() => fetchReplies()}>Load more replies</Button>}
 			{
 				commentData.replies.map((comment, _) => 
 					<CommentBox key={comment.id} commentData={comment} depth={props.depth + 1}/>
 				)
 			}
-		</div>
+		</Box>
 	);
 }

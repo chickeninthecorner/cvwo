@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Typography, Button } from '@mui/material'
+import { Typography, Button, Box } from '@mui/material'
 import { useNavigate } from 'react-router-dom';
 import type { PostData } from '../utils/post';
 
@@ -12,7 +12,7 @@ export default function PostBox(props: PostBoxProps) {
 	const navigate = useNavigate();
 
 	return (
-		<div>
+		<Box sx={{p: 3, border: '1px solid grey'}}>
 			<Typography variant='h4'>{props.postData.title}</Typography>
 			<Typography variant='caption'>
 				Posted by <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link> at {postData.createdAt.toTimeString()}
@@ -20,7 +20,7 @@ export default function PostBox(props: PostBoxProps) {
 			<Typography variant='body1'>
 				{postData.body}
 			</Typography>
-			<Button variant='outlined' onClick={() => navigate(`/posts/${postData.id}`)}>View more</Button>
-		</div>
+			<Button variant='text' onClick={() => navigate(`/posts/${postData.id}`)}>View more</Button>
+		</Box>
 	);
 }
