@@ -75,16 +75,33 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("/api/signup", handleSignup)
-	mux.HandleFunc("/api/login", handleLogin)
-	mux.HandleFunc("/api/logout", handleLogout)
-	mux.HandleFunc("/api/protected", handleProtected)
-	mux.HandleFunc("/api/posts", handlePosts)
-	mux.HandleFunc("/api/posts/{postID}", handlePost)
-	mux.HandleFunc("/api/posts/{postID}/comment", handlePostComment)
-	mux.HandleFunc("/api/comments/{commentID}", handleComment)
-	mux.HandleFunc("/api/users/{userID}", handleUsers)
-	mux.HandleFunc("/api/authprofile", handleAuthProfile)
+	mux.HandleFunc(
+		"/api/signup",
+		withCORS(http.MethodPost, handleSignup))
+	mux.HandleFunc(
+		"/api/login",
+		withCORS(http.MethodPost, handleLogin))
+	mux.HandleFunc(
+		"/api/logout",
+		withCORS(http.MethodGet, handleLogout))
+	mux.HandleFunc(
+		"/api/posts",
+		withCORS(http.MethodGet, handlePosts))
+	mux.HandleFunc(
+		"/api/posts/{postID}",
+		withCORS(http.MethodGet, handlePost))
+	mux.HandleFunc(
+		"/api/posts/{postID}/comment",
+		withCORS(http.MethodPost, handlePostComment))
+	mux.HandleFunc(
+		"/api/comments/{commentID}",
+		withCORS(http.MethodGet, handleComment))
+	mux.HandleFunc(
+		"/api/users/{userID}",
+		withCORS(http.MethodGet, handleUsers))
+	mux.HandleFunc(
+		"/api/authprofile",
+		withCORS(http.MethodGet, handleAuthProfile))
 
 	log.Fatal(http.ListenAndServe(":8080", mux))
 }
@@ -165,16 +182,6 @@ func writeMessage(w http.ResponseWriter, message string, statusCode int) error {
 }
 
 func handleSignup(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173") // cannot be * if we allow credentials
-	w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-
-	if r.Method != http.MethodPost {
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-
 	// === Read JSON response
 	byteData, _ := io.ReadAll(r.Body)
 
@@ -212,17 +219,6 @@ func handleSignup(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleLogin(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173") // cannot be * if we allow credentials
-	w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-	w.Header().Set("Access-Control-Allow-Credentials", "true")
-
-	if r.Method != http.MethodPost {
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-
 	// === Read JSON response
 	byteData, _ := io.ReadAll(r.Body)
 
@@ -291,17 +287,6 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleLogout(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173") // cannot be * if we allow credentials
-	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token")
-	w.Header().Set("Access-Control-Allow-Credentials", "true")
-
-	if r.Method != http.MethodGet {
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-
 	// === Get session token cookie
 	reqSessionTokenCookie, err := r.Cookie("session_token")
 	if err != nil {
@@ -327,29 +312,8 @@ func handleLogout(w http.ResponseWriter, r *http.Request) {
 	writeMessage(w, "Session deleted", http.StatusOK)
 }
 
-func handleProtected(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-
-	userID, err := authenticate(r)
-	if err != nil {
-		writeMessage(w, "Unauthorized", http.StatusUnauthorized)
-		return
-	}
-
-	writeMessage(w, fmt.Sprintf("User ID %d authorized", userID), http.StatusOK)
-}
-
 func handlePost(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-
-	if r.Method != http.MethodGet {
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-
+	// === Get post id
 	postID, err := strconv.Atoi(r.PathValue("postID"))
 	if err != nil {
 		slog.Error("handlePosts: Atoi", "err", err)
@@ -421,16 +385,6 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 }
 
 func handlePosts(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-
-	if r.Method != http.MethodGet {
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-
 	// === Get posts
 	var resBody []Post
 
@@ -485,17 +439,6 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 }
 
 func handlePostComment(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173") // cannot be * if we allow credentials
-	w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token")
-	w.Header().Set("Access-Control-Allow-Credentials", "true")
-
-	if r.Method != http.MethodPost {
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-
 	// === Authenticate and get user ID
 	userID, err := authenticate(r)
 	if err != nil {
@@ -563,16 +506,7 @@ func handlePostComment(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleComment(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-
-	if r.Method != http.MethodGet {
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-
+	// === Get comment id
 	commentID := r.PathValue("commentID")
 
 	// === Get replies
@@ -628,16 +562,7 @@ func handleComment(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleUsers(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-
-	if r.Method != http.MethodGet {
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-
+	// === Get user id
 	userID, err := strconv.Atoi(r.PathValue("userID"))
 	if err != nil {
 		slog.Error("handleUsers: Atoi", "err", err)
@@ -666,17 +591,6 @@ func handleUsers(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleAuthProfile(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
-	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token")
-	w.Header().Set("Access-Control-Allow-Credentials", "true")
-
-	if r.Method != http.MethodGet {
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-
 	// === Authenticate and get ID
 	userID, err := authenticate(r)
 	if err != nil {
