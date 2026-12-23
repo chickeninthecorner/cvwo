@@ -1,6 +1,6 @@
 import { useEffect, useState, useContext } from "react"
 import { useParams, Link } from "react-router-dom"
-import { TextField, Typography, Button, Stack, Box } from '@mui/material'
+import { TextField, Typography, Button, Stack, Box, Alert } from '@mui/material'
 import { unpackPost } from "../utils/post"
 import { getConvenientElapsedString } from "../utils/date"
 import CommentBox from "../components/CommentBox"
@@ -18,6 +18,8 @@ export default function PostPage() {
     const [postData, setPostData] = useState<PostData | null>(null);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [newCommentBody, setNewCommentBody] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isSubmitOk, setIsSubmitOk] = useState<boolean | null>(null);
 
     const token = getCookie("csrf_token");
 
@@ -48,6 +50,7 @@ export default function PostPage() {
 	}
 
     const handleNewCommentPost = async () => {
+        setIsSubmitting(true);
         if (postData === null) {
             throw new Error('Cannot comment on a post with no data');
         }
@@ -76,13 +79,20 @@ export default function PostPage() {
                     body: JSON.stringify(newComment),
                 })
             
+            if (!response.ok) {
+                const err: MessageResponse = await response.json();
+                throw new Error(err.message);
+            }
+            
             postData.comments.unshift(newComment);
             setPostData({...postData, commentCount: postData.commentCount + 1});
             setNewCommentBody("");
+            setIsSubmitOk(true);
         }
         catch (error) {
-            console.log(error);
+            setIsSubmitOk(false);
         }
+        setIsSubmitting(false);
     }
 
     useEffect(() => {
@@ -116,8 +126,9 @@ export default function PostPage() {
             </Typography>
             <Box sx={{paddingBottom: 2}}>
                 <TextField value={newCommentBody} onChange={handleNewCommentChange} label="Join the conversation" multiline sx={{minWidth: '100%', paddingBottom: 1}}/>
-                <Stack direction='row' sx={{justifyContent: 'right'}}>
-                    {newCommentBody !== "" && <Button variant="outlined" onClick={handleNewCommentPost}>Comment</Button>}
+                <Stack direction='row'>
+                    {isSubmitOk === false && <Alert severity="error">Error submitting comment!</Alert>}
+                    {newCommentBody !== "" && <Button variant="outlined" onClick={handleNewCommentPost} disabled={isSubmitting} sx={{marginLeft: 'auto'}}>{isSubmitting ? "Submitting..." : "Comment"}</Button>}
                 </Stack>
             </Box>
 			{
