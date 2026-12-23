@@ -75,7 +75,7 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("/api/register", handleRegister)
+	mux.HandleFunc("/api/signup", handleSignup)
 	mux.HandleFunc("/api/login", handleLogin)
 	mux.HandleFunc("/api/logout", handleLogout)
 	mux.HandleFunc("/api/protected", handleProtected)
@@ -163,7 +163,15 @@ func writeMessage(w http.ResponseWriter, message string, statusCode int) error {
 	return nil
 }
 
-func handleRegister(w http.ResponseWriter, r *http.Request) {
+func handleSignup(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173") // cannot be * if we allow credentials
+	w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
+	if r.Method != http.MethodPost {
+		return
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 
 	// === Read JSON response
