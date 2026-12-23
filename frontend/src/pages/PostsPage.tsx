@@ -51,7 +51,6 @@ export default function PostPage() {
         <div className="body">
             <Typography variant='h2' gutterBottom>Posts</Typography>
             <Typography variant="h2"></Typography>
-            {errorMsg !== null && <p>{errorMsg}</p>}
             {postsData.map((post) => <PostBox key={post.id} postData={post}/>)}
         </div>
     );
