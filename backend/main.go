@@ -81,6 +81,7 @@ func main() {
 	mux.HandleFunc("/api/protected", handleProtected)
 	mux.HandleFunc("/api/posts", handlePostsNoID)
 	mux.HandleFunc("/api/posts/{postID}", handlePosts)
+	mux.HandleFunc("/api/posts/{postID}/comment", handlePostsComment)
 	mux.HandleFunc("/api/comments/{commentID}/replies", handleCommentReplies)
 	mux.HandleFunc("/api/users/{userID}", handleUsers)
 	mux.HandleFunc("/api/authprofile", handleAuthProfile)
@@ -475,6 +476,84 @@ func handlePostsNoID(w http.ResponseWriter, r *http.Request) {
 
 	// === Respond
 	w.Write(marshalledResBody)
+}
+
+func handlePostsComment(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173") // cannot be * if we allow credentials
+	w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token")
+	w.Header().Set("Access-Control-Allow-Credentials", "true")
+
+	if r.Method != http.MethodPost {
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+
+	// === Authenticate and get user ID
+	userID, err := authorize(r)
+	if err != nil {
+		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
+		return
+	}
+
+	// === Get post ID
+	postID, err := strconv.Atoi(r.PathValue("postID"))
+	if err != nil {
+		slog.Error("handlePostsComment error", "err", err)
+		writeMessage(w, "Error parsing path value", http.StatusInternalServerError)
+		return
+	}
+
+	// === Read JSON response
+	byteData, _ := io.ReadAll(r.Body)
+
+	var reqBody Comment
+	json.Unmarshal(byteData, &reqBody)
+
+	// === Begin transaction
+	tx, err := pool.Begin(r.Context())
+	if err != nil {
+		slog.Error("handlePostsComment error", "err", err)
+		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
+		return
+	}
+	defer tx.Rollback(r.Context())
+
+	// === Insert comments
+	_, err = tx.Exec(r.Context(), `
+		INSERT INTO comments (
+			post_id,
+			user_id,
+			body)
+		VALUES ($1, $2, $3);`, postID, userID, reqBody.Body)
+	if err != nil {
+		slog.Error("handlePostsComment error", "err", err)
+		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
+		return
+	}
+
+	// === Update post infromation
+	_, err = tx.Exec(r.Context(), `
+		UPDATE posts 
+		SET	comment_count = comment_count + 1,
+			activity_at = now()
+		WHERE id = ($1);`, postID)
+	if err != nil {
+		slog.Error("handlePostsComment error", "err", err)
+		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
+		return
+	}
+
+	// === Commit
+	err = tx.Commit(context.Background())
+	if err != nil {
+		slog.Error("handlePostsComment error", "err", err)
+		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
+		return
+	}
+
+	writeMessage(w, "Successfully posted comment", http.StatusOK)
 }
 
 func handleCommentReplies(w http.ResponseWriter, r *http.Request) {

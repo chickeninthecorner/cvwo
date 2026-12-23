@@ -1,16 +1,25 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useContext } from "react"
 import { useParams, Link } from "react-router-dom"
-import { Typography } from '@mui/material'
+import { TextField, Typography, Button, Stack, Box } from '@mui/material'
 import { unpackPost } from "../utils/post"
 import { getConvenientElapsedString } from "../utils/date"
 import CommentBox from "../components/CommentBox"
 import type { MessageResponse } from "../utils/message"
 import type { PostResponse, PostData } from '../utils/post'
+import type { CommentData } from "../utils/comment"
+import { AuthContext } from "../App"
+import { getCookie } from "../utils/cookies"
 
 export default function PostPage() {
     const { id } = useParams<{ id: string }>();
+
+    const [authProfile, _] = useContext(AuthContext);
+
     const [postData, setPostData] = useState<PostData | null>(null);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
+    const [newCommentBody, setNewCommentBody] = useState("");
+
+    const token = getCookie("csrf_token");
 
     const fetchPostData = async () => {
         try {
@@ -35,6 +44,48 @@ export default function PostPage() {
         }
     };
 
+    const handleNewCommentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		setNewCommentBody(e.target.value);
+	}
+
+    const handleNewCommentPost = async () => {
+        if (postData === null) {
+            throw new Error('Cannot comment on a post with no data');
+        }
+        if (authProfile === null) {
+            throw new Error('Cannot comment on a post with no profile')
+        }
+        try {
+            const newComment: CommentData = {
+                id: postData.commentCount + 1,
+                profile: authProfile,
+                createdAt: new Date(),
+                body: newCommentBody,
+                replyCount: 0,
+                replies: [],
+            }
+
+            const response = await fetch(
+                `http://localhost:8080/api/posts/${postData.id}/comment`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-Token": token,
+                    },
+                    body: JSON.stringify(newComment),
+                })
+            
+            postData.comments.unshift(newComment);
+            setPostData({...postData, commentCount: postData.commentCount + 1});
+            setNewCommentBody("");
+        }
+        catch (error) {
+            console.log(error);
+        }
+    }
+
     useEffect(() => {
         fetchPostData();
     }, []);
@@ -58,12 +109,18 @@ export default function PostPage() {
                 Posted by <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link> {getConvenientElapsedString(postData.createdAt)}.  
                 Last activity {getConvenientElapsedString(postData.activityAt)}
             </Typography>
-            <Typography variant='body1' gutterBottom={true}>
+            <Typography variant='body1' gutterBottom>
                 {postData.body}
             </Typography>
-			<Typography variant='h4'>
+			<Typography variant='h4' gutterBottom>
                 Comments ({postData.commentCount})
             </Typography>
+            <Box sx={{paddingBottom: 2}}>
+                <TextField value={newCommentBody} onChange={handleNewCommentChange} label="Join the conversation" multiline sx={{minWidth: '100%', paddingBottom: 1}}/>
+                <Stack direction='row' sx={{justifyContent: 'right'}}>
+                    {newCommentBody !== "" && <Button variant="outlined" onClick={handleNewCommentPost}>Comment</Button>}
+                </Stack>
+            </Box>
 			{
 				postData.comments.map((comment, _) => <CommentBox key={comment.id} commentData={comment} depth={0}/>)
 			}
