@@ -1,4 +1,4 @@
-import { useState, useContext} from "react";
+import { useState, useContext, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Typography, TextField, Stack, Button, Alert, Box } from "@mui/material"
 import { AuthContext } from "../App.js";
@@ -14,10 +14,13 @@ interface Credentials {
 export default function LoginPage() {
 	const [_, setAuthProfile] = useContext(AuthContext);
 
+	const timer = useRef<undefined | ReturnType<typeof setTimeout>>(undefined);
 	const [credentials, setCredentials] = useState<Credentials>({username: "", password: ""})
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 	const [isOk, setIsOk] = useState<boolean>(false); // temp
 	const navigate = useNavigate();
+
+
 	
 	const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setCredentials({...credentials, password: e.target.value});
@@ -57,13 +60,17 @@ export default function LoginPage() {
 			setErrorMsg(null);
 			setAuthProfile(unpackProfile(data));
 			
-			setTimeout(() => navigate("/"), 3000);
+			timer.current = setTimeout(() => navigate("/"), 3000);
 		} 
 		catch (error) {
 			setErrorMsg((error as Error).message);
-			setIsOk(false)
+			setIsOk(false);
 		}
 	}
+
+	useEffect(() =>
+		(() => clearTimeout(timer.current))
+	, [])
 
 	return (
 		<Box>
@@ -73,7 +80,7 @@ export default function LoginPage() {
 			<Stack direction={"row"} spacing={2}>
 				<TextField label="Username" variant="outlined" onChange={handleUsernameChange}/>
 				<TextField label="Password" variant="outlined" onChange={handlePasswordChange}/>
-				<Button variant="contained" onClick={handleLogin}>Login</Button>
+				<Button variant="contained" onClick={handleLogin}>Log in</Button>
 				{errorMsg !== null && <Alert severity="error">{errorMsg}</Alert>}
 				{isOk && <Alert severity="success">Successfully logged in!</Alert>}
 			</Stack>
