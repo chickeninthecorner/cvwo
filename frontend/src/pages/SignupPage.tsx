@@ -1,0 +1,70 @@
+import { useState, useContext} from "react";
+import { useNavigate } from "react-router-dom";
+import { Typography, TextField, Stack, Button, Alert, Box } from "@mui/material"
+import { AuthContext } from "../App.js";
+import type { MessageResponse } from "../utils/message.js";
+
+interface Credentials {
+	username: string;
+	password: string;
+}
+
+export default function SignupPage() {
+	const [authProfile, _] = useContext(AuthContext);
+
+	const [credentials, setCredentials] = useState<Credentials>({username: "", password: ""})
+	const [errorMsg, setErrorMsg] = useState<string | null>(null);
+	const [isOk, setIsOk] = useState<boolean>(false); // temp
+	const navigate = useNavigate();
+	
+	const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		setCredentials({...credentials, password: e.target.value});
+	}
+
+	const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		setCredentials({...credentials, username: e.target.value});
+	}
+
+	const handleLogin = async () => {
+		try {
+			const response = await fetch(
+                `http://localhost:8080/api/signup`,
+                {
+                    method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify(credentials)
+                },
+            );
+
+			if (!response.ok) {
+				const err = (await response.json()) as MessageResponse;
+				throw new Error(err.message);
+			}
+
+			setIsOk(true);
+			setErrorMsg(null);			
+			setTimeout(() => navigate("/"), 3000);
+		} 
+		catch (error) {
+			setErrorMsg((error as Error).message);
+			setIsOk(false)
+		}
+	}
+
+	return (
+		<Box>
+			<Typography variant="h2" gutterBottom={true}>
+				Sign Up
+			</Typography>
+			<Stack direction={"row"} spacing={2}>
+				<TextField label="Username" variant="outlined" onChange={handleUsernameChange}/>
+				<TextField label="Password" variant="outlined" onChange={handlePasswordChange}/>
+				<Button variant="contained" onClick={handleLogin}>Sign up</Button>
+				{errorMsg !== null && <Alert severity="error">{errorMsg}</Alert>}
+				{isOk && <Alert severity="success">Successfully signed up!</Alert>}
+			</Stack>
+		</Box>
+	);
+}

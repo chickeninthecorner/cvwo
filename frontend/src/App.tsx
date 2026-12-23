@@ -10,6 +10,7 @@ import PostsPage from './pages/PostsPage.js'
 import LoginPage from './pages/LoginPage.js'
 import UserPage from './pages/UserPage.js'
 import NavBar from './components/NavBar.js'
+import SignupPage from './pages/SignupPage.js'
 import { getCookie } from './utils/cookies.js'
 import { unpackProfile } from './utils/profile.js'
 import type { ProfileData, ProfileResponse } from './utils/profile.js'
@@ -46,8 +47,12 @@ const router = createBrowserRouter([
                 element: <LoginPage/>,
             },
             {
-                path: '/users/:id',
+                path: 'users/:id',
                 element: <UserPage/>,
+            },
+            {
+                path: 'signup',
+                element: <SignupPage/>
             },
         ],
     }
