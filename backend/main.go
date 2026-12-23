@@ -89,7 +89,7 @@ func main() {
 	log.Fatal(http.ListenAndServe(":8080", mux))
 }
 
-func authorize(r *http.Request) (int, error) {
+func authenticate(r *http.Request) (int, error) {
 	// === Get session token cookie
 	reqSessionTokenCookie, err := r.Cookie("session_token")
 	if err != nil {
@@ -330,7 +330,7 @@ func handleLogout(w http.ResponseWriter, r *http.Request) {
 func handleProtected(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
-	userID, err := authorize(r)
+	userID, err := authenticate(r)
 	if err != nil {
 		writeMessage(w, "Unauthorized", http.StatusUnauthorized)
 		return
@@ -497,7 +497,7 @@ func handlePostsComment(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
 	// === Authenticate and get user ID
-	userID, err := authorize(r)
+	userID, err := authenticate(r)
 	if err != nil {
 		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
 		return
@@ -678,7 +678,7 @@ func handleAuthProfile(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
 	// === Authenticate and get ID
-	userID, err := authorize(r)
+	userID, err := authenticate(r)
 	if err != nil {
 		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
 		return
