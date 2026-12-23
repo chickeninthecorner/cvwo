@@ -46,9 +46,8 @@ export default function NavBar() {
 		<>
 			<AppBar>
 				<Container maxWidth="xl">
-					<Toolbar>
-						<Typography variant="h5" sx={{fontWeight: "bold", paddingRight: 3}}>Dog Forums</Typography>
-						<Button variant="text" sx={buttonSx} onClick={() => navigate('/')}>Home</Button>
+					<Toolbar sx={{gap: 3}}>
+						<Button variant="text" sx={{...buttonSx, fontWeight: "bold", fontSize: 20, fontFamily: 'cursive'}} onClick={() => navigate('/')}>Dog Forums</Button>
 						<Button variant="text" sx={buttonSx} onClick={() => navigate('/posts')}>Posts</Button>
 						{authProfile !== null && <Button variant="text" sx={buttonSx} onClick={() => navigate(`/users/${authProfile.id}`)}>{authProfile.username}</Button>}
 						{authProfile === null && <Button variant="text" sx={{...buttonSx, marginLeft: 'auto'}} onClick={() => navigate('/login')}>Login</Button>}
