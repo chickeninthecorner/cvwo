@@ -31,12 +31,11 @@ export default function PostPage() {
             );
 
             if (!response.ok) {
-                const err = (await response.json()) as MessageResponse;
+                const err: MessageResponse = await response.json();
 				throw new Error(err.message);
             }
 
-			const data = await response.json() as PostResponse;
-            console.log(data)
+			const data: PostResponse = await response.json();
 
             setPostData(unpackPost(data));
         } catch (error) {

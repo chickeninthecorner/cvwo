@@ -19,8 +19,6 @@ export default function LoginPage() {
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 	const [isOk, setIsOk] = useState<boolean>(false); // temp
 	const navigate = useNavigate();
-
-
 	
 	const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setCredentials({...credentials, password: e.target.value});
@@ -32,7 +30,7 @@ export default function LoginPage() {
 
 	// Not sure if this is the best way to handle it, fix later
 	if (setAuthProfile == null) {
-		throw new Error("Missing AuthContext provider")
+		throw new Error("Missing AuthContext provider");
 	}
 
 	const handleLogin = async () => {
@@ -50,11 +48,11 @@ export default function LoginPage() {
             );
 
 			if (!response.ok) {
-				const err = (await response.json()) as MessageResponse;
+				const err: MessageResponse = await response.json();
 				throw new Error(err.message);
 			}
 
-			const data = await response.json() as ProfileResponse;
+			const data: ProfileResponse = await response.json();
 
 			setIsOk(true);
 			setErrorMsg(null);

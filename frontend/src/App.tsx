@@ -80,11 +80,11 @@ export default function App() {
             );
 
             if (!response.ok) {
-                const err = (await response.json()) as MessageResponse;
+                const err: MessageResponse = await response.json();
                 throw new Error(err.message);
             }
 
-            const data = await response.json() as ProfileResponse;
+            const data: ProfileResponse = await response.json();
             setAuthProfile(unpackProfile(data));
         } catch (error) {
             console.log(error);

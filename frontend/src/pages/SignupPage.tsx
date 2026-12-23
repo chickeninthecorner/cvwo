@@ -1,7 +1,6 @@
 import { useState, useContext} from "react";
 import { useNavigate } from "react-router-dom";
 import { Typography, TextField, Stack, Button, Alert, Box } from "@mui/material"
-import { AuthContext } from "../App.js";
 import type { MessageResponse } from "../utils/message.js";
 
 interface Credentials {
@@ -10,8 +9,6 @@ interface Credentials {
 }
 
 export default function SignupPage() {
-	const [authProfile, _] = useContext(AuthContext);
-
 	const [credentials, setCredentials] = useState<Credentials>({username: "", password: ""})
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 	const [isOk, setIsOk] = useState<boolean>(false); // temp
@@ -39,7 +36,7 @@ export default function SignupPage() {
             );
 
 			if (!response.ok) {
-				const err = (await response.json()) as MessageResponse;
+				const err: MessageResponse = await response.json();
 				throw new Error(err.message);
 			}
 

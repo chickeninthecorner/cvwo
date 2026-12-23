@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { AppBar, Button, Container, Toolbar, Typography } from "@mui/material";
+import { AppBar, Button, Container, Toolbar } from "@mui/material";
 import { AuthContext } from "../App.js";
 import { getCookie, setCookie } from "../utils/cookies.js";
 

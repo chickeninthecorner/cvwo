@@ -25,11 +25,11 @@ export default function CommentBox(props: CommentBoxProps) {
             );
 
             if (!response.ok) {
-                const err = (await response.json()) as MessageResponse;
+                const err: MessageResponse = await response.json();
 				throw new Error(err.message);
             }
 
-			const data = await response.json() as CommentResponse[];
+			const data: CommentResponse[] = await response.json();
 			
 			const replies = unpackComments(data);
 			const newCommentData = {...commentData};
@@ -37,7 +37,7 @@ export default function CommentBox(props: CommentBoxProps) {
 
             setCommentData(newCommentData);
         } catch (error) {
-            setErrorMsg((error as Error).message)
+            setErrorMsg((error as Error).message);
         }
     };
 
@@ -45,7 +45,7 @@ export default function CommentBox(props: CommentBoxProps) {
 	const sx = {
 		p: 2, 
 		border: props.depth == 0 ? '1px solid grey' : '',
-		paddingBottom: props.depth == 0 ? 2 : 0
+		paddingBottom: props.depth == 0 ? 2 : 0,
 	}
 
 	return (

@@ -19,11 +19,11 @@ export default function PostPage() {
             );
 
             if (!response.ok) {
-                const err = (await response.json()) as MessageResponse;
+                const err: MessageResponse = await response.json();
 				throw new Error(err.message);
             }
 
-			const data = await response.json() as PostResponse[];
+			const data: PostResponse[] = await response.json();
 
             setPostsData(unpackPosts(data));
         } catch (error) {
@@ -49,7 +49,7 @@ export default function PostPage() {
 
     return (
         <div className="body">
-            <Typography variant='h2'>Posts</Typography>
+            <Typography variant='h2' gutterBottom>Posts</Typography>
             <Typography variant="h2"></Typography>
             {errorMsg !== null && <p>{errorMsg}</p>}
             {postsData.map((post) => <PostBox key={post.id} postData={post}/>)}
