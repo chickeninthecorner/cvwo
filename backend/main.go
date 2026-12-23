@@ -27,7 +27,7 @@ type Credentials struct {
 	Password string `json:"password"`
 }
 
-type ErrorResponseBody struct {
+type Message struct {
 	Message string `json:"message"`
 }
 
@@ -170,7 +170,7 @@ func getPostDetails(ctx context.Context, id int) (Post, error) {
 func writeMessage(w http.ResponseWriter, message string, statusCode int) error {
 	w.WriteHeader(statusCode)
 
-	resBody := ErrorResponseBody{Message: message}
+	resBody := Message{Message: message}
 	marshalledResBody, _ := json.Marshal(resBody)
 
 	_, err := w.Write(marshalledResBody)
