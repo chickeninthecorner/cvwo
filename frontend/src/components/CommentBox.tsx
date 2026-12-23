@@ -18,7 +18,7 @@ export default function CommentBox(props: CommentBoxProps) {
 	const fetchReplies = async () => {
         try {
             const response = await fetch(
-                `http://localhost:8080/api/comments/${commentData.id}/replies`,
+                `http://localhost:8080/api/comments/${commentData.id}`,
                 {
                     method: "GET",
                 },

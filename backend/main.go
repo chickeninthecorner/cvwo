@@ -79,10 +79,10 @@ func main() {
 	mux.HandleFunc("/api/login", handleLogin)
 	mux.HandleFunc("/api/logout", handleLogout)
 	mux.HandleFunc("/api/protected", handleProtected)
-	mux.HandleFunc("/api/posts", handlePostsNoID)
-	mux.HandleFunc("/api/posts/{postID}", handlePosts)
-	mux.HandleFunc("/api/posts/{postID}/comment", handlePostsComment)
-	mux.HandleFunc("/api/comments/{commentID}/replies", handleCommentReplies)
+	mux.HandleFunc("/api/posts", handlePosts)
+	mux.HandleFunc("/api/posts/{postID}", handlePost)
+	mux.HandleFunc("/api/posts/{postID}/comment", handlePostComment)
+	mux.HandleFunc("/api/comments/{commentID}", handleComment)
 	mux.HandleFunc("/api/users/{userID}", handleUsers)
 	mux.HandleFunc("/api/authprofile", handleAuthProfile)
 
@@ -339,7 +339,7 @@ func handleProtected(w http.ResponseWriter, r *http.Request) {
 	writeMessage(w, fmt.Sprintf("User ID %d authorized", userID), http.StatusOK)
 }
 
-func handlePosts(w http.ResponseWriter, r *http.Request) {
+func handlePost(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
@@ -420,7 +420,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	w.Write(marshalledResBody)
 }
 
-func handlePostsNoID(w http.ResponseWriter, r *http.Request) {
+func handlePosts(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
@@ -484,7 +484,7 @@ func handlePostsNoID(w http.ResponseWriter, r *http.Request) {
 	w.Write(marshalledResBody)
 }
 
-func handlePostsComment(w http.ResponseWriter, r *http.Request) {
+func handlePostComment(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173") // cannot be * if we allow credentials
 	w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token")
@@ -562,7 +562,7 @@ func handlePostsComment(w http.ResponseWriter, r *http.Request) {
 	writeMessage(w, "Successfully posted comment", http.StatusOK)
 }
 
-func handleCommentReplies(w http.ResponseWriter, r *http.Request) {
+func handleComment(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
