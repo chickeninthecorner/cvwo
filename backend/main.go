@@ -316,7 +316,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	// === Get post id
 	postID, err := strconv.Atoi(r.PathValue("postID"))
 	if err != nil {
-		slog.Error("handlePosts: Atoi", "err", err)
+		slog.Error("handlePost: Atoi", "err", err)
 		writeMessage(w, "Error parsing path value", http.StatusInternalServerError)
 		return
 	}
@@ -324,7 +324,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	// === Get post details
 	resBody, err := getPostDetails(r.Context(), postID)
 	if err != nil {
-		slog.Error("handlePosts: getPostDetails", "err", err)
+		slog.Error("handlePost: getPostDetails", "err", err)
 		writeMessage(w, "Error getting post details", http.StatusInternalServerError)
 		return
 	}
@@ -340,7 +340,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 			WHERE post_id = ($1) AND parent_id IS NULL 
 			ORDER BY comments.created_at DESC;`, postID)
 	if err != nil {
-		slog.Error("handlePosts: Query", "err", err)
+		slog.Error("handlePost: Query", "err", err)
 		writeMessage(w, "Error getting comments", http.StatusInternalServerError)
 		return
 	}
@@ -350,13 +350,13 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 		var userID int
 		var comment Comment
 		if err := rows.Scan(&comment.ID, &userID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount); err != nil {
-			slog.Error("handlePosts: Scan", "err", err)
+			slog.Error("handlePost: Scan", "err", err)
 			writeMessage(w, "Error getting comments", http.StatusInternalServerError)
 			return
 		}
 		comment.Profile, err = getProfile(r.Context(), userID)
 		if err != nil {
-			slog.Error("handlePosts: getProfile", "err", err)
+			slog.Error("handlePost: getProfile", "err", err)
 			writeMessage(w, "Error getting comments", http.StatusInternalServerError)
 			return
 		}
@@ -367,7 +367,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := rows.Err(); err != nil {
-		slog.Error("handlePosts: Err", "err", err)
+		slog.Error("handlePost: Err", "err", err)
 		return
 	}
 	rows.Close()
@@ -375,7 +375,7 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	// === Encode in JSON
 	marshalledResBody, err := json.Marshal(resBody)
 	if err != nil {
-		slog.Error("handlePosts: Marshal", "err", err)
+		slog.Error("handlePost: Marshal", "err", err)
 		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
 		return
 	}
@@ -397,7 +397,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 		ON posts.user_id = users.id
 		ORDER BY posts.activity_at DESC;`)
 	if err != nil {
-		slog.Error("handlePostsNoID: Query", "err", err)
+		slog.Error("handlePosts: Query", "err", err)
 		writeMessage(w, "Error getting posts", http.StatusInternalServerError)
 		return
 	}
@@ -409,7 +409,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 			&post.CreatedAt, &post.ActivityAt, &post.Title, &post.Body,
 			&post.CommentCount)
 		if err != nil {
-			slog.Error("handlePostsNoID: Scan", "err", err)
+			slog.Error("handlePosts: Scan", "err", err)
 			writeMessage(w, "Error getting posts", http.StatusInternalServerError)
 			return
 		}
@@ -420,7 +420,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := rows.Err(); err != nil {
-		slog.Error("handlePostsNoID: Err", "err", err)
+		slog.Error("handlePosts: Err", "err", err)
 		writeMessage(w, "Error getting posts", http.StatusInternalServerError)
 		return
 	}
@@ -429,7 +429,7 @@ func handlePosts(w http.ResponseWriter, r *http.Request) {
 	// === Encode in JSON
 	marshalledResBody, err := json.Marshal(resBody)
 	if err != nil {
-		slog.Error("handlePostsNoID: Marshal", "err", err)
+		slog.Error("handlePosts: Marshal", "err", err)
 		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
 		return
 	}
