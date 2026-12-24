@@ -124,7 +124,7 @@ export default function PostPage() {
 			<Typography variant='h4' gutterBottom>
                 Comments ({postData.commentCount})
             </Typography>
-            <Box sx={{paddingBottom: 2}}>
+            {authProfile !== null && <Box sx={{paddingBottom: 2}}>
                 <TextField value={newCommentBody} 
                     onChange={handleNewCommentChange}
                     disabled={isSubmitting}
@@ -136,7 +136,7 @@ export default function PostPage() {
                     {isSubmitOk === false && <Alert severity="error">Error submitting comment!</Alert>}
                     {newCommentBody !== "" && <Button variant="outlined" onClick={handleNewCommentPost} disabled={isSubmitting} sx={{marginLeft: 'auto'}}>{isSubmitting ? "Submitting..." : "Comment"}</Button>}
                 </Stack>
-            </Box>
+            </Box>}
 			{
 				postData.comments.map((comment, _) => <CommentBox key={comment.id} commentData={comment} depth={0}/>)
 			}
