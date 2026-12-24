@@ -4,11 +4,12 @@ import { TextField, Typography, Button, Stack, Box, Alert, Collapse } from '@mui
 import { unpackPost } from "../utils/post"
 import { getConvenientElapsedString } from "../utils/date"
 import CommentBox from "../components/CommentBox"
+import { AuthContext } from "../App"
+import { getCookie } from "../utils/cookies"
+import { getCharacterCount } from "../utils/text"
 import type { MessageResponse } from "../utils/message"
 import type { PostResponse, PostData } from '../utils/post'
 import type { CommentData } from "../utils/comment"
-import { AuthContext } from "../App"
-import { getCookie } from "../utils/cookies"
 
 export default function PostPage() {
     const { id } = useParams<{ id: string }>();
@@ -47,6 +48,15 @@ export default function PostPage() {
 
     const handleNewCommentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setNewCommentBody(e.target.value);
+        if (e.target.value == "") {
+            setNewCommentErrorMsg(null);
+            return
+        }
+        if (getCharacterCount(e.target.value) < 10) {
+            setNewCommentErrorMsg("A comment must have at least 10 characters");
+            return
+        }
+        setNewCommentErrorMsg(null);
 	}
 
     const handleNewCommentPost = async () => {
@@ -133,7 +143,9 @@ export default function PostPage() {
                     multiline 
                     sx={{minWidth: '100%', paddingBottom: 1}}
                 />
-                {newCommentErrorMsg !== null && <Alert severity="error">{newCommentErrorMsg}</Alert>}
+                <Collapse in={newCommentErrorMsg !== null}>
+                    <Alert severity="error">{newCommentErrorMsg}</Alert>
+                </Collapse>
                 <Collapse in={newCommentBody !== ""}>
                     <Stack direction='row'>
                     <Button onClick={handleNewCommentPost} disabled={isSubmitting} sx={{marginLeft: 'auto'}}>{isSubmitting ? "Submitting..." : "Comment"}</Button>
