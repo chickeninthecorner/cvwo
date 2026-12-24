@@ -21,9 +21,9 @@ export default function NavBar() {
 	const handleLogout = async () => {
 		try {
 			await fetch(
-				`http://localhost:8080/api/logout`,
+				`http://localhost:8080/api/sessions/current`,
 				{
-					method: "GET",
+					method: "DELETE",
 					credentials: "include",
 					headers: {
 						"Content-Type": "application/json",

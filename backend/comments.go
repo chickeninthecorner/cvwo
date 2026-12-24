@@ -1,0 +1,134 @@
+package main
+
+import (
+	"encoding/json"
+	"io"
+	"log/slog"
+	"net/http"
+)
+
+func handlePostComments(w http.ResponseWriter, r *http.Request) {
+	setResponseHeaders(w, r)
+
+	// === Authenticate and get user id
+	id, err := authenticate(r)
+	if err != nil {
+		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
+		return
+	}
+
+	// === Read JSON response
+	byteData, _ := io.ReadAll(r.Body)
+
+	var reqBody Comment
+	json.Unmarshal(byteData, &reqBody)
+
+	// === Check if comment is allowed
+	if len([]rune(reqBody.Body)) < 10 {
+		writeMessage(w, "A comment must have at least 10 characters", http.StatusBadRequest)
+		return
+	}
+
+	// === Begin transaction
+	tx, err := pool.Begin(r.Context())
+	if err != nil {
+		slog.Error("handlePostComments: Begin", "err", err)
+		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
+		return
+	}
+	defer tx.Rollback(r.Context())
+
+	// === Insert comments
+	_, err = tx.Exec(r.Context(), `
+		INSERT INTO comments (
+			post_id,
+			user_id,
+			body)
+		VALUES ($1, $2, $3);`, reqBody.PostID, id, reqBody.Body)
+	if err != nil {
+		slog.Error("handlePostComments: Exec", "err", err)
+		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
+		return
+	}
+
+	// === Update post infromation
+	_, err = tx.Exec(r.Context(), `
+		UPDATE posts 
+		SET	comment_count = comment_count + 1,
+			activity_at = now()
+		WHERE id = ($1);`, reqBody.PostID)
+	if err != nil {
+		slog.Error("handlePostComments: Exec", "err", err)
+		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
+		return
+	}
+
+	// === Commit
+	err = tx.Commit(r.Context())
+	if err != nil {
+		slog.Error("handlePostComments: Commit", "err", err)
+		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
+		return
+	}
+
+	writeMessage(w, "Successfully posted comment", http.StatusOK)
+}
+
+func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
+	setResponseHeaders(w, r)
+
+	// === Get comment id
+	commentID := r.PathValue("commentID")
+
+	// === Get replies
+	resBody := []Comment{}
+	rows, err := pool.Query(r.Context(), `
+		SELECT 	comments.id, comments.created_at, comments.body, comments.reply_count,
+				users.id, users.username, users.rating, users.created_at,
+				comments.parent_id, comments.post_id
+		FROM comments
+		INNER JOIN users ON users.id = comments.user_id
+		WHERE comments.parent_id = $1
+		ORDER BY comments.created_at DESC`, commentID)
+	if err != nil {
+		slog.Error("handleGetCommentsID: Query", "commentID", commentID, "err", err)
+		writeMessage(w, "Error getting replies", http.StatusInternalServerError)
+		return
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var comment Comment
+		err := rows.Scan(
+			&comment.ID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount,
+			&comment.Profile.ID, &comment.Profile.Username, &comment.Profile.Rating, &comment.Profile.CreatedAt,
+			&comment.ParentID, &comment.PostID)
+		if err != nil {
+			slog.Error("handleGetCommentsID: Scan", "commentID", commentID, "err", err)
+			writeMessage(w, "Error getting replies", http.StatusInternalServerError)
+			return
+		}
+		// TODO
+		comment.Replies = []Comment{}
+
+		resBody = append(resBody, comment)
+	}
+
+	if err := rows.Err(); err != nil {
+		slog.Error("handleGetCommentsID: Err", "err", err)
+		writeMessage(w, "Error getting replies", http.StatusInternalServerError)
+		return
+	}
+	rows.Close()
+
+	// === Encode in JSON
+	marshalledResBody, err := json.Marshal(resBody)
+	if err != nil {
+		slog.Error("handleGetCommentsID: Marshal", "err", err)
+		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
+		return
+	}
+
+	// === Respond
+	w.Write(marshalledResBody)
+}

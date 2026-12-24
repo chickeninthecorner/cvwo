@@ -68,7 +68,7 @@ export default function App() {
         try {
             //
             const response = await fetch(
-                `http://localhost:8080/api/authprofile`,
+                `http://localhost:8080/api/users/current`,
                 {
                     method: "GET",
 					credentials: "include",

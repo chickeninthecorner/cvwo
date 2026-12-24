@@ -36,7 +36,7 @@ export default function LoginPage() {
 	const handleLogin = async () => {
 		try {
 			const response = await fetch(
-                `http://localhost:8080/api/login`,
+                `http://localhost:8080/api/sessions`,
                 {
                     method: "POST",
 					credentials: "include",

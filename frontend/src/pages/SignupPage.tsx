@@ -1,4 +1,4 @@
-import { useState, useContext} from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Typography, TextField, Stack, Button, Alert, Box } from "@mui/material"
 import type { MessageResponse } from "../utils/message.js";
@@ -25,7 +25,7 @@ export default function SignupPage() {
 	const handleLogin = async () => {
 		try {
 			const response = await fetch(
-                `http://localhost:8080/api/signup`,
+                `http://localhost:8080/api/users`,
                 {
                     method: "POST",
 					headers: {

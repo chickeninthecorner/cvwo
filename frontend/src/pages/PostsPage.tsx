@@ -5,7 +5,7 @@ import PostBox from "../components/PostBox.js"
 import type { MessageResponse } from "../utils/message.js"
 import type { PostResponse, PostData } from '../utils/post.js'
 
-export default function PostPage() {
+export default function PostsPage() {
     const [postsData, setPostsData] = useState<PostData[] | null>(null);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 

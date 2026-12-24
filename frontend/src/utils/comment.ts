@@ -3,6 +3,7 @@ import type { ProfileData, ProfileResponse } from "./profile";
 
 export interface CommentResponse {
 	id: number;
+	postId: number;
 	parentId: null | number;
 	profile: ProfileResponse;
     createdAt: string;
@@ -13,6 +14,7 @@ export interface CommentResponse {
 
 export interface CommentData {
 	id: number;
+	postId: number;
 	parentId: null | number;
 	profile: ProfileData;
 	createdAt: Date;
@@ -24,6 +26,7 @@ export interface CommentData {
 export function unpackComments(comments: CommentResponse[]): CommentData[] {
 	return comments.map((comment) => ({
 		id: comment.id,
+		postId: comment.postId,
 		parentId: comment.parentId,
 		profile: unpackProfile(comment.profile),
 		body: comment.body,

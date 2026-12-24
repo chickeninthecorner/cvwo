@@ -71,6 +71,7 @@ export default function PostPage() {
         try {
             const newComment: CommentData = {
                 id: postData.commentCount + 1,
+                postId: postData.id,
                 parentId: null,
                 profile: authProfile,
                 createdAt: new Date(),
@@ -80,7 +81,7 @@ export default function PostPage() {
             }
 
             const response = await fetch(
-                `http://localhost:8080/api/posts/${postData.id}/comment`,
+                `http://localhost:8080/api/comments`,
                 {
                     method: "POST",
                     credentials: "include",
