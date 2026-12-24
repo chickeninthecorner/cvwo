@@ -1,6 +1,6 @@
 import { useEffect, useState, useContext } from "react"
 import { useParams, Link } from "react-router-dom"
-import { TextField, Typography, Button, Stack, Box, Alert } from '@mui/material'
+import { TextField, Typography, Button, Stack, Box, Alert, Collapse } from '@mui/material'
 import { unpackPost } from "../utils/post"
 import { getConvenientElapsedString } from "../utils/date"
 import CommentBox from "../components/CommentBox"
@@ -133,10 +133,12 @@ export default function PostPage() {
                     multiline 
                     sx={{minWidth: '100%', paddingBottom: 1}}
                 />
-                <Stack direction='row'>
-                    {newCommentErrorMsg !== null && <Alert severity="error">{newCommentErrorMsg}</Alert>}
-                    {newCommentBody !== "" && <Button variant="outlined" onClick={handleNewCommentPost} disabled={isSubmitting} sx={{marginLeft: 'auto'}}>{isSubmitting ? "Submitting..." : "Comment"}</Button>}
-                </Stack>
+                {newCommentErrorMsg !== null && <Alert severity="error">{newCommentErrorMsg}</Alert>}
+                <Collapse in={newCommentBody !== ""}>
+                    <Stack direction='row'>
+                    <Button onClick={handleNewCommentPost} disabled={isSubmitting} sx={{marginLeft: 'auto'}}>{isSubmitting ? "Submitting..." : "Comment"}</Button>
+                    </Stack>
+                </Collapse>
             </Box>}
 			{
 				postData.comments.map((comment, _) => <CommentBox key={comment.id} commentData={comment} depth={0}/>)
