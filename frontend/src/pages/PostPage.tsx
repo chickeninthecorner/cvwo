@@ -125,7 +125,13 @@ export default function PostPage() {
                 Comments ({postData.commentCount})
             </Typography>
             <Box sx={{paddingBottom: 2}}>
-                <TextField value={newCommentBody} onChange={handleNewCommentChange} label="Join the conversation" multiline sx={{minWidth: '100%', paddingBottom: 1}}/>
+                <TextField value={newCommentBody} 
+                    onChange={handleNewCommentChange}
+                    disabled={isSubmitting}
+                    label="Join the conversation"
+                    multiline 
+                    sx={{minWidth: '100%', paddingBottom: 1}}
+                />
                 <Stack direction='row'>
                     {isSubmitOk === false && <Alert severity="error">Error submitting comment!</Alert>}
                     {newCommentBody !== "" && <Button variant="outlined" onClick={handleNewCommentPost} disabled={isSubmitting} sx={{marginLeft: 'auto'}}>{isSubmitting ? "Submitting..." : "Comment"}</Button>}
