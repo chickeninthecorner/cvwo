@@ -465,7 +465,7 @@ func handlePostComment(w http.ResponseWriter, r *http.Request) {
 	// === Get post ID
 	postID, err := strconv.Atoi(r.PathValue("postID"))
 	if err != nil {
-		slog.Error("handlePostsComment: Atoi", "err", err)
+		slog.Error("handlePostComment: Atoi", "err", err)
 		writeMessage(w, "Error parsing path value", http.StatusInternalServerError)
 		return
 	}
@@ -473,7 +473,7 @@ func handlePostComment(w http.ResponseWriter, r *http.Request) {
 	// === Begin transaction
 	tx, err := pool.Begin(r.Context())
 	if err != nil {
-		slog.Error("handlePostsComment: Begin", "err", err)
+		slog.Error("handlePostComment: Begin", "err", err)
 		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
 		return
 	}
@@ -487,7 +487,7 @@ func handlePostComment(w http.ResponseWriter, r *http.Request) {
 			body)
 		VALUES ($1, $2, $3);`, postID, userID, reqBody.Body)
 	if err != nil {
-		slog.Error("handlePostsComment: Exec", "err", err)
+		slog.Error("handlePostComment: Exec", "err", err)
 		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
 		return
 	}
@@ -499,7 +499,7 @@ func handlePostComment(w http.ResponseWriter, r *http.Request) {
 			activity_at = now()
 		WHERE id = ($1);`, postID)
 	if err != nil {
-		slog.Error("handlePostsComment: Exec", "err", err)
+		slog.Error("handlePostComment: Exec", "err", err)
 		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
 		return
 	}
@@ -507,7 +507,7 @@ func handlePostComment(w http.ResponseWriter, r *http.Request) {
 	// === Commit
 	err = tx.Commit(context.Background())
 	if err != nil {
-		slog.Error("handlePostsComment: Commit", "err", err)
+		slog.Error("handlePostComment: Commit", "err", err)
 		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
 		return
 	}
@@ -530,7 +530,7 @@ func handleComment(w http.ResponseWriter, r *http.Request) {
 		WHERE comments.parent_id = $1
 		ORDER BY comments.created_at DESC`, commentID)
 	if err != nil {
-		slog.Error("handleCommentReplies: Query", "commentID", commentID, "err", err)
+		slog.Error("handleComment: Query", "commentID", commentID, "err", err)
 		writeMessage(w, "Error getting replies", http.StatusInternalServerError)
 		return
 	}
@@ -543,7 +543,7 @@ func handleComment(w http.ResponseWriter, r *http.Request) {
 			&comment.Profile.ID, &comment.Profile.Username, &comment.Profile.Rating, &comment.Profile.CreatedAt,
 			&comment.ParentID)
 		if err != nil {
-			slog.Error("handleCommentReplies: Scan", "commentID", commentID, "err", err)
+			slog.Error("handleComment: Scan", "commentID", commentID, "err", err)
 			writeMessage(w, "Error getting replies", http.StatusInternalServerError)
 			return
 		}
@@ -554,7 +554,7 @@ func handleComment(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := rows.Err(); err != nil {
-		slog.Error("handleCommentReplies: Err", "err", err)
+		slog.Error("handleComment: Err", "err", err)
 		writeMessage(w, "Error getting replies", http.StatusInternalServerError)
 		return
 	}
@@ -563,7 +563,7 @@ func handleComment(w http.ResponseWriter, r *http.Request) {
 	// === Encode in JSON
 	marshalledResBody, err := json.Marshal(resBody)
 	if err != nil {
-		slog.Error("handleCommentReplies: Marshal", "err", err)
+		slog.Error("handleComment: Marshal", "err", err)
 		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
 		return
 	}
