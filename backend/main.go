@@ -446,6 +446,18 @@ func handlePostComment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// === Read JSON response
+	byteData, _ := io.ReadAll(r.Body)
+
+	var reqBody Comment
+	json.Unmarshal(byteData, &reqBody)
+
+	// === Check if comment is allowed
+	if len([]rune(reqBody.Body)) < 10 {
+		writeMessage(w, "A comment must have at least 10 characters", http.StatusBadRequest)
+		return
+	}
+
 	// === Get post ID
 	postID, err := strconv.Atoi(r.PathValue("postID"))
 	if err != nil {
@@ -453,12 +465,6 @@ func handlePostComment(w http.ResponseWriter, r *http.Request) {
 		writeMessage(w, "Error parsing path value", http.StatusInternalServerError)
 		return
 	}
-
-	// === Read JSON response
-	byteData, _ := io.ReadAll(r.Body)
-
-	var reqBody Comment
-	json.Unmarshal(byteData, &reqBody)
 
 	// === Begin transaction
 	tx, err := pool.Begin(r.Context())

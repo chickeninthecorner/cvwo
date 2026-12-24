@@ -19,7 +19,7 @@ export default function PostPage() {
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [newCommentBody, setNewCommentBody] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [isSubmitOk, setIsSubmitOk] = useState<boolean | null>(null);
+    const [newCommentErrorMsg, setNewCommentErrorMsg] = useState<string | null>(null);
 
     const token = getCookie("csrf_token");
 
@@ -60,6 +60,7 @@ export default function PostPage() {
         try {
             const newComment: CommentData = {
                 id: postData.commentCount + 1,
+                parentId: null,
                 profile: authProfile,
                 createdAt: new Date(),
                 body: newCommentBody,
@@ -87,10 +88,10 @@ export default function PostPage() {
             postData.comments.unshift(newComment);
             setPostData({...postData, commentCount: postData.commentCount + 1});
             setNewCommentBody("");
-            setIsSubmitOk(true);
+            setNewCommentErrorMsg(null);
         }
         catch (error) {
-            setIsSubmitOk(false);
+            setNewCommentErrorMsg((error as Error).message);
         }
         setIsSubmitting(false);
     }
@@ -133,7 +134,7 @@ export default function PostPage() {
                     sx={{minWidth: '100%', paddingBottom: 1}}
                 />
                 <Stack direction='row'>
-                    {isSubmitOk === false && <Alert severity="error">Error submitting comment!</Alert>}
+                    {newCommentErrorMsg !== null && <Alert severity="error">{newCommentErrorMsg}</Alert>}
                     {newCommentBody !== "" && <Button variant="outlined" onClick={handleNewCommentPost} disabled={isSubmitting} sx={{marginLeft: 'auto'}}>{isSubmitting ? "Submitting..." : "Comment"}</Button>}
                 </Stack>
             </Box>}
