@@ -44,6 +44,7 @@ type Profile struct {
 
 type Comment struct {
 	ID         int       `json:"id"`
+	ParentID   *int      `json:"parentId"`
 	Profile    Profile   `json:"profile"`
 	CreatedAt  time.Time `json:"createdAt"`
 	Body       string    `json:"body"`
@@ -333,7 +334,8 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	resBody.Comments = []Comment{}
 
 	rows, err := pool.Query(r.Context(), `
-			SELECT comments.id, users.id, comments.created_at, body, reply_count 
+			SELECT 	comments.id, users.id, comments.created_at, body,
+					reply_count, comments.parent_id
 			FROM comments 
 			INNER JOIN users
 			ON comments.user_id = users.id
@@ -349,7 +351,9 @@ func handlePost(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var userID int
 		var comment Comment
-		if err := rows.Scan(&comment.ID, &userID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount); err != nil {
+		err := rows.Scan(&comment.ID, &userID, &comment.CreatedAt, &comment.Body,
+			&comment.ReplyCount, &comment.ParentID)
+		if err != nil {
 			slog.Error("handlePost: Scan", "err", err)
 			writeMessage(w, "Error getting comments", http.StatusInternalServerError)
 			return
@@ -519,7 +523,8 @@ func handleComment(w http.ResponseWriter, r *http.Request) {
 	resBody := []Comment{}
 	rows, err := pool.Query(r.Context(), `
 		SELECT 	comments.id, comments.created_at, comments.body, comments.reply_count,
-				users.id, users.username, users.rating, users.created_at
+				users.id, users.username, users.rating, users.created_at,
+				comments.parent_id
 		FROM comments
 		INNER JOIN users ON users.id = comments.user_id
 		WHERE comments.parent_id = $1
@@ -536,7 +541,7 @@ func handleComment(w http.ResponseWriter, r *http.Request) {
 		err := rows.Scan(
 			&comment.ID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount,
 			&comment.Profile.ID, &comment.Profile.Username, &comment.Profile.Rating, &comment.Profile.CreatedAt,
-		)
+			&comment.ParentID)
 		if err != nil {
 			slog.Error("handleCommentReplies: Scan", "commentID", commentID, "err", err)
 			writeMessage(w, "Error getting replies", http.StatusInternalServerError)
