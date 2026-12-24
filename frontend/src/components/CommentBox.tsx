@@ -18,6 +18,8 @@ export default function CommentBox(props: CommentBoxProps) {
 	const [commentData, setCommentData] = useState<CommentData>(props.commentData);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 	const [isReplyBoxShown, setIsReplyClicked] = useState(false);
+
+	const loadDate = new Date();
 	
 	const fetchReplies = async () => {
         try {
@@ -55,7 +57,7 @@ export default function CommentBox(props: CommentBoxProps) {
 	return (
 		<Box className={className} sx={sx}>
 			<Typography variant='caption'>
-                Posted by <Link to={`/users/${commentData.profile.id}`}>{commentData.profile.username}</Link> at {getConvenientElapsedString(commentData.createdAt)}
+                Posted by <Link to={`/users/${commentData.profile.id}`}>{commentData.profile.username}</Link> at {getConvenientElapsedString(commentData.createdAt, loadDate)}
             </Typography>
             <Typography variant='body1' gutterBottom>
 				{commentData.body}

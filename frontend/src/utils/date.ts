@@ -1,5 +1,5 @@
-export function getConvenientElapsedString(date: Date): string {
-	const elapsedSeconds = Math.floor((Date.now() - date.getTime()) / 1000);
+export function getConvenientElapsedString(date1: Date, date2: Date): string {
+	const elapsedSeconds = Math.floor((date2.getTime() - date1.getTime()) / 1000);
 	const elapsedMinutes = Math.floor(elapsedSeconds / 60);
 	const elapsedHours = Math.floor(elapsedMinutes / 60);
 	const elapsedDays = Math.floor(elapsedHours / 24);
@@ -16,5 +16,5 @@ export function getConvenientElapsedString(date: Date): string {
 	else if (elapsedDays < 14) {
 		return `${elapsedDays}d ago`
 	}
-	return `at ${date.toLocaleDateString}`
+	return `at ${date1.toLocaleDateString}`
 }

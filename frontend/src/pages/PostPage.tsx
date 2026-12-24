@@ -23,6 +23,7 @@ export default function PostPage() {
     const [newCommentErrorMsg, setNewCommentErrorMsg] = useState<string | null>(null);
 
     const token = getCookie("csrf_token");
+    const loadDate = new Date();
 
     const fetchPostData = async () => {
         try {
@@ -126,8 +127,8 @@ export default function PostPage() {
         <div className="body">
             <Typography variant='h2'>{postData.title}</Typography>
             <Typography variant='caption'>
-                Posted by <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link> {getConvenientElapsedString(postData.createdAt)}.  
-                Last activity {getConvenientElapsedString(postData.activityAt)}
+                Posted by <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link> {getConvenientElapsedString(postData.createdAt, loadDate)}.  
+                Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}
             </Typography>
             <Typography variant='body1' gutterBottom>
                 {postData.body}

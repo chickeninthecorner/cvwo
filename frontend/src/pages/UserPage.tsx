@@ -11,6 +11,8 @@ export default function UserPage() {
 	const [profileData, setProfileData] = useState<ProfileData | null>(null)
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+	const loadDate = new Date();
+
 	const fetchPostData = async () => {
 			try {
 				const response = await fetch(
@@ -21,12 +23,11 @@ export default function UserPage() {
 				);
 	
 				if (!response.ok) {
-					const err = (await response.json()) as MessageResponse;
+					const err: MessageResponse = await response.json();
 					throw new Error(err.message);
 				}
 	
-				const data = await response.json() as ProfileResponse;
-				console.log(data)
+				const data: ProfileResponse = await response.json();
 	
 				setProfileData(unpackProfile(data));
 			} catch (error) {
@@ -49,7 +50,7 @@ export default function UserPage() {
 		<>
 			<Typography variant='h2'>{`${profileData.username}'s profile`}</Typography>
 			<Typography variant='body1'>{`Rating: ${profileData.rating}`}</Typography>
-			<Typography variant='body1'>{`Account created ${getConvenientElapsedString(profileData.createdAt)}`}</Typography>
+			<Typography variant='body1'>{`Account created ${getConvenientElapsedString(profileData.createdAt, loadDate)}`}</Typography>
 		</>
 	);
 }
