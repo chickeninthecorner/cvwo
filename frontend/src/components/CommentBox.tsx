@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
-import { useState } from 'react'
-import { Typography, Box, Button } from '@mui/material'
+import { useState, useContext } from 'react'
+import { Typography, Box, Button, TextField, Stack, Collapse } from '@mui/material'
 import { unpackComments } from '../utils/comment.js';
 import { getConvenientElapsedString } from '../utils/date.js';
+import { AuthContext } from '../App.js';
 import type { MessageResponse } from '../utils/message.js';
 import type { CommentResponse, CommentData } from '../utils/comment.js';
 
@@ -12,8 +13,11 @@ interface CommentBoxProps {
 }
 
 export default function CommentBox(props: CommentBoxProps) {
+	const [authProfile, _] = useContext(AuthContext);
+
 	const [commentData, setCommentData] = useState<CommentData>(props.commentData);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
+	const [isReplyBoxShown, setIsReplyClicked] = useState(false);
 	
 	const fetchReplies = async () => {
         try {
@@ -53,9 +57,25 @@ export default function CommentBox(props: CommentBoxProps) {
 			<Typography variant='caption'>
                 Posted by <Link to={`/users/${commentData.profile.id}`}>{commentData.profile.username}</Link> at {getConvenientElapsedString(commentData.createdAt)}
             </Typography>
-            <Typography variant='body1'>
+            <Typography variant='body1' gutterBottom>
 				{commentData.body}
 			</Typography>
+			<Collapse in={isReplyBoxShown}>
+				<TextField
+				size='small'
+				label='Reply'
+				multiline
+				sx={{minWidth: '100%'}}
+				/>
+			</Collapse>
+			{authProfile !== null && <Stack direction='row'>
+				<Button onClick={() => setIsReplyClicked(!isReplyBoxShown)}>
+					{isReplyBoxShown ? 'Close' : 'Write a reply'}
+				</Button>
+				{isReplyBoxShown && <Button sx={{marginLeft: 'auto'}}>
+					Reply
+				</Button>}
+			</Stack>}
 			{errorMsg !== null && <p>{errorMsg}</p>}
 			{(commentData.replyCount > commentData.replies.length) && <Button onClick={() => fetchReplies()}>Load more replies</Button>}
 			{
