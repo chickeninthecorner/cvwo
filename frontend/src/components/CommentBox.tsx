@@ -71,16 +71,16 @@ export default function CommentBox(props: CommentBoxProps) {
 				sx={{minWidth: '100%'}}
 				/>
 			</Collapse>
-			{currentProfile !== null && <Stack direction='row'>
+			{currentProfile !== null && <Stack direction='row' sx={{gap: 3}}>
 				<Button onClick={() => setIsReplyClicked(!isReplyBoxShown)}>
 					{isReplyBoxShown ? 'Close' : 'Write a reply'}
 				</Button>
+				{(commentData.replyCount > commentData.replies.length) && <Button onClick={() => fetchReplies()}>Load more replies</Button>}
 				{isReplyBoxShown && <Button sx={{marginLeft: 'auto'}}>
 					Reply
 				</Button>}
 			</Stack>}
 			{errorMsg !== null && <p>{errorMsg}</p>}
-			{(commentData.replyCount > commentData.replies.length) && <Button onClick={() => fetchReplies()}>Load more replies</Button>}
 			<TransitionGroup>
 				{
 				commentData.replies.map((comment, _) => 
