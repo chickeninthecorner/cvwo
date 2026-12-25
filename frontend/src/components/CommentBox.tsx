@@ -127,7 +127,7 @@ export default function CommentBox(props: CommentBoxProps) {
     }
 
 	return (
-		<Box className={className} sx={sx}>
+		<Box className={className} sx={{...sx, marginLeft: props.depth == 0 ? 0 : Math.max(5 - props.depth / 2, 0.5)}}>
 			<Typography variant='caption'>
                 Posted by <Link to={`/users/${commentData.profile.id}`}>{commentData.profile.username}</Link> at {getConvenientElapsedString(commentData.createdAt, loadDate)}
             </Typography>
