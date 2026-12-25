@@ -5,7 +5,7 @@ import { TextField, Typography, Button, Stack, Box, Alert, Collapse } from '@mui
 import { unpackPost } from "../utils/post"
 import { getConvenientElapsedString } from "../utils/date"
 import CommentBox from "../components/CommentBox"
-import { AuthContext } from "../App"
+import { CurrentProfileContext } from "../App"
 import { getCookie } from "../utils/cookies"
 import { getCharacterCount } from "../utils/text"
 import type { MessageResponse } from "../utils/message"
@@ -15,13 +15,13 @@ import type { CommentData } from "../utils/comment"
 export default function PostPage() {
     const { id } = useParams<{ id: string }>();
 
-    const [authProfile, _] = useContext(AuthContext);
+    const [currentProfile, _] = useContext(CurrentProfileContext);
 
     const [postData, setPostData] = useState<PostData | null>(null);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
-    const [newCommentBody, setNewCommentBody] = useState("");
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [newCommentErrorMsg, setNewCommentErrorMsg] = useState<string | null>(null);
+    const [commentDraft, setNewCommentBody] = useState("");
+    const [isSubmittingComment, setIsSubmitting] = useState(false);
+    const [commentErrorMessage, setNewCommentErrorMsg] = useState<string | null>(null);
 
     const token = getCookie("csrf_token");
     const loadDate = new Date();
@@ -36,8 +36,8 @@ export default function PostPage() {
             );
 
             if (!response.ok) {
-                const err: MessageResponse = await response.json();
-				throw new Error(err.message);
+                const errorbody: MessageResponse = await response.json();
+				throw new Error(errorbody.message);
             }
 
 			const data: PostResponse = await response.json();
@@ -48,7 +48,7 @@ export default function PostPage() {
         }
     };
 
-    const handleNewCommentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleCommentDraftChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setNewCommentBody(e.target.value);
         if (e.target.value == "") {
             setNewCommentErrorMsg(null);
@@ -61,12 +61,12 @@ export default function PostPage() {
         setNewCommentErrorMsg(null);
 	}
 
-    const handleNewCommentPost = async () => {
+    const handleCommentSubmit = async () => {
         setIsSubmitting(true);
         if (postData === null) {
             throw new Error('Cannot comment on a post with no data');
         }
-        if (authProfile === null) {
+        if (currentProfile === null) {
             throw new Error('Cannot comment on a post with no profile')
         }
         try {
@@ -74,9 +74,9 @@ export default function PostPage() {
                 id: postData.commentCount + 1,
                 postId: postData.id,
                 parentId: null,
-                profile: authProfile,
+                profile: currentProfile,
                 createdAt: new Date(),
-                body: newCommentBody,
+                body: commentDraft,
                 replyCount: 0,
                 replies: [],
             }
@@ -94,8 +94,8 @@ export default function PostPage() {
                 })
             
             if (!response.ok) {
-                const err: MessageResponse = await response.json();
-                throw new Error(err.message);
+                const errorbody: MessageResponse = await response.json();
+                throw new Error(errorbody.message);
             }
 
             const data: CommentData = await response.json();
@@ -141,24 +141,24 @@ export default function PostPage() {
 			<Typography variant='h4' gutterBottom>
                 Comments ({postData.commentCount})
             </Typography>
-            {authProfile !== null && <Box sx={{paddingBottom: 2}}>
-                <TextField value={newCommentBody} 
-                    onChange={handleNewCommentChange}
-                    disabled={isSubmitting}
+            {currentProfile !== null && <Box sx={{paddingBottom: 2}}>
+                <TextField value={commentDraft} 
+                    onChange={handleCommentDraftChange}
+                    disabled={isSubmittingComment}
                     label="Join the conversation"
                     multiline 
                     sx={{minWidth: '100%', paddingBottom: 1}}
                 />
-                <Collapse in={newCommentErrorMsg !== null}>
-                    <Alert severity="error">{newCommentErrorMsg}</Alert>
+                <Collapse in={commentErrorMessage !== null}>
+                    <Alert severity="error">{commentErrorMessage}</Alert>
                 </Collapse>
-                <Collapse in={newCommentBody !== ""}>
+                <Collapse in={commentDraft !== ""}>
                     <Stack direction='row'>
                     <Button 
-                        onClick={handleNewCommentPost} 
-                        disabled={isSubmitting}
+                        onClick={handleCommentSubmit} 
+                        disabled={isSubmittingComment}
                         sx={{marginLeft: 'auto'}}>
-                            {isSubmitting ? "Submitting..." : "Comment"}
+                            {isSubmittingComment ? "Submitting..." : "Comment"}
                     </Button>
                     </Stack>
                 </Collapse>

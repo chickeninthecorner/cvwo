@@ -19,8 +19,8 @@ export default function PostsPage() {
             );
 
             if (!response.ok) {
-                const err: MessageResponse = await response.json();
-				throw new Error(err.message);
+                const errorbody: MessageResponse = await response.json();
+				throw new Error(errorbody.message);
             }
 
 			const data: PostResponse[] = await response.json();

@@ -1,19 +1,19 @@
 import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppBar, Button, Container, Toolbar } from "@mui/material";
-import { AuthContext } from "../App.js";
+import { CurrentProfileContext } from "../App.js";
 import { getCookie, setCookie } from "../utils/cookies.js";
 
 export default function NavBar() {
 	const navigate = useNavigate() 
 
-	const [authProfile, setAuthProfile] = useContext(AuthContext);
+	const [currentProfile, setCurrentProfile] = useContext(CurrentProfileContext);
 
 	const buttonSx = {color: "white"};
 
 	// Not sure if this is the best way to handle it, fix later
-	if (setAuthProfile == null) {
-		throw new Error("Missing AuthContext provider")
+	if (setCurrentProfile == null) {
+		throw new Error("Missing CurrentProfileContext provider")
 	}
 
 	const token = getCookie('csrf_token');
@@ -36,7 +36,7 @@ export default function NavBar() {
 			console.log(error);
 		}
 		finally {
-			setAuthProfile(null);
+			setCurrentProfile(null);
 			setCookie('csrf_token', '', new Date(new Date().getMilliseconds() - new Date().getMilliseconds()));
 			setCookie('session_token', '', new Date(new Date().getMilliseconds() - new Date().getMilliseconds()));
 		}
@@ -49,14 +49,14 @@ export default function NavBar() {
 					<Toolbar sx={{gap: 3}}>
 						<Button variant="text" sx={{...buttonSx, fontWeight: "bold", fontSize: 20, fontFamily: 'cursive'}} onClick={() => navigate('/')}>Dog Forums</Button>
 						<Button variant="text" sx={buttonSx} onClick={() => navigate('/posts')}>Posts</Button>
-						{authProfile !== null && <>
-							<Button variant="text" sx={buttonSx} onClick={() => navigate(`/users/${authProfile.id}`)}>{authProfile.username}</Button>
+						{currentProfile !== null && <>
+							<Button variant="text" sx={buttonSx} onClick={() => navigate(`/users/${currentProfile.id}`)}>{currentProfile.username}</Button>
 						</>}
 						<Button variant="text" sx={{...buttonSx, marginLeft: 'auto'}} onClick={() => navigate('/signup')}>Sign up</Button>
-						{authProfile === null && <>
+						{currentProfile === null && <>
 							<Button variant="text" sx={{...buttonSx}} onClick={() => navigate('/login')}>Login</Button>
 						</>}
-						{authProfile !== null && <>
+						{currentProfile !== null && <>
 							<Button variant="text" sx={{...buttonSx}} onClick={() => handleLogout()}>Log out</Button>
 						</>}
 					</Toolbar>

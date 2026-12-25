@@ -1,16 +1,16 @@
 import { useContext } from "react";
 import { Typography } from "@mui/material";
-import { AuthContext } from "../App.js";
+import { CurrentProfileContext } from "../App.js";
 
 export default function HomePage() {
 	
-	const [authProfile, _] = useContext(AuthContext);
+	const [currentProfile, _] = useContext(CurrentProfileContext);
 	
-	console.log(authProfile);
+	console.log(currentProfile);
 
 	return (
 		<>
-			<Typography variant="h2">{`Welcome to the site, ${authProfile === null ? "guest" : authProfile.username}!`}</Typography>
+			<Typography variant="h2">{`Welcome to the site, ${currentProfile === null ? "guest" : currentProfile.username}!`}</Typography>
 		</>
 	);
 }

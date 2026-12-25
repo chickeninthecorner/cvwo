@@ -1,7 +1,7 @@
 import { useState, useContext, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Typography, TextField, Stack, Button, Alert, Box } from "@mui/material"
-import { AuthContext } from "../App.js";
+import { CurrentProfileContext } from "../App.js";
 import { unpackProfile } from "../utils/profile.js";
 import type { MessageResponse } from "../utils/message.js";
 import type { ProfileResponse } from "../utils/profile.js";
@@ -12,7 +12,7 @@ interface Credentials {
 }
 
 export default function LoginPage() {
-	const [_, setAuthProfile] = useContext(AuthContext);
+	const [_, setCurrentProfile] = useContext(CurrentProfileContext);
 
 	const timer = useRef<undefined | ReturnType<typeof setTimeout>>(undefined);
 	const [credentials, setCredentials] = useState<Credentials>({username: "", password: ""})
@@ -29,8 +29,8 @@ export default function LoginPage() {
 	}
 
 	// Not sure if this is the best way to handle it, fix later
-	if (setAuthProfile == null) {
-		throw new Error("Missing AuthContext provider");
+	if (setCurrentProfile == null) {
+		throw new Error("Missing CurrentProfileContext provider");
 	}
 
 	const handleLogin = async () => {
@@ -48,15 +48,15 @@ export default function LoginPage() {
             );
 
 			if (!response.ok) {
-				const err: MessageResponse = await response.json();
-				throw new Error(err.message);
+				const errorbody: MessageResponse = await response.json();
+				throw new Error(errorbody.message);
 			}
 
 			const data: ProfileResponse = await response.json();
 
 			setIsOk(true);
 			setErrorMsg(null);
-			setAuthProfile(unpackProfile(data));
+			setCurrentProfile(unpackProfile(data));
 			
 			timer.current = setTimeout(() => navigate("/"), 3000);
 		} 

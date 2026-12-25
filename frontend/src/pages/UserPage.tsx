@@ -23,8 +23,8 @@ export default function UserPage() {
 				);
 	
 				if (!response.ok) {
-					const err: MessageResponse = await response.json();
-					throw new Error(err.message);
+					const errorbody: MessageResponse = await response.json();
+					throw new Error(errorbody.message);
 				}
 	
 				const data: ProfileResponse = await response.json();

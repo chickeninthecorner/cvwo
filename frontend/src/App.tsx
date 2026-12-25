@@ -17,7 +17,7 @@ import type { ProfileData, ProfileResponse } from './utils/profile.js'
 import type { MessageResponse } from './utils/message.js'
 
 // Not sure if this is the best way to handle it, fix later
-export const AuthContext = createContext<[null | ProfileData, null | React.Dispatch<React.SetStateAction<ProfileData | null>>]>([null, null]);
+export const CurrentProfileContext = createContext<[null | ProfileData, null | React.Dispatch<React.SetStateAction<ProfileData | null>>]>([null, null]);
 
 const router = createBrowserRouter([
     {
@@ -60,7 +60,7 @@ const router = createBrowserRouter([
 
 export default function App() {
 
-    const [ authProfile, setAuthProfile ] = useState<null | ProfileData>(null);
+    const [ currentProfile, setCurrentProfile ] = useState<null | ProfileData>(null);
 
     const token = getCookie('csrf_token');
 
@@ -80,12 +80,12 @@ export default function App() {
             );
 
             if (!response.ok) {
-                const err: MessageResponse = await response.json();
-                throw new Error(err.message);
+                const errorbody: MessageResponse = await response.json();
+                throw new Error(errorbody.message);
             }
 
             const data: ProfileResponse = await response.json();
-            setAuthProfile(unpackProfile(data));
+            setCurrentProfile(unpackProfile(data));
         } catch (error) {
             console.log(error);
         }
@@ -94,8 +94,8 @@ export default function App() {
     useEffect(() => {fetchAuthProfile()}, [])
 
     return (
-        <AuthContext.Provider value={[authProfile, setAuthProfile]}>
+        <CurrentProfileContext.Provider value={[currentProfile, setCurrentProfile]}>
             <RouterProvider router={router}/>
-        </AuthContext.Provider>
+        </CurrentProfileContext.Provider>
     )
 }

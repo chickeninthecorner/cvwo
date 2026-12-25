@@ -3,7 +3,7 @@ import { useState, useContext } from 'react'
 import { Typography, Box, Button, TextField, Stack, Collapse } from '@mui/material'
 import { unpackComments } from '../utils/comment.js';
 import { getConvenientElapsedString } from '../utils/date.js';
-import { AuthContext } from '../App.js';
+import { CurrentProfileContext } from '../App.js';
 import type { MessageResponse } from '../utils/message.js';
 import type { CommentResponse, CommentData } from '../utils/comment.js';
 import { TransitionGroup } from 'react-transition-group';
@@ -14,7 +14,7 @@ interface CommentBoxProps {
 }
 
 export default function CommentBox(props: CommentBoxProps) {
-	const [authProfile, _] = useContext(AuthContext);
+	const [currentProfile, _] = useContext(CurrentProfileContext);
 
 	const [commentData, setCommentData] = useState<CommentData>(props.commentData);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -32,8 +32,8 @@ export default function CommentBox(props: CommentBoxProps) {
             );
 
             if (!response.ok) {
-                const err: MessageResponse = await response.json();
-				throw new Error(err.message);
+                const errorbody: MessageResponse = await response.json();
+				throw new Error(errorbody.message);
             }
 
 			const data: CommentResponse[] = await response.json();
@@ -71,7 +71,7 @@ export default function CommentBox(props: CommentBoxProps) {
 				sx={{minWidth: '100%'}}
 				/>
 			</Collapse>
-			{authProfile !== null && <Stack direction='row'>
+			{currentProfile !== null && <Stack direction='row'>
 				<Button onClick={() => setIsReplyClicked(!isReplyBoxShown)}>
 					{isReplyBoxShown ? 'Close' : 'Write a reply'}
 				</Button>
