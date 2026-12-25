@@ -21,6 +21,7 @@ export default function CommentBox(props: CommentBoxProps) {
 	const [commentData, setCommentData] = useState<CommentData>(props.commentData);
 	const [commentErrorMsg, setCommentErrorMsg] = useState<string | null>(null);
 	const [isReplyBoxShown, setIsReplyBoxShown] = useState(false);
+	const [isRepliesShown, setIsRepliesShown] = useState(true);
 	const [replyDraft, setReplyDraft] = useState("");
     const [isSubmittingReply, setIsSubmittingReply] = useState(false);
     const [replyErrorMsg, setReplyErrorMsg] = useState<string | null>(null);
@@ -147,10 +148,11 @@ export default function CommentBox(props: CommentBoxProps) {
 				<Alert sx={{paddingTop: 1}} severity="error">{replyErrorMsg}</Alert>
 			</Collapse>
 			<Stack direction='row' sx={{gap: 3}}>
-				{currentProfile !== null && <Button onClick={() => setIsReplyBoxShown(!isReplyBoxShown)}>
-					{isReplyBoxShown ? 'Close' : 'Write a reply'}
-				</Button>}
-				{(commentData.replyCount > commentData.replies.length) && <Button onClick={() => fetchReplies()}>Load more replies</Button>}
+				<Button disabled={currentProfile === null} onClick={() => setIsReplyBoxShown(!isReplyBoxShown)}>
+					{isReplyBoxShown ? 'Collapse' : 'Reply'}
+				</Button>
+				{commentData.replyCount > commentData.replies.length && <Button onClick={() => fetchReplies()}>Load more replies</Button>}
+				{commentData.replies.length > 0 && <Button onClick={() => setIsRepliesShown(!isRepliesShown)}>{isRepliesShown ? "Collapse replies" : "Expand replies"}</Button>}
 				{isReplyBoxShown && <Button sx={{marginLeft: 'auto'}} onClick={handleReplySubmit} disabled={isSubmittingReply}>
 					Reply
 				</Button>}
@@ -158,7 +160,8 @@ export default function CommentBox(props: CommentBoxProps) {
 			<Collapse in={commentErrorMsg !== null}>
 				<Alert severity="error">{commentErrorMsg}</Alert>
 			</Collapse>
-			<TransitionGroup>
+			<Collapse in={isRepliesShown}>
+				<TransitionGroup>
 				{commentData.replies.map((comment, _) => 
 					<Collapse>
 						<CommentBox 
@@ -169,6 +172,7 @@ export default function CommentBox(props: CommentBoxProps) {
 					</Collapse>
 				)}
 			</TransitionGroup>
+			</Collapse>
 		</Box>
 	);
 }
