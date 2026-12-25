@@ -43,10 +43,11 @@ func handlePostComments(w http.ResponseWriter, r *http.Request) {
 	err = tx.QueryRow(r.Context(), `
 		INSERT INTO comments (
 			post_id,
+			parent_id,
 			user_id,
 			body)
-		VALUES ($1, $2, $3)
-		RETURNING id;`, reqBody.PostID, userID, reqBody.Body).Scan(&commentID)
+		VALUES ($1, $2, $3, $4)
+		RETURNING id;`, reqBody.PostID, reqBody.ParentID, userID, reqBody.Body).Scan(&commentID)
 	if err != nil {
 		slog.Error("handlePostComments: Exec", "err", err)
 		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
@@ -65,6 +66,19 @@ func handlePostComments(w http.ResponseWriter, r *http.Request) {
 		slog.Error("handlePostComments: Exec", "err", err)
 		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
 		return
+	}
+
+	// === Update parent comment information
+	if reqBody.ParentID != nil {
+		_, err = tx.Exec(r.Context(), `
+			UPDATE comments 
+			SET	reply_count = reply_count + 1
+			WHERE id = ($1);`, reqBody.ParentID)
+		if err != nil {
+			slog.Error("handlePostComments: Exec", "err", err)
+			writeMessage(w, "Error posting comment", http.StatusInternalServerError)
+			return
+		}
 	}
 
 	// === Commit

@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom'
 import { useState, useContext } from 'react'
-import { Typography, Box, Button, TextField, Stack, Collapse } from '@mui/material'
+import { Typography, Box, Button, TextField, Stack, Collapse, Alert } from '@mui/material'
 import { unpackComments } from '../utils/comment.js';
 import { getConvenientElapsedString } from '../utils/date.js';
 import { CurrentProfileContext } from '../App.js';
+import { getCharacterCount } from '../utils/text.js';
 import type { MessageResponse } from '../utils/message.js';
 import type { CommentResponse, CommentData } from '../utils/comment.js';
 import { TransitionGroup } from 'react-transition-group';
+import { getCookie } from '../utils/cookies.js';
 
 interface CommentBoxProps {
 	commentData: CommentData;
@@ -17,10 +19,20 @@ export default function CommentBox(props: CommentBoxProps) {
 	const [currentProfile, _] = useContext(CurrentProfileContext);
 
 	const [commentData, setCommentData] = useState<CommentData>(props.commentData);
-	const [errorMsg, setErrorMsg] = useState<string | null>(null);
-	const [isReplyBoxShown, setIsReplyClicked] = useState(false);
+	const [commentErrorMsg, setCommentErrorMsg] = useState<string | null>(null);
+	const [isReplyBoxShown, setIsReplyBoxShown] = useState(false);
+	const [replyDraft, setReplyDraft] = useState("");
+    const [isSubmittingReply, setIsSubmittingReply] = useState(false);
+    const [replyErrorMsg, setReplyErrorMsg] = useState<string | null>(null);
 
+	const csrfToken = getCookie("csrf_token");
 	const loadDate = new Date();
+	const className = props.depth > 0 ? 'comment-box__reply' : '';
+	const sx = {
+		p: 2, 
+		border: props.depth == 0 ? '1px solid grey' : '',
+		paddingBottom: props.depth == 0 ? 2 : 0,
+	}
 	
 	const fetchReplies = async () => {
         try {
@@ -44,16 +56,74 @@ export default function CommentBox(props: CommentBoxProps) {
 
             setCommentData(newCommentData);
         } catch (error) {
-            setErrorMsg((error as Error).message);
+            setCommentErrorMsg((error as Error).message);
         }
     };
 
-	const className = props.depth > 0 ? 'comment-box__reply' : '';
-	const sx = {
-		p: 2, 
-		border: props.depth == 0 ? '1px solid grey' : '',
-		paddingBottom: props.depth == 0 ? 2 : 0,
+	const handleReplyDraftChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		setReplyDraft(e.target.value);
+		if (e.target.value == "") {
+			setReplyErrorMsg(null);
+			return
+		}
+		if (getCharacterCount(e.target.value) < 10) {
+			setReplyErrorMsg("A reply must have at least 10 characters");
+			return
+		}
+		setReplyErrorMsg(null);
 	}
+	
+	const handleReplySubmit = async () => {
+        setIsSubmittingReply(true);
+        if (commentData === null) {
+            throw new Error('Cannot comment on a post with no data');
+        }
+        if (currentProfile === null) {
+            throw new Error('Cannot comment on a post with no profile')
+        }
+        try {
+            const newComment: CommentData = {
+                id: -1,
+                postId: commentData.postId,
+                parentId: commentData.id,
+                profile: currentProfile,
+                createdAt: new Date(),
+                body: replyDraft,
+                replyCount: 0,
+                replies: [],
+            }
+
+            const response = await fetch(
+                `http://localhost:8080/api/comments`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-Token": csrfToken,
+                    },
+                    body: JSON.stringify(newComment),
+                })
+            
+            if (!response.ok) {
+                const errorbody: MessageResponse = await response.json();
+                throw new Error(errorbody.message);
+            }
+
+            const data: CommentData = await response.json();
+            newComment.id = data.id;
+            
+            commentData.replies.unshift(newComment);
+            setCommentData({...commentData, replyCount: commentData.replyCount + 1});
+            setReplyDraft("");
+            setReplyErrorMsg(null);
+			setIsReplyBoxShown(false);
+        }
+        catch (error) {
+            setReplyErrorMsg((error as Error).message);
+        }
+        setIsSubmittingReply(false);
+    }
 
 	return (
 		<Box className={className} sx={sx}>
@@ -68,22 +138,28 @@ export default function CommentBox(props: CommentBoxProps) {
 				size='small'
 				label='Reply'
 				multiline
-				sx={{minWidth: '100%'}}
+				sx={{minWidth: '100%', paddingBottom: 1}}
+				onChange={handleReplyDraftChange}
+				value={replyDraft}
 				/>
 			</Collapse>
+			<Collapse in={replyErrorMsg !== null}>
+				<Alert sx={{paddingTop: 1}} severity="error">{replyErrorMsg}</Alert>
+			</Collapse>
 			{currentProfile !== null && <Stack direction='row' sx={{gap: 3}}>
-				<Button onClick={() => setIsReplyClicked(!isReplyBoxShown)}>
+				<Button onClick={() => setIsReplyBoxShown(!isReplyBoxShown)}>
 					{isReplyBoxShown ? 'Close' : 'Write a reply'}
 				</Button>
 				{(commentData.replyCount > commentData.replies.length) && <Button onClick={() => fetchReplies()}>Load more replies</Button>}
-				{isReplyBoxShown && <Button sx={{marginLeft: 'auto'}}>
+				{isReplyBoxShown && <Button sx={{marginLeft: 'auto'}} onClick={handleReplySubmit} disabled={isSubmittingReply}>
 					Reply
 				</Button>}
 			</Stack>}
-			{errorMsg !== null && <p>{errorMsg}</p>}
+			<Collapse in={commentErrorMsg !== null}>
+				<Alert severity="error">{commentErrorMsg}</Alert>
+			</Collapse>
 			<TransitionGroup>
-				{
-				commentData.replies.map((comment, _) => 
+				{commentData.replies.map((comment, _) => 
 					<Collapse>
 						<CommentBox 
 						key={comment.id} 
@@ -91,8 +167,7 @@ export default function CommentBox(props: CommentBoxProps) {
 						depth={props.depth + 1}
 						/>
 					</Collapse>
-				)
-			}
+				)}
 			</TransitionGroup>
 		</Box>
 	);
