@@ -1,5 +1,6 @@
 import { useEffect, useState, useContext } from "react"
 import { useParams, Link } from "react-router-dom"
+import { TransitionGroup } from "react-transition-group"
 import { TextField, Typography, Button, Stack, Box, Alert, Collapse } from '@mui/material'
 import { unpackPost } from "../utils/post"
 import { getConvenientElapsedString } from "../utils/date"
@@ -150,13 +151,27 @@ export default function PostPage() {
                 </Collapse>
                 <Collapse in={newCommentBody !== ""}>
                     <Stack direction='row'>
-                    <Button onClick={handleNewCommentPost} disabled={isSubmitting} sx={{marginLeft: 'auto'}}>{isSubmitting ? "Submitting..." : "Comment"}</Button>
+                    <Button 
+                        onClick={handleNewCommentPost} 
+                        disabled={isSubmitting}
+                        sx={{marginLeft: 'auto'}}>
+                            {isSubmitting ? "Submitting..." : "Comment"}
+                    </Button>
                     </Stack>
                 </Collapse>
             </Box>}
-			{
-				postData.comments.map((comment, _) => <CommentBox key={comment.id} commentData={comment} depth={0}/>)
-			}
+            <TransitionGroup>
+                {
+                    postData.comments.map((comment, _) => (
+                        <Collapse key={comment.id}>
+                            <CommentBox 
+                                commentData={comment}
+                                depth={0}
+                            />
+                        </Collapse>
+                    ))
+                }
+            </TransitionGroup>
         </div>
     );
 }

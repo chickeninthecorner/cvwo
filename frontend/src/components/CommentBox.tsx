@@ -6,6 +6,7 @@ import { getConvenientElapsedString } from '../utils/date.js';
 import { AuthContext } from '../App.js';
 import type { MessageResponse } from '../utils/message.js';
 import type { CommentResponse, CommentData } from '../utils/comment.js';
+import { TransitionGroup } from 'react-transition-group';
 
 interface CommentBoxProps {
 	commentData: CommentData;
@@ -80,11 +81,19 @@ export default function CommentBox(props: CommentBoxProps) {
 			</Stack>}
 			{errorMsg !== null && <p>{errorMsg}</p>}
 			{(commentData.replyCount > commentData.replies.length) && <Button onClick={() => fetchReplies()}>Load more replies</Button>}
-			{
+			<TransitionGroup>
+				{
 				commentData.replies.map((comment, _) => 
-					<CommentBox key={comment.id} commentData={comment} depth={props.depth + 1}/>
+					<Collapse>
+						<CommentBox 
+						key={comment.id} 
+						commentData={comment} 
+						depth={props.depth + 1}
+						/>
+					</Collapse>
 				)
 			}
+			</TransitionGroup>
 		</Box>
 	);
 }
