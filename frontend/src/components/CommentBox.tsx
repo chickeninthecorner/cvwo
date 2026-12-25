@@ -146,15 +146,15 @@ export default function CommentBox(props: CommentBoxProps) {
 			<Collapse in={replyErrorMsg !== null}>
 				<Alert sx={{paddingTop: 1}} severity="error">{replyErrorMsg}</Alert>
 			</Collapse>
-			{currentProfile !== null && <Stack direction='row' sx={{gap: 3}}>
-				<Button onClick={() => setIsReplyBoxShown(!isReplyBoxShown)}>
+			<Stack direction='row' sx={{gap: 3}}>
+				{currentProfile !== null && <Button onClick={() => setIsReplyBoxShown(!isReplyBoxShown)}>
 					{isReplyBoxShown ? 'Close' : 'Write a reply'}
-				</Button>
+				</Button>}
 				{(commentData.replyCount > commentData.replies.length) && <Button onClick={() => fetchReplies()}>Load more replies</Button>}
 				{isReplyBoxShown && <Button sx={{marginLeft: 'auto'}} onClick={handleReplySubmit} disabled={isSubmittingReply}>
 					Reply
 				</Button>}
-			</Stack>}
+			</Stack>
 			<Collapse in={commentErrorMsg !== null}>
 				<Alert severity="error">{commentErrorMsg}</Alert>
 			</Collapse>
