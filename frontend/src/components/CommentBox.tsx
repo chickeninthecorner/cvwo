@@ -163,9 +163,8 @@ export default function CommentBox(props: CommentBoxProps) {
 			<Collapse in={isRepliesShown}>
 				<TransitionGroup>
 				{commentData.replies.map((comment, _) => 
-					<Collapse>
+					<Collapse key={comment.id}>
 						<CommentBox 
-						key={comment.id} 
 						commentData={comment} 
 						depth={props.depth + 1}
 						/>
