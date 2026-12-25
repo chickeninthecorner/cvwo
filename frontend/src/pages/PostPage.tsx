@@ -18,12 +18,12 @@ export default function PostPage() {
     const [currentProfile, _] = useContext(CurrentProfileContext);
 
     const [postData, setPostData] = useState<PostData | null>(null);
-	const [errorMsg, setErrorMsg] = useState<string | null>(null);
-    const [commentDraft, setNewCommentBody] = useState("");
-    const [isSubmittingComment, setIsSubmitting] = useState(false);
-    const [commentErrorMessage, setNewCommentErrorMsg] = useState<string | null>(null);
+	const [postErrorMsg, setPostErrorMsg] = useState<string | null>(null);
+    const [commentDraft, setCommentDraft] = useState("");
+    const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+    const [commentErrorMsg, setCommentErrorMsg] = useState<string | null>(null);
 
-    const token = getCookie("csrf_token");
+    const csrfToken = getCookie("csrf_token");
     const loadDate = new Date();
 
     const fetchPostData = async () => {
@@ -44,25 +44,25 @@ export default function PostPage() {
 
             setPostData(unpackPost(data));
         } catch (error) {
-            setErrorMsg((error as Error).message);
+            setPostErrorMsg((error as Error).message);
         }
     };
 
     const handleCommentDraftChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		setNewCommentBody(e.target.value);
+		setCommentDraft(e.target.value);
         if (e.target.value == "") {
-            setNewCommentErrorMsg(null);
+            setCommentErrorMsg(null);
             return
         }
         if (getCharacterCount(e.target.value) < 10) {
-            setNewCommentErrorMsg("A comment must have at least 10 characters");
+            setCommentErrorMsg("A comment must have at least 10 characters");
             return
         }
-        setNewCommentErrorMsg(null);
+        setCommentErrorMsg(null);
 	}
 
     const handleCommentSubmit = async () => {
-        setIsSubmitting(true);
+        setIsSubmittingComment(true);
         if (postData === null) {
             throw new Error('Cannot comment on a post with no data');
         }
@@ -71,7 +71,7 @@ export default function PostPage() {
         }
         try {
             const newComment: CommentData = {
-                id: postData.commentCount + 1,
+                id: -1, // dummy value
                 postId: postData.id,
                 parentId: null,
                 profile: currentProfile,
@@ -88,7 +88,7 @@ export default function PostPage() {
                     credentials: "include",
                     headers: {
                         "Content-Type": "application/json",
-                        "X-CSRF-Token": token,
+                        "X-CSRF-Token": csrfToken,
                     },
                     body: JSON.stringify(newComment),
                 })
@@ -103,23 +103,23 @@ export default function PostPage() {
             
             postData.comments.unshift(newComment);
             setPostData({...postData, commentCount: postData.commentCount + 1});
-            setNewCommentBody("");
-            setNewCommentErrorMsg(null);
+            setCommentDraft("");
+            setCommentErrorMsg(null);
         }
         catch (error) {
-            setNewCommentErrorMsg((error as Error).message);
+            setCommentErrorMsg((error as Error).message);
         }
-        setIsSubmitting(false);
+        setIsSubmittingComment(false);
     }
 
     useEffect(() => {
         fetchPostData();
     }, []);
 
-	if (errorMsg !== null) {
+	if (postErrorMsg !== null) {
 		return (
 			<>
-				<h1>{errorMsg}</h1>
+				<h1>{postErrorMsg}</h1>
 			</>
 		)
 	}
@@ -149,8 +149,8 @@ export default function PostPage() {
                     multiline 
                     sx={{minWidth: '100%', paddingBottom: 1}}
                 />
-                <Collapse in={commentErrorMessage !== null}>
-                    <Alert severity="error">{commentErrorMessage}</Alert>
+                <Collapse in={commentErrorMsg !== null}>
+                    <Alert severity="error">{commentErrorMsg}</Alert>
                 </Collapse>
                 <Collapse in={commentDraft !== ""}>
                     <Stack direction='row'>
