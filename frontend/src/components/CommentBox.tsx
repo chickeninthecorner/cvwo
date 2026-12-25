@@ -16,7 +16,7 @@ interface CommentBoxProps {
 }
 
 export default function CommentBox(props: CommentBoxProps) {
-	const [currentProfile, _] = useContext(CurrentProfileContext);
+	const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
 
 	const [commentData, setCommentData] = useState<CommentData>(props.commentData);
 	const [commentErrorMsg, setCommentErrorMsg] = useState<string | null>(null);
@@ -25,9 +25,9 @@ export default function CommentBox(props: CommentBoxProps) {
 	const [replyDraft, setReplyDraft] = useState("");
     const [isSubmittingReply, setIsSubmittingReply] = useState(false);
     const [replyErrorMsg, setReplyErrorMsg] = useState<string | null>(null);
+	const [loadDate, _setLoadDate] = useState(new Date());
 
 	const csrfToken = getCookie("csrf_token");
-	const loadDate = new Date();
 	const className = props.depth > 0 ? 'comment-box__reply' : '';
 	const sx = {
 		p: 2, 
