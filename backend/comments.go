@@ -78,7 +78,7 @@ func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)
 
 	// === Get comment id
-	commentID := r.PathValue("commentID")
+	id := r.PathValue("id")
 
 	// === Get replies
 	resBody := []Comment{}
@@ -89,9 +89,9 @@ func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
 		FROM comments
 		INNER JOIN users ON users.id = comments.user_id
 		WHERE comments.parent_id = $1
-		ORDER BY comments.created_at DESC`, commentID)
+		ORDER BY comments.created_at DESC`, id)
 	if err != nil {
-		slog.Error("handleGetCommentsID: Query", "commentID", commentID, "err", err)
+		slog.Error("handleGetCommentsID: Query", "commentID", id, "err", err)
 		writeMessage(w, "Error getting replies", http.StatusInternalServerError)
 		return
 	}
@@ -104,7 +104,7 @@ func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
 			&comment.Profile.ID, &comment.Profile.Username, &comment.Profile.Rating, &comment.Profile.CreatedAt,
 			&comment.ParentID, &comment.PostID)
 		if err != nil {
-			slog.Error("handleGetCommentsID: Scan", "commentID", commentID, "err", err)
+			slog.Error("handleGetCommentsID: Scan", "commentID", id, "err", err)
 			writeMessage(w, "Error getting replies", http.StatusInternalServerError)
 			return
 		}
