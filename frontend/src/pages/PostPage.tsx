@@ -97,6 +97,9 @@ export default function PostPage() {
                 const err: MessageResponse = await response.json();
                 throw new Error(err.message);
             }
+
+            const data: CommentData = await response.json();
+            newComment.id = data.id;
             
             postData.comments.unshift(newComment);
             setPostData({...postData, commentCount: postData.commentCount + 1});

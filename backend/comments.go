@@ -10,8 +10,8 @@ import (
 func handlePostComments(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)
 
-	// === Authenticate and get user id
-	id, err := authenticate(r)
+	// === Authenticate and get user userID
+	userID, err := authenticate(r)
 	if err != nil {
 		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
 		return
@@ -39,17 +39,21 @@ func handlePostComments(w http.ResponseWriter, r *http.Request) {
 	defer tx.Rollback(r.Context())
 
 	// === Insert comments
-	_, err = tx.Exec(r.Context(), `
+	var commentID int
+	err = tx.QueryRow(r.Context(), `
 		INSERT INTO comments (
 			post_id,
 			user_id,
 			body)
-		VALUES ($1, $2, $3);`, reqBody.PostID, id, reqBody.Body)
+		VALUES ($1, $2, $3)
+		RETURNING id;`, reqBody.PostID, userID, reqBody.Body).Scan(&commentID)
 	if err != nil {
 		slog.Error("handlePostComments: Exec", "err", err)
 		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
 		return
 	}
+
+	reqBody.ID = commentID
 
 	// === Update post infromation
 	_, err = tx.Exec(r.Context(), `
@@ -71,7 +75,18 @@ func handlePostComments(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeMessage(w, "Successfully posted comment", http.StatusOK)
+	resBody := reqBody
+
+	// === Encode in JSON
+	marshalledResBody, err := json.Marshal(resBody)
+	if err != nil {
+		slog.Error("handlePostComments: Marshal", "err", err)
+		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
+		return
+	}
+
+	// === Respond
+	w.Write(marshalledResBody)
 }
 
 func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
