@@ -1,6 +1,6 @@
 CREATE TABLE sessions (
 	id SERIAL PRIMARY KEY,
-	user_id INT NOT NULL,
+	user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 	session_token VARCHAR(255) NOT NULL,
 	csrf_token VARCHAR(255) NOT NULL,
 	expired_at TIMESTAMPTZ NOT NULL

@@ -1,6 +1,6 @@
 CREATE TABLE posts (
 	id BIGSERIAL PRIMARY KEY NOT NULL,
-	user_id INT,  /*allow null for deletions*/
+	user_id INT REFERENCES users(id) ON DELETE CASCADE,  /*allow null for deletions*/
 	title VARCHAR(50) NOT NULL,
 	body VARCHAR(500), /*allow null for deletions*/
 	comment_count INT DEFAULT 0 NOT NULL,
