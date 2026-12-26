@@ -9,6 +9,7 @@ import type { MessageResponse } from '../utils/message.js';
 import type { CommentResponse, CommentData } from '../utils/comment.js';
 import { TransitionGroup } from 'react-transition-group';
 import { getCookie } from '../utils/cookies.js';
+import type { IdResponse } from '../utils/id.js';
 
 interface CommentBoxProps {
 	commentData: CommentData;
@@ -111,7 +112,7 @@ export default function CommentBox(props: CommentBoxProps) {
                 throw new Error(errorbody.message);
             }
 
-            const data: CommentData = await response.json();
+            const data: IdResponse = await response.json();
             newComment.id = data.id;
             
             commentData.replies.unshift(newComment);
@@ -152,7 +153,9 @@ export default function CommentBox(props: CommentBoxProps) {
 					{isReplyBoxShown ? 'Collapse' : 'Reply'}
 				</Button>
 				{commentData.replyCount > commentData.replies.length && <Button onClick={() => fetchReplies()}>Load more replies</Button>}
-				{commentData.replies.length > 0 && <Button onClick={() => setIsRepliesShown(!isRepliesShown)}>{isRepliesShown ? "Collapse replies" : "Expand replies"}</Button>}
+				{commentData.replies.length > 0 && <Button onClick={() => setIsRepliesShown(!isRepliesShown)}>
+					{isRepliesShown ? "Collapse replies" : "Expand replies"}
+				</Button>}
 				{isReplyBoxShown && <Button sx={{marginLeft: 'auto'}} onClick={handleReplySubmit} disabled={isSubmittingReply}>
 					Reply
 				</Button>}

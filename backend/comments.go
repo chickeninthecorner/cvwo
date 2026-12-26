@@ -54,8 +54,6 @@ func handlePostComments(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	reqBody.ID = commentID
-
 	// === Update post infromation
 	_, err = tx.Exec(r.Context(), `
 		UPDATE posts 
@@ -89,7 +87,8 @@ func handlePostComments(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resBody := reqBody
+	// === Prepare response
+	resBody := ID{ID: commentID}
 
 	// === Encode in JSON
 	marshalledResBody, err := json.Marshal(resBody)

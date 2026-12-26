@@ -11,6 +11,7 @@ import { getCharacterCount } from "../utils/text"
 import type { MessageResponse } from "../utils/message"
 import type { PostResponse, PostData } from '../utils/post'
 import type { CommentData } from "../utils/comment"
+import type { IdResponse } from "../utils/id"
 
 export default function PostPage() {
     const { id } = useParams<{ id: string }>();
@@ -98,7 +99,7 @@ export default function PostPage() {
                 throw new Error(errorbody.message);
             }
 
-            const data: CommentData = await response.json();
+            const data: IdResponse = await response.json();
             newComment.id = data.id;
             
             postData.comments.unshift(newComment);

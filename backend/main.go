@@ -29,6 +29,10 @@ type Message struct {
 	Message string `json:"message"`
 }
 
+type ID struct {
+	ID int `json:"id"`
+}
+
 var pool *pgxpool.Pool
 var authError = errors.New("Unauthorized")
 var expiredError = errors.New("Session expired")
