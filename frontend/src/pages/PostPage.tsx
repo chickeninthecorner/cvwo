@@ -140,7 +140,7 @@ export default function PostPage() {
                 Posted by <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link> {getConvenientElapsedString(postData.createdAt, loadDate)}.  
                 Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}
             </Typography>
-            <Typography variant='body1' gutterBottom>
+            <Typography variant='body1' gutterBottom sx={{whiteSpace: 'pre-line'}}>
                 {postData.body}
             </Typography>
 			<Typography variant='h4' gutterBottom>

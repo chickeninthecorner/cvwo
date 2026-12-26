@@ -136,7 +136,7 @@ export default function CommentBox(props: CommentBoxProps) {
 			<Typography variant='caption'>
                 Posted by <Link to={`/users/${commentData.profile.id}`}>{commentData.profile.username}</Link> at {getConvenientElapsedString(commentData.createdAt, loadDate)}
             </Typography>
-            <Typography variant='body1' gutterBottom>
+            <Typography variant='body1' gutterBottom sx={{whiteSpace: 'pre-line'}}>
 				{commentData.body}
 			</Typography>
 			<Collapse in={isReplyBoxShown}>

@@ -20,7 +20,7 @@ export default function PostBox(props: PostBoxProps) {
 				Posted by <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link> {getConvenientElapsedString(postData.createdAt, loadDate)}. 
 				Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}	
 			</Typography>
-			<Typography variant='body1'>
+			<Typography variant='body1' sx={{whiteSpace: 'pre-line'}}>
 				{postData.body}
 			</Typography>
 			<Button variant='text' onClick={() => navigate(`/posts/${postData.id}`)}>View more</Button>
