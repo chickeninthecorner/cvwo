@@ -27,6 +27,7 @@ export default function CommentBox(props: CommentBoxProps) {
     const [isSubmittingReply, setIsSubmittingReply] = useState(false);
     const [replyErrorMsg, setReplyErrorMsg] = useState<string | null>(null);
 	const [loadDate, _setLoadDate] = useState(new Date());
+	const [isReplyDraftValid, setIsReplyDraftValid] = useState(false);
 
 	const csrfToken = getCookie("csrf_token");
 	const className = props.depth > 0 ? 'comment-box__reply' : '';
@@ -66,13 +67,16 @@ export default function CommentBox(props: CommentBoxProps) {
 		setReplyDraft(e.target.value);
 		if (e.target.value == "") {
 			setReplyErrorMsg(null);
+			setIsReplyDraftValid(false);
 			return
 		}
 		if (getCharacterCount(e.target.value) < 10) {
 			setReplyErrorMsg("A reply must have at least 10 characters");
+			setIsReplyDraftValid(false);
 			return
 		}
 		setReplyErrorMsg(null);
+		setIsReplyDraftValid(true);
 	}
 	
 	const handleReplySubmit = async () => {
@@ -156,8 +160,11 @@ export default function CommentBox(props: CommentBoxProps) {
 				{commentData.replies.length > 0 && <Button onClick={() => setIsRepliesShown(!isRepliesShown)}>
 					{isRepliesShown ? "Collapse replies" : "Expand replies"}
 				</Button>}
-				{isReplyBoxShown && <Button sx={{marginLeft: 'auto'}} onClick={handleReplySubmit} disabled={isSubmittingReply}>
-					Reply
+				{isReplyBoxShown && <Button 
+					sx={{marginLeft: 'auto'}}
+					onClick={handleReplySubmit} 
+					disabled={isSubmittingReply || !isReplyDraftValid}>
+						Reply
 				</Button>}
 			</Stack>
 			<Collapse in={commentErrorMsg !== null}>

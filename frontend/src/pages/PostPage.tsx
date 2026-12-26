@@ -23,6 +23,7 @@ export default function PostPage() {
     const [commentDraft, setCommentDraft] = useState("");
     const [isSubmittingComment, setIsSubmittingComment] = useState(false);
     const [commentErrorMsg, setCommentErrorMsg] = useState<string | null>(null);
+    const [isCommentDraftValid, setIsCommentDraftValid] = useState(false);
 
     const csrfToken = getCookie("csrf_token");
     const loadDate = new Date();
@@ -53,13 +54,16 @@ export default function PostPage() {
 		setCommentDraft(e.target.value);
         if (e.target.value == "") {
             setCommentErrorMsg(null);
+            setIsCommentDraftValid(false);
             return
         }
         if (getCharacterCount(e.target.value) < 10) {
             setCommentErrorMsg("A comment must have at least 10 characters");
+            setIsCommentDraftValid(false);
             return
         }
         setCommentErrorMsg(null);
+        setIsCommentDraftValid(true);
 	}
 
     const handleCommentSubmit = async () => {
@@ -157,7 +161,7 @@ export default function PostPage() {
                     <Stack direction='row'>
                     <Button 
                         onClick={handleCommentSubmit} 
-                        disabled={isSubmittingComment}
+                        disabled={isSubmittingComment || !isCommentDraftValid}
                         sx={{marginLeft: 'auto'}}>
                             {isSubmittingComment ? "Submitting..." : "Comment"}
                     </Button>
