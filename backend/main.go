@@ -108,6 +108,9 @@ func main() {
 		"GET /api/posts",
 		handleGetPosts)
 	mux.HandleFunc(
+		"POST /api/posts",
+		handlePostPosts)
+	mux.HandleFunc(
 		"GET /api/posts/{id}",
 		handleGetPostsID)
 

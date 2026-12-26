@@ -15,6 +15,7 @@ import { getCookie } from './utils/cookies.js'
 import { unpackProfile } from './utils/profile.js'
 import type { ProfileData, ProfileResponse } from './utils/profile.js'
 import type { MessageResponse } from './utils/message.js'
+import CreatePostPage from './pages/CreatePostPage.js'
 
 // Not sure if this is the best way to handle it, fix later
 export const CurrentProfileContext = createContext<[null | ProfileData, null | React.Dispatch<React.SetStateAction<ProfileData | null>>]>([null, null]);
@@ -41,6 +42,10 @@ const router = createBrowserRouter([
             {
                 path: 'posts/:id',
                 element: <PostPage/>,
+            },
+            {
+                path: 'posts/new',
+                element: <CreatePostPage/>
             },
             {
                 path: 'login',

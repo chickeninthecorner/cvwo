@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"io"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -55,6 +56,50 @@ func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 	marshalledResBody, err := json.Marshal(resBody)
 	if err != nil {
 		slog.Error("handleGetPosts: Marshal", "err", err)
+		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
+		return
+	}
+
+	// === Respond
+	w.Write(marshalledResBody)
+}
+
+func handlePostPosts(w http.ResponseWriter, r *http.Request) {
+	setResponseHeaders(w, r)
+
+	// === Authenticate and get user userID
+	userID, err := authenticate(r)
+	if err != nil {
+		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
+		return
+	}
+
+	// === Read JSON response
+	byteData, _ := io.ReadAll(r.Body)
+
+	var reqBody Post
+	json.Unmarshal(byteData, &reqBody)
+
+	// === Insert post to database and get postID
+	var postID int
+	err = pool.QueryRow(r.Context(), `
+		INSERT INTO posts (user_id, title, body)
+		VALUES ($1, $2, $3)
+		RETURNING id;`, userID, reqBody.Title, reqBody.Body).
+		Scan(&postID)
+	if err != nil {
+		slog.Error("handlePostPosts: Scan", "err", err)
+		writeMessage(w, "Error submitting post", http.StatusInternalServerError)
+		return
+	}
+
+	// === Prepare response
+	resBody := ID{ID: postID}
+
+	// === Encode in JSON
+	marshalledResBody, err := json.Marshal(resBody)
+	if err != nil {
+		slog.Error("handlePostPosts: Marshal", "err", err)
 		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
 		return
 	}

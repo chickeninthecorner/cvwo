@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react"
-import { Typography } from '@mui/material'
+import { Button, Typography, Stack } from '@mui/material'
 import { unpackPosts } from "../utils/post.js"
 import PostBox from "../components/PostBox.js"
 import type { MessageResponse } from "../utils/message.js"
 import type { PostResponse, PostData } from '../utils/post.js'
+import { useNavigate } from "react-router-dom"
 
 export default function PostsPage() {
     const [postsData, setPostsData] = useState<PostData[] | null>(null);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+    const navigate = useNavigate();
 
     const fetchPostData = async () => {
         try {
@@ -51,6 +54,9 @@ export default function PostsPage() {
         <div className="body">
             <Typography variant='h2' gutterBottom>Posts</Typography>
             <Typography variant="h2"></Typography>
+            <Stack sx={{marginBottom: 2}}>
+                <Button variant='contained' size='large' onClick={() => navigate("/posts/new")}>Create a post</Button>
+            </Stack>
             {postsData.map((post) => <PostBox key={post.id} postData={post}/>)}
         </div>
     );
