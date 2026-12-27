@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Button, Typography, Stack } from '@mui/material'
+import { Button, Typography, Stack, TextField } from '@mui/material'
 import { unpackPosts } from "../utils/post.js"
 import PostBox from "../components/PostBox.js"
 import type { MessageResponse } from "../utils/message.js"
@@ -9,13 +9,15 @@ import { useNavigate } from "react-router-dom"
 export default function PostsPage() {
     const [postsData, setPostsData] = useState<PostData[] | null>(null);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
+    const [search, setSearch] = useState("");
 
     const navigate = useNavigate();
 
-    const fetchPostData = async () => {
+    const searchPosts = async () => {
+        const params = new URLSearchParams({"search": search});
         try {
             const response = await fetch(
-                `http://localhost:8080/api/posts`,
+                `http://localhost:8080/api/posts?${params.toString()}`,
                 {
                     method: "GET",
                 },
@@ -34,8 +36,12 @@ export default function PostsPage() {
         }
     };
 
+    const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setSearch(e.target.value);
+    }
+
     useEffect(() => {
-        fetchPostData();
+        searchPosts();
     }, []);
 
     if (errorMsg !== null) {
@@ -54,10 +60,15 @@ export default function PostsPage() {
         <div className="body">
             <Typography variant='h2' gutterBottom>Posts</Typography>
             <Typography variant="h2"></Typography>
-            <Stack sx={{marginBottom: 2}}>
-                <Button variant='contained' size='large' onClick={() => navigate("/posts/new")}>Create a post</Button>
+            <Stack spacing={1} direction='row' sx={{marginBottom: 2}}>
+                <TextField fullWidth label="Search" onChange={handleSearchChange}/>
+                <Button variant="contained" onClick={() => searchPosts()}>Search</Button>
             </Stack>
-            {postsData.map((post) => <PostBox key={post.id} postData={post}/>)}
+            <Stack sx={{marginBottom: 2}}>
+                <Button variant='outlined' size='large' onClick={() => navigate("/posts/new")}>Create a post</Button>
+            </Stack>
+            {postsData.length > 0 && postsData.map((post) => <PostBox key={post.id} postData={post}/>)}
+            {postsData.length == 0 && <Typography variant="body1">No posts yet! Create a new post instead?</Typography>}
         </div>
     );
 }

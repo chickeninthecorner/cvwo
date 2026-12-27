@@ -11,8 +11,19 @@ import (
 func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)
 
+	// === Get params
+	params := r.URL.Query()
+	searchList := params["search"]
+
+	var search string
+	if len(searchList) != 1 {
+		search = ""
+	} else {
+		search = searchList[0]
+	}
+
 	// === Get posts
-	var resBody []Post
+	resBody := []Post{}
 
 	rows, err := pool.Query(r.Context(), `
 		SELECT 	posts.id, users.id, users.username, users.rating,
@@ -21,7 +32,8 @@ func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 		FROM users
 		INNER JOIN posts
 		ON posts.user_id = users.id
-		ORDER BY posts.activity_at DESC;`)
+		WHERE posts.title LIKE CONCAT('%', ($1)::text ,'%')
+		ORDER BY posts.activity_at DESC;`, search)
 	if err != nil {
 		slog.Error("handleGetPosts: Query", "err", err)
 		writeMessage(w, "Error getting posts", http.StatusInternalServerError)
