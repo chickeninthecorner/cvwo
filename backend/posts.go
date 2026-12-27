@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"strings"
 )
 
 func handleGetPosts(w http.ResponseWriter, r *http.Request) {
@@ -91,6 +92,9 @@ func handlePostPosts(w http.ResponseWriter, r *http.Request) {
 
 	var reqBody Post
 	json.Unmarshal(byteData, &reqBody)
+
+	// === Remove excessive newlines
+	reqBody.Title = strings.ReplaceAll(reqBody.Title, "\n", "")
 
 	// === Validate
 	if len([]rune(reqBody.Title)) < 10 {
