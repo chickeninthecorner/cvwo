@@ -10,8 +10,7 @@ export default function UserPage() {
 	const { id } = useParams<{ id: string }>();
 	const [profileData, setProfileData] = useState<ProfileData | null>(null)
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-	const loadDate = new Date();
+	const [loadDate, _setLoadDate] = useState(new Date());
 
 	const fetchPostData = async () => {
 			try {

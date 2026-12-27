@@ -27,9 +27,9 @@ export default function PostPage() {
     const [isCommentDraftValid, setIsCommentDraftValid] = useState(false);
     const [currentRatingData, setCurrentRatingData] = useState<null | PostRatingResponse>(null);
     const [ratingErrorMsg, setRatingErrorMsg] = useState<string | null>(null); 
+    const [loadDate, _setLoadDate] = useState(new Date());
 
     const csrfToken = getCookie("csrf_token");
-    const loadDate = new Date();
 
     const fetchPostData = async () => {
         try {
