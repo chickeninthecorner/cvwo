@@ -53,7 +53,7 @@ func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		post.Body = truncateRunes(post.Body, 50)
+		post.Body = truncateBody(post.Body, 50, 5)
 
 		resBody = append(resBody, post)
 	}
