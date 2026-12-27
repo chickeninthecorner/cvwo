@@ -1,5 +1,5 @@
 CREATE TABLE comments (
-	id BIGSERIAL PRIMARY KEY NOT NULL,
+	id SERIAL PRIMARY KEY NOT NULL,
 	post_id INT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
 	parent_id INT REFERENCES comments(id) ON DELETE CASCADE,
 	user_id INT REFERENCES users(id) ON DELETE CASCADE, /*allow null for deletions*/
