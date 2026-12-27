@@ -12,9 +12,10 @@ import type { MessageResponse } from "../utils/message"
 import type { PostResponse, PostData } from '../utils/post'
 import type { CommentData } from "../utils/comment"
 import type { IdResponse } from "../utils/id"
+import type { PostRatingResponse } from "../utils/post_ratings"
 
 export default function PostPage() {
-    const { id } = useParams<{ id: string }>();
+    const { id } = useParams();
 
     const [currentProfile, _] = useContext(CurrentProfileContext);
 
@@ -24,6 +25,8 @@ export default function PostPage() {
     const [isSubmittingComment, setIsSubmittingComment] = useState(false);
     const [commentErrorMsg, setCommentErrorMsg] = useState<string | null>(null);
     const [isCommentDraftValid, setIsCommentDraftValid] = useState(false);
+    const [currentRatingData, setCurrentRatingData] = useState<null | PostRatingResponse>(null);
+    const [ratingErrorMsg, setRatingErrorMsg] = useState<string | null>(null); 
 
     const csrfToken = getCookie("csrf_token");
     const loadDate = new Date();
@@ -45,8 +48,87 @@ export default function PostPage() {
 			const data: PostResponse = await response.json();
 
             setPostData(unpackPost(data));
+            console.log(data);
         } catch (error) {
             setPostErrorMsg((error as Error).message);
+        }
+    };
+
+    const fetchCurrentRatingData = async () => {
+        try {
+            const response = await fetch(
+                `http://localhost:8080/api/posts/${id}/ratings/current`,
+                {
+                    method: "GET",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-Token": csrfToken,
+                    },
+                },
+            );
+
+            if (!response.ok) {
+                const errorbody: MessageResponse = await response.json();
+				throw new Error(errorbody.message);
+            }
+
+			const data: PostRatingResponse = await response.json();
+
+            setCurrentRatingData(data);
+        } catch (error) {
+            setRatingErrorMsg((error as Error).message);
+        }
+    };
+
+    const handleRatingSubmit = async (rating: number) => {
+        try {
+            if (postData === null) {
+                throw new Error('Cannot comment on a post with no data');
+            }
+            if (currentProfile === null) {
+                throw new Error('Cannot comment on a post with no profile');
+            }
+            if (currentRatingData === null) {
+                throw new Error('Cannot rate a post with no rating data');
+            }
+
+            if (currentRatingData.rating === rating) { // clicking like on a liked post means unlike
+                rating = 0;
+            }
+
+            const response = await fetch(
+                `http://localhost:8080/api/posts/${id}/ratings`,
+                {
+                    method: "PUT",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-Token": csrfToken,
+                    },
+                    body: JSON.stringify({
+                        id: null,
+                        user_id: currentProfile.id,
+                        post_id: Number(id),
+                        rating: rating,
+                    })
+                },
+            );
+
+            if (!response.ok) {
+                const errorbody: MessageResponse = await response.json();
+				throw new Error(errorbody.message);
+            }
+
+			setCurrentRatingData({
+                id: null,
+                user_id: currentProfile.id,
+                post_id: Number(id),
+                rating: rating,
+            });
+            setPostData({...postData, rating: postData.rating - currentRatingData.rating + rating});
+        } catch (error) {
+            setRatingErrorMsg((error as Error).message);
         }
     };
 
@@ -68,13 +150,13 @@ export default function PostPage() {
 
     const handleCommentSubmit = async () => {
         setIsSubmittingComment(true);
-        if (postData === null) {
-            throw new Error('Cannot comment on a post with no data');
-        }
-        if (currentProfile === null) {
-            throw new Error('Cannot comment on a post with no profile')
-        }
         try {
+            if (postData === null) {
+                throw new Error('Cannot comment on a post with no data');
+            }
+            if (currentProfile === null) {
+                throw new Error('Cannot comment on a post with no profile')
+            }
             const newComment: CommentData = {
                 id: -1, // dummy value
                 postId: postData.id,
@@ -119,7 +201,10 @@ export default function PostPage() {
 
     useEffect(() => {
         fetchPostData();
-    }, []);
+        if (currentProfile !== null) {
+            fetchCurrentRatingData();
+        }
+    }, [currentProfile]);
 
 	if (postErrorMsg !== null) {
 		return (
@@ -143,6 +228,16 @@ export default function PostPage() {
             <Typography variant='body1' gutterBottom sx={{whiteSpace: 'pre-line'}}>
                 {postData.body}
             </Typography>
+            <Typography variant='caption' gutterBottom>
+                {`Rating: ${postData.rating > 0 ? "+" : ""}${postData.rating}`}
+            </Typography>
+            {currentRatingData!= null && <Stack direction='row' sx={{marginBottom: 2}}>
+                <Button variant={currentRatingData.rating == 1 ? "contained" : "outlined"} onClick={() => {handleRatingSubmit(1)}}>Like</Button>
+                <Button color='error' variant={currentRatingData.rating == -1 ? "contained" : "outlined"} onClick={() => {handleRatingSubmit(-1)}}>Dislike</Button>
+            </Stack>}
+            <Collapse in={ratingErrorMsg !== null}>
+                <Alert severity="error">{ratingErrorMsg}</Alert>
+            </Collapse>
 			<Typography variant='h4' gutterBottom>
                 Comments ({postData.commentCount})
             </Typography>

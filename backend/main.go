@@ -62,8 +62,16 @@ type Post struct {
 	ActivityAt   time.Time `json:"activityAt"`
 	Title        string    `json:"title"`
 	Body         string    `json:"body"`
+	Rating       int       `json:"rating"`
 	CommentCount int       `json:"commentCount"`
 	Comments     []Comment `json:"comments"`
+}
+
+type PostRating struct {
+	ID     *int `json:"id"`
+	UserID int  `json:"userId"`
+	PostID int  `json:"postId"`
+	Rating int  `json:"rating"`
 }
 
 func main() {
@@ -113,6 +121,12 @@ func main() {
 	mux.HandleFunc(
 		"GET /api/posts/{id}",
 		handleGetPostsID)
+	mux.HandleFunc(
+		"GET /api/posts/{id}/ratings/current",
+		handleGetPostsIDRatingsCurrent)
+	mux.HandleFunc(
+		"PUT /api/posts/{id}/ratings",
+		handlePutPostsIDRatings)
 
 	// === Comments
 	mux.HandleFunc(
@@ -127,7 +141,7 @@ func main() {
 
 func handleOptions(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
-	w.Header().Set("Access-Control-Allow-Methods", "OPTIONS, POST, GET, DELETE")
+	w.Header().Set("Access-Control-Allow-Methods", "OPTIONS, POST, PUT, GET, DELETE")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token")
 	w.Header().Set("Access-Control-Allow-Credentials", "true")
 }
@@ -184,13 +198,13 @@ func getPostDetails(ctx context.Context, id int) (Post, error) {
 	err := pool.QueryRow(ctx, `
 		SELECT 	posts.id, users.id, users.username, users.rating,
 				posts.created_at, posts.activity_at, posts.title, posts.body,
-				posts.comment_count
+				posts.comment_count, posts.rating
 		FROM users
 		INNER JOIN posts ON users.id = posts.user_id
 		WHERE posts.id = ($1);`, id).
 		Scan(&result.ID, &result.Profile.ID, &result.Profile.Username, &result.Profile.Rating,
 			&result.CreatedAt, &result.ActivityAt, &result.Title, &result.Body,
-			&result.CommentCount)
+			&result.CommentCount, &result.Rating)
 	if err != nil {
 		return result, fmt.Errorf("getPostDetails: %w", err)
 	}

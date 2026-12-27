@@ -2,11 +2,14 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
+
+	"github.com/jackc/pgx/v5"
 )
 
 func handleGetPosts(w http.ResponseWriter, r *http.Request) {
@@ -29,7 +32,7 @@ func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 	rows, err := pool.Query(r.Context(), `
 		SELECT 	posts.id, users.id, users.username, users.rating,
 				posts.created_at, posts.activity_at, posts.title, posts.body,
-				posts.comment_count
+				posts.comment_count, posts.rating
 		FROM users
 		INNER JOIN posts
 		ON posts.user_id = users.id
@@ -46,7 +49,7 @@ func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 		var post Post
 		err := rows.Scan(&post.ID, &post.Profile.ID, &post.Profile.Username, &post.Profile.Rating,
 			&post.CreatedAt, &post.ActivityAt, &post.Title, &post.Body,
-			&post.CommentCount)
+			&post.CommentCount, &post.Rating)
 		if err != nil {
 			slog.Error("handleGetPosts: Scan", "err", err)
 			writeMessage(w, "Error getting posts", http.StatusInternalServerError)
@@ -208,5 +211,138 @@ func handleGetPostsID(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// === Respond
+	w.Write(marshalledResBody)
+}
+
+func handlePutPostsIDRatings(w http.ResponseWriter, r *http.Request) {
+	setResponseHeaders(w, r)
+
+	userID, err := authenticate(r)
+	if err != nil {
+		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
+		return
+	}
+
+	byteData, _ := io.ReadAll(r.Body)
+
+	var reqBody PostRating
+	json.Unmarshal(byteData, &reqBody)
+
+	if reqBody.Rating > 1 || reqBody.Rating < -1 {
+		writeMessage(w, "Error rating post", http.StatusBadRequest)
+		return
+	}
+
+	postID, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		slog.Error("handlePutPostsIDRatings: Atoi", "err", err)
+		writeMessage(w, "Error parsing path value", http.StatusInternalServerError)
+		return
+	}
+
+	tx, err := pool.Begin(r.Context())
+	if err != nil {
+		slog.Error("handlePutPostsIDRatings: Begin", "err", err)
+		writeMessage(w, "Error rating post", http.StatusInternalServerError)
+		return
+	}
+	defer tx.Rollback(r.Context())
+
+	var ratingID *int
+	var rating int
+
+	err = tx.QueryRow(r.Context(), `
+		SELECT id, rating
+		FROM post_ratings
+		WHERE user_id = ($1) AND post_id = ($2)`, userID, postID).
+		Scan(&ratingID, &rating)
+	if errors.Is(err, pgx.ErrNoRows) {
+		rating = 0
+	} else if err != nil {
+		slog.Error("handlePutPostsIDRatings: QueryRow", "err", err)
+		writeMessage(w, "Error rating post", http.StatusInternalServerError)
+		return
+	}
+
+	_, err = tx.Exec(r.Context(), `
+		DELETE FROM post_ratings
+		WHERE user_id = ($1) AND post_id = ($2)`, userID, postID)
+	if err != nil {
+		slog.Error("handlePutPostsIDRatings: Exec", "err", err)
+		writeMessage(w, "Error rating post", http.StatusInternalServerError)
+		return
+	}
+
+	_, err = tx.Exec(r.Context(), `
+		UPDATE posts
+		SET rating = rating - ($1)
+		WHERE id = ($2)`, rating-reqBody.Rating, postID)
+	if err != nil {
+		slog.Error("handlePutPostsIDRatings: Exec", "err", err)
+		writeMessage(w, "Error rating post", http.StatusInternalServerError)
+		return
+	}
+
+	if reqBody.Rating != 0 {
+		_, err = tx.Exec(r.Context(), `
+			INSERT INTO post_ratings
+			(user_id, post_id, rating)
+			VALUES (($1), ($2), ($3))
+			`, userID, postID, reqBody.Rating)
+		if err != nil {
+			slog.Error("handlePutPostsIDRatings: Scan", "err", err)
+			writeMessage(w, "Error rating post", http.StatusInternalServerError)
+			return
+		}
+	}
+
+	err = tx.Commit(r.Context())
+	if err != nil {
+		slog.Error("handlePutPostsIDRatings: Commit", "err", err)
+		writeMessage(w, "Error rating post", http.StatusInternalServerError)
+		return
+	}
+}
+
+func handleGetPostsIDRatingsCurrent(w http.ResponseWriter, r *http.Request) {
+	setResponseHeaders(w, r)
+
+	userID, err := authenticate(r)
+	if err != nil {
+		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
+		return
+	}
+
+	postID, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		slog.Error("handleGetPostsIDRatingsCurrent: Atoi", "err", err)
+		writeMessage(w, "Error parsing path value", http.StatusInternalServerError)
+		return
+	}
+
+	resBody := PostRating{UserID: userID, PostID: postID}
+
+	err = pool.QueryRow(r.Context(), `
+		SELECT id, rating
+		FROM post_ratings
+		WHERE user_id = ($1) AND post_id = ($2);
+		`, userID, postID).
+		Scan(&resBody.ID, &resBody.Rating)
+	if errors.Is(err, pgx.ErrNoRows) {
+		resBody.ID = nil
+		resBody.Rating = 0
+	} else if err != nil {
+		slog.Error("handleGetPostsIDRatingsCurrent: Scan", "err", err)
+		writeMessage(w, "Error getting post rating", http.StatusInternalServerError)
+		return
+	}
+
+	marshalledResBody, err := json.Marshal(resBody)
+	if err != nil {
+		slog.Error("handleGetPostsIDRatingsCurrent: Marshal", "err", err)
+		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
+		return
+	}
+
 	w.Write(marshalledResBody)
 }

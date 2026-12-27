@@ -7,6 +7,7 @@ export interface PostResponse {
 	profile: ProfileResponse
     title: string;
     body: string;
+	rating: number;
 	commentCount: number;
 	comments: CommentResponse[];
 	createdAt: string;
@@ -18,6 +19,7 @@ export interface PostData {
 	profile: ProfileData;
     title: string;
     body: string;
+	rating: number;
 	commentCount: number;
 	comments: CommentData[];
 	createdAt: Date;
@@ -30,6 +32,7 @@ export function unpackPost(post: PostResponse): PostData {
 		profile: unpackProfile(post.profile),
 		title: post.title,
 		body: post.body,
+		rating: post.rating,
 		commentCount: post.commentCount,
 		comments: unpackComments(post.comments),
 		createdAt: new Date(post.createdAt),
@@ -43,6 +46,7 @@ export function unpackPosts(posts: PostResponse[]): PostData[] {
 		profile: unpackProfile(post.profile),
 		title: post.title,
 		body: post.body,
+		rating: post.rating,
 		commentCount: post.commentCount,
 		comments: [],
 		createdAt: new Date(post.createdAt),

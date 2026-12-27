@@ -1,0 +1,6 @@
+CREATE TABLE post_ratings (
+	id SERIAL PRIMARY KEY NOT NULL,
+	user_id INT REFERENCES users(id) ON DELETE CASCADE,
+	post_id INT REFERENCES posts(id) ON DELETE CASCADE,
+	rating INT NOT NULL
+);

@@ -55,6 +55,7 @@ export default function CreatePostPage() {
 				profile: currentProfile,
 				title: title,
 				body: body,
+				rating: 0,
 				commentCount: 0,
 				comments: [],
 				createdAt: new Date(),
