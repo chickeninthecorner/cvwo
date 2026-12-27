@@ -80,6 +80,16 @@ func handlePostPosts(w http.ResponseWriter, r *http.Request) {
 	var reqBody Post
 	json.Unmarshal(byteData, &reqBody)
 
+	// === Validate
+	if len([]rune(reqBody.Title)) < 10 {
+		writeMessage(w, "Title must have at least 10 characters!", http.StatusBadRequest)
+		return
+	}
+	if len([]rune(reqBody.Body)) < 10 {
+		writeMessage(w, "Body must have at least 10 characters!", http.StatusBadRequest)
+		return
+	}
+
 	// === Insert post to database and get postID
 	var postID int
 	err = pool.QueryRow(r.Context(), `
