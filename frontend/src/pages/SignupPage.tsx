@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Typography, TextField, Stack, Button, Alert, Box } from "@mui/material"
 import type { MessageResponse } from "../utils/message.js";
 
@@ -12,7 +11,6 @@ export default function SignupPage() {
 	const [credentials, setCredentials] = useState<Credentials>({username: "", password: ""})
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 	const [isOk, setIsOk] = useState<boolean>(false); // temp
-	const navigate = useNavigate();
 	
 	const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setCredentials({...credentials, password: e.target.value});
@@ -42,7 +40,6 @@ export default function SignupPage() {
 
 			setIsOk(true);
 			setErrorMsg(null);			
-			setTimeout(() => navigate("/"), 3000);
 		} 
 		catch (error) {
 			setErrorMsg((error as Error).message);
