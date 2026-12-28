@@ -249,6 +249,8 @@ export default function PostPage() {
         return (<></>);
     }
 
+    const disabledRatingButtons = currentProfile === null || currentRatingData === null;
+
     return (
         <div className="body">
             <Typography variant='h2'>{postData.title}</Typography>
@@ -260,22 +262,24 @@ export default function PostPage() {
                 {postData.body === null ? "(deleted)" : postData.body}
             </Typography>
             <Stack direction='row' spacing={2} sx={{marginBottom: 1, alignItems: 'center'}}>
-                {currentRatingData!= null && <Button 
-                    variant={currentRatingData.rating == 1 ? "contained" : "outlined"}
+                <Button 
+                    disabled={disabledRatingButtons}
+                    variant={currentRatingData === null || currentRatingData.rating != 1 ? "outlined" : "contained"}
                     startIcon={<ArrowUpIcon/>}
                     onClick={() => {handleRatingSubmit(1)}}>
                         Like
-                </Button>}
+                </Button>
                  <Typography variant='caption'>
                     {`Rating: ${postData.rating > 0 ? "+" : ""}${postData.rating}`}
                 </Typography>
-                {currentRatingData!= null && <Button 
+                <Button 
                     color='error' 
-                    variant={currentRatingData.rating == -1 ? "contained" : "outlined"}
+                    disabled={disabledRatingButtons}
+                    variant={currentRatingData === null || currentRatingData.rating != -1 ? "outlined" : "contained"}
                     endIcon={<ArrowDownward/>}
                     onClick={() => {handleRatingSubmit(-1)}}>
                         Dislike
-                </Button>}
+                </Button>
                 {postData.profile != null && currentProfile != null && postData.profile.id == currentProfile.id && <Button color='error' sx={{marginLeft: 'auto'}} onClick={() => {handlePostDelete()}}>
                     Delete
                 </Button>}
@@ -286,10 +290,10 @@ export default function PostPage() {
 			<Typography variant='h4' gutterBottom>
                 Comments ({postData.commentCount})
             </Typography>
-            {currentProfile !== null && <Box sx={{paddingBottom: 2}}>
+            <Box sx={{paddingBottom: 2}}>
                 <TextField value={commentDraft} 
                     onChange={handleCommentDraftChange}
-                    disabled={isSubmittingComment}
+                    disabled={isSubmittingComment || currentProfile === null}
                     label="Join the conversation"
                     multiline 
                     sx={{minWidth: '100%', paddingBottom: 1}}
@@ -307,7 +311,7 @@ export default function PostPage() {
                     </Button>
                     </Stack>
                 </Collapse>
-            </Box>}
+            </Box>
             <TransitionGroup>
                 {
                     postData.comments.map((comment, _) => (
