@@ -48,6 +48,7 @@ export default function NavBar() {
 				<Container maxWidth="xl">
 					<Toolbar sx={{gap: 3}}>
 						<Button variant="text" sx={{...buttonSx, fontWeight: "bold", fontSize: 20, fontFamily: 'cursive'}} onClick={() => navigate('/')}>Dog Forums</Button>
+						<Button variant="text" sx={buttonSx} onClick={() => navigate('/topics')}>Topics</Button>
 						<Button variant="text" sx={buttonSx} onClick={() => navigate('/posts')}>Posts</Button>
 						{currentProfile !== null && <>
 							<Button variant="text" sx={buttonSx} onClick={() => navigate(`/users/${currentProfile.id}`)}>{currentProfile.username}</Button>

@@ -23,13 +23,13 @@ func getPostDetails(ctx context.Context, id int) (Post, error) {
 	err := pool.QueryRow(ctx, `
 		SELECT 	posts.id, users.id, users.username, users.rating,
 				posts.created_at, posts.activity_at, posts.title, posts.body,
-				posts.comment_count, posts.rating, posts.deleted
+				posts.comment_count, posts.rating, posts.deleted, posts.topic_id
 		FROM posts
 		LEFT JOIN users ON users.id = posts.user_id
 		WHERE posts.id = ($1);`, id).
 		Scan(&result.ID, &result.Profile.ID, &result.Profile.Username, &result.Profile.Rating,
 			&result.CreatedAt, &result.ActivityAt, &result.Title, &result.Body,
-			&result.CommentCount, &result.Rating, &deleted)
+			&result.CommentCount, &result.Rating, &deleted, &result.TopicID)
 	if err != nil {
 		return result, fmt.Errorf("getPostDetails: %w", err)
 	}
@@ -64,7 +64,7 @@ func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 	rows, err := pool.Query(r.Context(), `
 		SELECT 	posts.id, users.id, users.username, users.rating,
 				posts.created_at, posts.activity_at, posts.title, posts.body,
-				posts.comment_count, posts.rating, posts.deleted
+				posts.comment_count, posts.rating, posts.deleted, posts.topic_id
 		FROM users
 		INNER JOIN posts
 		ON posts.user_id = users.id
@@ -82,7 +82,7 @@ func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 		deleted := false
 		err := rows.Scan(&post.ID, &post.Profile.ID, &post.Profile.Username, &post.Profile.Rating,
 			&post.CreatedAt, &post.ActivityAt, &post.Title, &post.Body,
-			&post.CommentCount, &post.Rating, &deleted)
+			&post.CommentCount, &post.Rating, &deleted, &post.TopicID)
 		if err != nil {
 			slog.Error("handleGetPosts: Scan", "err", err)
 			writeMessage(w, "Error getting posts", http.StatusInternalServerError)
@@ -121,23 +121,19 @@ func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 func handlePostPosts(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)
 
-	// === Authenticate and get user userID
 	userID, err := authenticate(r)
 	if err != nil {
 		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
 		return
 	}
 
-	// === Read JSON response
 	byteData, _ := io.ReadAll(r.Body)
 
 	var reqBody Post
 	json.Unmarshal(byteData, &reqBody)
 
-	// === Remove excessive newlines
 	reqBody.Title = strings.ReplaceAll(reqBody.Title, "\n", "")
 
-	// === Validate
 	if len([]rune(reqBody.Title)) < 10 {
 		writeMessage(w, "Title must have at least 10 characters!", http.StatusBadRequest)
 		return
@@ -147,12 +143,19 @@ func handlePostPosts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// === Insert post to database and get postID
+	tx, err := pool.Begin(r.Context())
+	if err != nil {
+		slog.Error("handlePostPosts: Begin", "err", err)
+		writeMessage(w, "Error submitting post", http.StatusInternalServerError)
+		return
+	}
+	defer tx.Rollback(r.Context())
+
 	var postID int
-	err = pool.QueryRow(r.Context(), `
-		INSERT INTO posts (user_id, title, body)
-		VALUES ($1, $2, $3)
-		RETURNING id;`, userID, reqBody.Title, reqBody.Body).
+	err = tx.QueryRow(r.Context(), `
+		INSERT INTO posts (user_id, topic_id, title, body)
+		VALUES ($1, $2, $3, $4)
+		RETURNING id;`, userID, reqBody.TopicID, reqBody.Title, reqBody.Body).
 		Scan(&postID)
 	if err != nil {
 		slog.Error("handlePostPosts: Scan", "err", err)
@@ -160,10 +163,25 @@ func handlePostPosts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// === Prepare response
+	_, err = tx.Exec(r.Context(), `
+		UPDATE topics
+		SET post_count = post_count + 1
+		WHERE id = ($1);`, reqBody.TopicID)
+	if err != nil {
+		slog.Error("handlePostPosts: Exec", "err", err)
+		writeMessage(w, "Error submitting post", http.StatusInternalServerError)
+		return
+	}
+
+	err = tx.Commit(context.Background())
+	if err != nil {
+		slog.Error("handlePostPosts: Commit", "err", err)
+		writeMessage(w, "Error submitting post", http.StatusInternalServerError)
+		return
+	}
+
 	resBody := ID{ID: postID}
 
-	// === Encode in JSON
 	marshalledResBody, err := json.Marshal(resBody)
 	if err != nil {
 		slog.Error("handlePostPosts: Marshal", "err", err)
@@ -171,7 +189,6 @@ func handlePostPosts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// === Respond
 	w.Write(marshalledResBody)
 }
 

@@ -58,6 +58,7 @@ type Comment struct {
 type Post struct {
 	ID           int       `json:"id"`
 	Profile      *Profile  `json:"profile"`
+	TopicID      int       `json:"topicId"`
 	CreatedAt    time.Time `json:"createdAt"`
 	ActivityAt   time.Time `json:"activityAt"`
 	Title        string    `json:"title"`
@@ -72,6 +73,13 @@ type PostRating struct {
 	UserID int  `json:"userId"`
 	PostID int  `json:"postId"`
 	Rating int  `json:"rating"`
+}
+
+type Topic struct {
+	ID          int    `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	PostCount   int    `json:"postCount"`
 }
 
 func main() {
@@ -130,6 +138,17 @@ func main() {
 	mux.HandleFunc(
 		"PUT /api/posts/{id}/ratings",
 		handlePutPostsIDRatings)
+
+	// === Topics
+	mux.HandleFunc(
+		"GET /api/topics",
+		handleGetTopics)
+	mux.HandleFunc(
+		"GET /api/topics/{id}",
+		handleGetTopicsID)
+	mux.HandleFunc(
+		"GET /api/topics/{id}/posts",
+		handleGetTopicsIDPosts)
 
 	// === Comments
 	mux.HandleFunc(

@@ -1,31 +1,27 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Typography, Button, Box } from '@mui/material'
-import type { PostData } from '../utils/post.js';
-import { getConvenientElapsedString } from '../utils/utils.js';
+import type { Topic } from '../utils/topic.js';
 
-interface PostBoxProps {
-	postData: PostData;
+interface TopicBoxProps {
+	topic: Topic;
 }
 
-export default function PostBox(props: PostBoxProps) {
-	const postData = props.postData;
+export default function TopicBox(props: TopicBoxProps) {
+	const topic = props.topic;
 	const navigate = useNavigate();
-	const [loadDate, _setLoadDate] = useState(new Date());
 
 	return (
-		<Box sx={{p: 3, border: '1px solid grey'}}>
-			<Typography variant='h4'>{props.postData.title}</Typography>
-			<Typography variant='caption' gutterBottom>
-				Posted by {postData.profile === null ? "(deleted)" : <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link>} {getConvenientElapsedString(postData.createdAt, loadDate)}. 
-				Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}
-				<br/>
-				Comments: {postData.commentCount} | Rating: {postData.rating}
+		<Box sx={{p: 3, border: '1px solid grey', display: 'flex', alignItems: 'center'}}>
+			<Box>
+				<Typography variant='h4'>{topic.name}</Typography>
+				<Typography variant='body1' sx={{whiteSpace: 'pre-line'}}>
+					{topic.description}
+				</Typography>
+				<Button variant='text' onClick={() => navigate(`/topics/${topic.id}/posts`)}>View more</Button>
+			</Box>
+			<Typography variant='h4' sx={{marginLeft: 'auto'}}>
+				{`${topic.postCount} posts`}
 			</Typography>
-			<Typography variant='body1' sx={{whiteSpace: 'pre-line'}}>
-				{postData.body}
-			</Typography>
-			<Button variant='text' onClick={() => navigate(`/posts/${postData.id}`)}>View more</Button>
 		</Box>
 	);
 }

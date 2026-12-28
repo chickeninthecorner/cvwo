@@ -1,6 +1,7 @@
 CREATE TABLE posts (
 	id SERIAL PRIMARY KEY NOT NULL,
 	user_id INT REFERENCES users(id) ON DELETE CASCADE,  /*allow null for deletions*/
+	topic_id INT REFERENCES topics(id) ON DELETE CASCADE,
 	title VARCHAR(50) NOT NULL,
 	body VARCHAR(500), /*allow null for deletions*/
 	rating INT DEFAULT 0 NOT NULL,
