@@ -1,12 +1,15 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useContext } from "react"
 import { Button, Typography, Stack, TextField } from '@mui/material'
 import { unpackPosts } from "../utils/post.js"
 import PostBox from "../components/PostBox.js"
 import type { MessageResponse } from "../utils/message.js"
 import type { PostResponse, PostData } from '../utils/post.js'
 import { useNavigate } from "react-router-dom"
+import { CurrentProfileContext } from "../App.js"
 
 export default function PostsPage() {
+    const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
+
     const [postsData, setPostsData] = useState<PostData[] | null>(null);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [search, setSearch] = useState("");
@@ -65,7 +68,13 @@ export default function PostsPage() {
                 <Button variant="contained" onClick={() => searchPosts()}>Search</Button>
             </Stack>
             <Stack sx={{marginBottom: 2}}>
-                <Button variant='outlined' size='large' onClick={() => navigate("/posts/new")}>Create a post</Button>
+                <Button 
+                    variant='outlined' 
+                    size='large' 
+                    disabled={currentProfile === null}
+                    onClick={() => navigate("/posts/new")}>
+                        Create a post
+                </Button>
             </Stack>
             {postsData.length > 0 && postsData.map((post) => <PostBox key={post.id} postData={post}/>)}
             {postsData.length == 0 && <Typography variant="body1">No posts yet! Create a new post instead?</Typography>}
