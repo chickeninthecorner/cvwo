@@ -38,7 +38,7 @@ func getPostDetails(ctx context.Context, id int) (Post, error) {
 		result.Body = nil
 		result.Profile = nil
 	} else {
-		*result.Body = truncateBody(*result.Body, 50, 5)
+		*result.Body = truncateBody(*result.Body, 300, 5)
 	}
 
 	return result, nil
@@ -93,7 +93,7 @@ func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 			post.Body = nil
 			post.Profile = nil
 		} else {
-			*post.Body = truncateBody(*post.Body, 50, 5)
+			*post.Body = truncateBody(*post.Body, 300, 5)
 		}
 
 		resBody = append(resBody, post)

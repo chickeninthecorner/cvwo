@@ -139,7 +139,7 @@ func handleGetTopicsIDPosts(w http.ResponseWriter, r *http.Request) {
 			post.Body = nil
 			post.Profile = nil
 		} else {
-			*post.Body = truncateBody(*post.Body, 50, 5)
+			*post.Body = truncateBody(*post.Body, 300, 5)
 		}
 
 		resBody = append(resBody, post)
