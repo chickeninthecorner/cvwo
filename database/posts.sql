@@ -14,12 +14,20 @@ CREATE TABLE posts (
 INSERT INTO posts (
 	user_id,
 	title,
-	body)
-VALUES (1, 'Hello!', 'This is a post!');
+	body,
+	topic_id)
+VALUES (1, 'Hello!', 'This is a post!', 1);
+UPDATE topics 
+SET post_count = post_count + 1
+WHERE id = 1;
 
 INSERT INTO posts (
 	user_id,
 	title,
-	body)
+	body,
+	topic_id)
 VALUES 	(1, 'Hello!', 'VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!!
-		VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!!');
+		VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!! VERY LONG POST!!!', 1);
+UPDATE topics 
+SET post_count = post_count + 1
+WHERE id = 1;
