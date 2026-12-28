@@ -20,12 +20,15 @@ export default function CreatePostPage() {
 	const csrfToken = getCookie("csrf_token");
 
 	const validate = (nextTitle: string, nextBody: string) => {
-		if (nextTitle !== "" && getCharacterCount(title) < 10) {
+		if (nextBody == "" || nextTitle == "") {
+			setIsDraftValid(false);
+		}
+		if (nextTitle != "" && getCharacterCount(nextTitle) < 10) {
 			setErrorMsg("Title must have at least 10 characters!");
 			setIsDraftValid(false);
 			return;
 		}
-		if (nextBody !== "" && getCharacterCount(body) < 10) {
+		if (nextBody != "" && getCharacterCount(nextBody) < 10) {
 			setErrorMsg("Body must have at least 10 characters!");
 			setIsDraftValid(false);
 			return;
@@ -93,7 +96,7 @@ export default function CreatePostPage() {
 	return (
 		<>
 			<Typography variant='h2' gutterBottom>Create a post</Typography>
-			{currentProfile === null && <Alert severity="error">You are not logged in!</Alert>}
+			{currentProfile === null && <Alert severity="error" sx={{marginBottom: 1}}>You are not logged in!</Alert>}
 			<TextField label="Title" sx={{marginBottom: 2}} fullWidth onChange={handleTitleChange}/>
 			<TextField label="Body" sx={{marginBottom: 2}} fullWidth multiline minRows={5} onChange={handleBodyChange}/>
 			<Collapse in={errorMsg !== null}>
