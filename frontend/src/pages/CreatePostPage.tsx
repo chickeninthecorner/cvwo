@@ -103,7 +103,7 @@ export default function CreatePostPage() {
 				<Alert severity="error" sx={{marginBottom: 2}}>{errorMsg}</Alert>
 			</Collapse>
 			<Stack>
-				<Button variant='contained' size='large' disabled={!isDraftValid || isSubmitting} onClick={handleSubmit}>
+				<Button variant='contained' size='large' disabled={!isDraftValid || isSubmitting || currentProfile === null} onClick={handleSubmit}>
 					{isSubmitting ? "Posting..." : "Post"}
 				</Button>
 			</Stack>
