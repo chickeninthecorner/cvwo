@@ -59,7 +59,7 @@ func handleGetUsersID(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// === Get profile
-	resBody, err := getProfile(r.Context(), id)
+	resBody, err := getProfile(r.Context(), &id)
 	if err != nil {
 		slog.Error("handlePostUsers: getProfile", "err", err)
 		writeMessage(w, "Error getting profile", http.StatusInternalServerError)
@@ -89,7 +89,7 @@ func handleGetUsersCurrent(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// === Get profile
-	resBody, err := getProfile(r.Context(), id)
+	resBody, err := getProfile(r.Context(), &id)
 	if err != nil {
 		slog.Error("handleGetUsersCurrent: getProfile", "err", err)
 		writeMessage(w, "Error getting profile", http.StatusInternalServerError)

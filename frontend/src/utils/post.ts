@@ -4,9 +4,9 @@ import { unpackProfile } from "./profile";
 
 export interface PostResponse {
     id: number;
-	profile: ProfileResponse
+	profile: ProfileResponse | null;
     title: string;
-    body: string;
+    body: string | null;
 	rating: number;
 	commentCount: number;
 	comments: CommentResponse[];
@@ -16,9 +16,9 @@ export interface PostResponse {
 
 export interface PostData {
     id: number;
-	profile: ProfileData;
+	profile: ProfileData | null;
     title: string;
-    body: string;
+    body: string | null;
 	rating: number;
 	commentCount: number;
 	comments: CommentData[];
@@ -29,7 +29,7 @@ export interface PostData {
 export function unpackPost(post: PostResponse): PostData {
 	return {
 		id: post.id,
-		profile: unpackProfile(post.profile),
+		profile: post.profile === null ? null : unpackProfile(post.profile),
 		title: post.title,
 		body: post.body,
 		rating: post.rating,
@@ -43,7 +43,7 @@ export function unpackPost(post: PostResponse): PostData {
 export function unpackPosts(posts: PostResponse[]): PostData[] {
 	return posts.map((post) => ({
 		id: post.id,
-		profile: unpackProfile(post.profile),
+		profile: post.profile === null ? null : unpackProfile(post.profile),
 		title: post.title,
 		body: post.body,
 		rating: post.rating,

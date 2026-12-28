@@ -57,11 +57,11 @@ type Comment struct {
 
 type Post struct {
 	ID           int       `json:"id"`
-	Profile      Profile   `json:"profile"`
+	Profile      *Profile  `json:"profile"`
 	CreatedAt    time.Time `json:"createdAt"`
 	ActivityAt   time.Time `json:"activityAt"`
 	Title        string    `json:"title"`
-	Body         string    `json:"body"`
+	Body         *string   `json:"body"`
 	Rating       int       `json:"rating"`
 	CommentCount int       `json:"commentCount"`
 	Comments     []Comment `json:"comments"`
@@ -122,6 +122,9 @@ func main() {
 		"GET /api/posts/{id}",
 		handleGetPostsID)
 	mux.HandleFunc(
+		"DELETE /api/posts/{id}",
+		handleDeletePostsID)
+	mux.HandleFunc(
 		"GET /api/posts/{id}/ratings/current",
 		handleGetPostsIDRatingsCurrent)
 	mux.HandleFunc(
@@ -178,35 +181,17 @@ func authenticate(r *http.Request) (int, error) {
 	return userID, nil
 }
 
-func getProfile(ctx context.Context, id int) (Profile, error) {
+func getProfile(ctx context.Context, id *int) (Profile, error) {
 	var result Profile
+
+	if id == nil {
+		return result, nil
+	}
 
 	err := pool.QueryRow(ctx, "SELECT id, username, rating, created_at FROM users WHERE id = ($1)", id).
 		Scan(&result.ID, &result.Username, &result.Rating, &result.CreatedAt)
 	if err != nil {
 		return result, fmt.Errorf("getProfile: %w", err)
-	}
-
-	return result, nil
-}
-
-func getPostDetails(ctx context.Context, id int) (Post, error) {
-	// Gets post information without comments, useful for preview in home page
-
-	var result Post
-
-	err := pool.QueryRow(ctx, `
-		SELECT 	posts.id, users.id, users.username, users.rating,
-				posts.created_at, posts.activity_at, posts.title, posts.body,
-				posts.comment_count, posts.rating
-		FROM users
-		INNER JOIN posts ON users.id = posts.user_id
-		WHERE posts.id = ($1);`, id).
-		Scan(&result.ID, &result.Profile.ID, &result.Profile.Username, &result.Profile.Rating,
-			&result.CreatedAt, &result.ActivityAt, &result.Title, &result.Body,
-			&result.CommentCount, &result.Rating)
-	if err != nil {
-		return result, fmt.Errorf("getPostDetails: %w", err)
 	}
 
 	return result, nil

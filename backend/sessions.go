@@ -59,7 +59,7 @@ func handlePostSessions(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// === Get profile
-	resBody, err := getProfile(r.Context(), userID)
+	resBody, err := getProfile(r.Context(), &userID)
 	if err != nil {
 		slog.Error("handleLogin: getProfile:", "err", err)
 		writeMessage(w, "Error authenticating", http.StatusInternalServerError)

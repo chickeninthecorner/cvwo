@@ -5,6 +5,7 @@ CREATE TABLE posts (
 	body VARCHAR(500), /*allow null for deletions*/
 	rating INT DEFAULT 0 NOT NULL,
 	comment_count INT DEFAULT 0 NOT NULL,
+	deleted BOOL DEFAULT FALSE NOT NULL,
 	created_at TIMESTAMPTZ DEFAULT now() NOT NULL,
 	activity_at TIMESTAMPTZ DEFAULT now() NOT NULL
 );

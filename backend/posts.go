@@ -1,8 +1,10 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -11,6 +13,36 @@ import (
 
 	"github.com/jackc/pgx/v5"
 )
+
+func getPostDetails(ctx context.Context, id int) (Post, error) {
+	// Gets post information without comments, useful for preview in home page
+
+	result := Post{Profile: &Profile{}}
+	deleted := false
+
+	err := pool.QueryRow(ctx, `
+		SELECT 	posts.id, users.id, users.username, users.rating,
+				posts.created_at, posts.activity_at, posts.title, posts.body,
+				posts.comment_count, posts.rating, posts.deleted
+		FROM posts
+		LEFT JOIN users ON users.id = posts.user_id
+		WHERE posts.id = ($1);`, id).
+		Scan(&result.ID, &result.Profile.ID, &result.Profile.Username, &result.Profile.Rating,
+			&result.CreatedAt, &result.ActivityAt, &result.Title, &result.Body,
+			&result.CommentCount, &result.Rating, &deleted)
+	if err != nil {
+		return result, fmt.Errorf("getPostDetails: %w", err)
+	}
+
+	if deleted {
+		result.Body = nil
+		result.Profile = nil
+	} else {
+		*result.Body = truncateBody(*result.Body, 50, 5)
+	}
+
+	return result, nil
+}
 
 func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)
@@ -32,7 +64,7 @@ func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 	rows, err := pool.Query(r.Context(), `
 		SELECT 	posts.id, users.id, users.username, users.rating,
 				posts.created_at, posts.activity_at, posts.title, posts.body,
-				posts.comment_count, posts.rating
+				posts.comment_count, posts.rating, posts.deleted
 		FROM users
 		INNER JOIN posts
 		ON posts.user_id = users.id
@@ -46,17 +78,23 @@ func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 
 	for rows.Next() {
-		var post Post
+		post := Post{Profile: &Profile{}}
+		deleted := false
 		err := rows.Scan(&post.ID, &post.Profile.ID, &post.Profile.Username, &post.Profile.Rating,
 			&post.CreatedAt, &post.ActivityAt, &post.Title, &post.Body,
-			&post.CommentCount, &post.Rating)
+			&post.CommentCount, &post.Rating, &deleted)
 		if err != nil {
 			slog.Error("handleGetPosts: Scan", "err", err)
 			writeMessage(w, "Error getting posts", http.StatusInternalServerError)
 			return
 		}
 
-		post.Body = truncateBody(post.Body, 50, 5)
+		if deleted {
+			post.Body = nil
+			post.Profile = nil
+		} else {
+			*post.Body = truncateBody(*post.Body, 50, 5)
+		}
 
 		resBody = append(resBody, post)
 	}
@@ -104,7 +142,7 @@ func handlePostPosts(w http.ResponseWriter, r *http.Request) {
 		writeMessage(w, "Title must have at least 10 characters!", http.StatusBadRequest)
 		return
 	}
-	if len([]rune(reqBody.Body)) < 10 {
+	if len([]rune(*reqBody.Body)) < 10 {
 		writeMessage(w, "Body must have at least 10 characters!", http.StatusBadRequest)
 		return
 	}
@@ -135,6 +173,49 @@ func handlePostPosts(w http.ResponseWriter, r *http.Request) {
 
 	// === Respond
 	w.Write(marshalledResBody)
+}
+
+func handleDeletePostsID(w http.ResponseWriter, r *http.Request) {
+	setResponseHeaders(w, r)
+
+	userID, err := authenticate(r)
+	if err != nil {
+		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
+		return
+	}
+
+	postID, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		slog.Error("handleDeletePostsID: Atoi", "err", err)
+		writeMessage(w, "Error parsing path value", http.StatusInternalServerError)
+		return
+	}
+
+	var postAuthorID int
+	err = pool.QueryRow(r.Context(), `
+		SELECT user_id
+		FROM posts
+		WHERE id = ($1)`, postID).
+		Scan(&postAuthorID)
+	if err != nil {
+		slog.Error("handleDeletePostsID: Scan", "err", err)
+		writeMessage(w, "Error deleting post", http.StatusInternalServerError)
+		return
+	}
+	if userID != postAuthorID {
+		writeMessage(w, "Cannot delete a post you didn't create", http.StatusUnauthorized)
+		return
+	}
+
+	_, err = pool.Exec(r.Context(), `
+		UPDATE posts
+		SET deleted = TRUE
+		WHERE id = ($1)`, postID)
+	if err != nil {
+		slog.Error("handleDeletePostsID: Exec", "err", err)
+		writeMessage(w, "Error deleting post", http.StatusInternalServerError)
+		return
+	}
 }
 
 func handleGetPostsID(w http.ResponseWriter, r *http.Request) {
@@ -184,7 +265,7 @@ func handleGetPostsID(w http.ResponseWriter, r *http.Request) {
 			writeMessage(w, "Error getting comments", http.StatusInternalServerError)
 			return
 		}
-		comment.Profile, err = getProfile(r.Context(), userID)
+		comment.Profile, err = getProfile(r.Context(), &userID)
 		if err != nil {
 			slog.Error("handleGetPostsID: getProfile", "err", err)
 			writeMessage(w, "Error getting comments", http.StatusInternalServerError)

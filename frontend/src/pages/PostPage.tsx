@@ -1,5 +1,5 @@
 import { useEffect, useState, useContext } from "react"
-import { useParams, Link } from "react-router-dom"
+import { useParams, Link, useNavigate } from "react-router-dom"
 import { TransitionGroup } from "react-transition-group"
 import { TextField, Typography, Button, Stack, Box, Alert, Collapse } from '@mui/material'
 import { unpackPost } from "../utils/post"
@@ -30,6 +30,8 @@ export default function PostPage() {
     const [currentRatingData, setCurrentRatingData] = useState<null | PostRatingResponse>(null);
     const [ratingErrorMsg, setRatingErrorMsg] = useState<string | null>(null); 
     const [loadDate, _setLoadDate] = useState(new Date());
+    const navigate = useNavigate();
+
 
     const csrfToken = getCookie("csrf_token");
 
@@ -134,6 +136,33 @@ export default function PostPage() {
         }
     };
 
+    const handlePostDelete = async () => {
+        try {
+            const response = await fetch(
+                `http://localhost:8080/api/posts/${id}`,
+                {
+                    method: "DELETE",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-Token": csrfToken,
+                    },
+                },
+            );
+
+            if (!response.ok) {
+                const errorbody: MessageResponse = await response.json();
+				throw new Error(errorbody.message);
+            }
+
+            navigate(
+                "/posts"
+            )
+        } catch (error) {
+            // setRatingErrorMsg((error as Error).message);
+        }
+    };
+
     const handleCommentDraftChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setCommentDraft(e.target.value);
         if (e.target.value == "") {
@@ -224,11 +253,11 @@ export default function PostPage() {
         <div className="body">
             <Typography variant='h2'>{postData.title}</Typography>
             <Typography variant='caption'>
-                Posted by <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link> {getConvenientElapsedString(postData.createdAt, loadDate)}.  
-                Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}
+                Posted by {postData.profile === null ? "(deleted)" : <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link>}  {getConvenientElapsedString(postData.createdAt, loadDate)}. 
+                 Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}
             </Typography>
             <Typography variant='body1' gutterBottom sx={{whiteSpace: 'pre-line'}}>
-                {postData.body}
+                {postData.body === null ? "(deleted)" : postData.body}
             </Typography>
             <Stack direction='row' spacing={2} sx={{marginBottom: 1, alignItems: 'center'}}>
                 {currentRatingData!= null && <Button 
@@ -246,6 +275,9 @@ export default function PostPage() {
                     endIcon={<ArrowDownward/>}
                     onClick={() => {handleRatingSubmit(-1)}}>
                         Dislike
+                </Button>}
+                {postData.profile != null && currentProfile != null && postData.profile.id == currentProfile.id && <Button color='error' sx={{marginLeft: 'auto'}} onClick={() => {handlePostDelete()}}>
+                    Delete
                 </Button>}
             </Stack>
             <Collapse in={ratingErrorMsg !== null}>
