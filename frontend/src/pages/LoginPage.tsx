@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { Typography, TextField, Stack, Button, Alert, Box } from "@mui/material"
 import { CurrentProfileContext } from "../App.js";
 import { unpackProfile } from "../utils/profile.js";
-import type { MessageResponse } from "../utils/message.js";
 import type { ProfileResponse } from "../utils/profile.js";
+import type { MessageResponse } from "../utils/utils.js";
 
 interface Credentials {
 	username: string;

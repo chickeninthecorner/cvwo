@@ -2,10 +2,10 @@ import { useEffect, useState, useContext } from "react"
 import { Button, Typography, Stack, TextField } from '@mui/material'
 import { unpackPosts } from "../utils/post.js"
 import PostBox from "../components/PostBox.js"
-import type { MessageResponse } from "../utils/message.js"
 import type { PostResponse, PostData } from '../utils/post.js'
 import { useNavigate } from "react-router-dom"
 import { CurrentProfileContext } from "../App.js"
+import type { MessageResponse } from "../utils/utils.js"
 
 export default function PostsPage() {
     const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);

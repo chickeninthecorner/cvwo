@@ -11,10 +11,10 @@ import LoginPage from './pages/LoginPage.js'
 import UserPage from './pages/UserPage.js'
 import NavBar from './components/NavBar.js'
 import SignupPage from './pages/SignupPage.js'
-import { getCookie } from './utils/cookies.js'
 import { unpackProfile } from './utils/profile.js'
 import type { ProfileData, ProfileResponse } from './utils/profile.js'
-import type { MessageResponse } from './utils/message.js'
+import type { MessageResponse } from './utils/utils.js'
+import { getCookie } from './utils/utils.js'
 import CreatePostPage from './pages/CreatePostPage.js'
 
 // Not sure if this is the best way to handle it, fix later

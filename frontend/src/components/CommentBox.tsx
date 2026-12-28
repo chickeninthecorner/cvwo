@@ -2,14 +2,11 @@ import { Link } from 'react-router-dom'
 import { useState, useContext } from 'react'
 import { Typography, Box, Button, TextField, Stack, Collapse, Alert } from '@mui/material'
 import { unpackComments } from '../utils/comment.js';
-import { getConvenientElapsedString } from '../utils/date.js';
 import { CurrentProfileContext } from '../App.js';
-import { getCharacterCount } from '../utils/text.js';
-import type { MessageResponse } from '../utils/message.js';
 import type { CommentResponse, CommentData } from '../utils/comment.js';
 import { TransitionGroup } from 'react-transition-group';
-import { getCookie } from '../utils/cookies.js';
-import type { IdResponse } from '../utils/id.js';
+import type { MessageResponse, IdResponse } from '../utils/utils.js';
+import { getCharacterCount, getCookie, getConvenientElapsedString } from '../utils/utils.js';
 
 interface CommentBoxProps {
 	commentData: CommentData;

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Typography, TextField, Stack, Button, Alert, Box } from "@mui/material"
-import type { MessageResponse } from "../utils/message.js";
+import type { MessageResponse } from "../utils/utils.js";
 
 interface Credentials {
 	username: string;

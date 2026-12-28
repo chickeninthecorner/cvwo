@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppBar, Button, Container, Toolbar } from "@mui/material";
 import { CurrentProfileContext } from "../App.js";
-import { getCookie, setCookie } from "../utils/cookies.js";
+import { getCookie, setCookie } from "../utils/utils.ts"
 
 export default function NavBar() {
 	const navigate = useNavigate() 

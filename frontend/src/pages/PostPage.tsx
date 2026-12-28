@@ -3,18 +3,15 @@ import { useParams, Link, useNavigate } from "react-router-dom"
 import { TransitionGroup } from "react-transition-group"
 import { TextField, Typography, Button, Stack, Box, Alert, Collapse } from '@mui/material'
 import { unpackPost } from "../utils/post"
-import { getConvenientElapsedString } from "../utils/date"
 import CommentBox from "../components/CommentBox"
 import { CurrentProfileContext } from "../App"
-import { getCookie } from "../utils/cookies"
-import { getCharacterCount } from "../utils/text"
-import type { MessageResponse } from "../utils/message"
 import type { PostResponse, PostData } from '../utils/post'
 import type { CommentData } from "../utils/comment"
-import type { IdResponse } from "../utils/id"
 import type { PostRatingResponse } from "../utils/post_ratings"
 import ArrowUpIcon from '@mui/icons-material/ArrowUpward'
 import ArrowDownward from '@mui/icons-material/ArrowDownward'
+import type { IdResponse, MessageResponse } from "../utils/utils"
+import { getCookie, getCharacterCount, getConvenientElapsedString } from "../utils/utils"
 
 export default function PostPage() {
     const { id } = useParams();

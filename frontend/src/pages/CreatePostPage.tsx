@@ -1,12 +1,10 @@
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState } from "react";
 import { Alert, Collapse, TextField, Typography, Stack, Button } from "@mui/material";
 import { CurrentProfileContext } from "../App";
-import { getCharacterCount } from "../utils/text";
 import { type PostData } from "../utils/post";
-import { type MessageResponse } from "../utils/message";
-import { type IdResponse } from "../utils/id";
-import { getCookie } from "../utils/cookies";
 import { useNavigate } from "react-router-dom";
+import type { MessageResponse, IdResponse } from "../utils/utils";
+import { getCookie, getCharacterCount } from "../utils/utils";
 
 export default function CreatePostPage() {
 	const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
