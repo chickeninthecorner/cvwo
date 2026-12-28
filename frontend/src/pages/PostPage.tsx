@@ -253,7 +253,7 @@ export default function PostPage() {
             <Typography variant='h2'>{postData.title}</Typography>
             <Typography variant='caption'>
                 Posted by {postData.profile === null ? "(deleted)" : <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link>}  {getConvenientElapsedString(postData.createdAt, loadDate)}. 
-                 Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}
+                 Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}.
             </Typography>
             <Typography variant='body1' gutterBottom sx={{whiteSpace: 'pre-line'}}>
                 {postData.body === null ? "(deleted)" : postData.body}

@@ -18,12 +18,14 @@ export default function PostBox(props: PostBoxProps) {
 			<Typography variant='h4'>{props.postData.title}</Typography>
 			<Typography variant='caption' gutterBottom>
 				Posted by {postData.profile === null ? "(deleted)" : <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link>} {getConvenientElapsedString(postData.createdAt, loadDate)}. 
-				Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}
-				<br/>
-				Comments: {postData.commentCount} | Rating: {postData.rating}
+				Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}.
 			</Typography>
-			<Typography variant='body1' sx={{whiteSpace: 'pre-line'}}>
-				{postData.body}
+			<Typography variant='body1' sx={{whiteSpace: 'pre-line'}} gutterBottom>
+				{postData.body === null ? "(deleted)" : postData.body}
+			</Typography>
+			<Typography variant='caption' gutterBottom>
+				{`Rating: ${postData.rating > 0 ? "+" : ""}${postData.rating}`} | Comments: {postData.commentCount}
+				<br/>
 			</Typography>
 			<Button variant='text' onClick={() => navigate(`/posts/${postData.id}`)}>View more</Button>
 		</Box>
