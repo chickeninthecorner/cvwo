@@ -13,6 +13,8 @@ import type { PostResponse, PostData } from '../utils/post'
 import type { CommentData } from "../utils/comment"
 import type { IdResponse } from "../utils/id"
 import type { PostRatingResponse } from "../utils/post_ratings"
+import ArrowUpIcon from '@mui/icons-material/ArrowUpward'
+import ArrowDownward from '@mui/icons-material/ArrowDownward'
 
 export default function PostPage() {
     const { id } = useParams();
@@ -228,13 +230,24 @@ export default function PostPage() {
             <Typography variant='body1' gutterBottom sx={{whiteSpace: 'pre-line'}}>
                 {postData.body}
             </Typography>
-            <Typography variant='caption' gutterBottom>
-                {`Rating: ${postData.rating > 0 ? "+" : ""}${postData.rating}`}
-            </Typography>
-            {currentRatingData!= null && <Stack direction='row' sx={{marginBottom: 2}}>
-                <Button variant={currentRatingData.rating == 1 ? "contained" : "outlined"} onClick={() => {handleRatingSubmit(1)}}>Like</Button>
-                <Button color='error' variant={currentRatingData.rating == -1 ? "contained" : "outlined"} onClick={() => {handleRatingSubmit(-1)}}>Dislike</Button>
-            </Stack>}
+            <Stack direction='row' spacing={2} sx={{marginBottom: 1, alignItems: 'center'}}>
+                {currentRatingData!= null && <Button 
+                    variant={currentRatingData.rating == 1 ? "contained" : "outlined"}
+                    startIcon={<ArrowUpIcon/>}
+                    onClick={() => {handleRatingSubmit(1)}}>
+                        Like
+                </Button>}
+                 <Typography variant='caption'>
+                    {`Rating: ${postData.rating > 0 ? "+" : ""}${postData.rating}`}
+                </Typography>
+                {currentRatingData!= null && <Button 
+                    color='error' 
+                    variant={currentRatingData.rating == -1 ? "contained" : "outlined"}
+                    endIcon={<ArrowDownward/>}
+                    onClick={() => {handleRatingSubmit(-1)}}>
+                        Dislike
+                </Button>}
+            </Stack>
             <Collapse in={ratingErrorMsg !== null}>
                 <Alert severity="error">{ratingErrorMsg}</Alert>
             </Collapse>
