@@ -17,7 +17,8 @@ export default function LoginPage() {
 	const timer = useRef<undefined | ReturnType<typeof setTimeout>>(undefined);
 	const [credentials, setCredentials] = useState<Credentials>({username: "", password: ""})
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
-	const [isOk, setIsOk] = useState<boolean>(false); // temp
+	const [isOk, setIsOk] = useState<boolean>(false);
+	
 	const navigate = useNavigate();
 	
 	const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {

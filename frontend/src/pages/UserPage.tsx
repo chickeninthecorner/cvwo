@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 import { useParams } from "react-router-dom";
-import { Typography } from "@mui/material"
+import { Typography, Alert } from "@mui/material"
 import { unpackProfile } from "../utils/profile.js";
 import type { ProfileResponse, ProfileData } from "../utils/profile.js";
 import type { MessageResponse } from "../utils/utils.js";
@@ -9,6 +9,7 @@ import { getConvenientElapsedString } from "../utils/utils.js";
 
 export default function UserPage() {
 	const { id } = useParams<{ id: string }>();
+	
 	const [profileData, setProfileData] = useState<ProfileData | null>(null)
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 	const [loadDate, _setLoadDate] = useState(new Date());
@@ -36,21 +37,16 @@ export default function UserPage() {
 		};
 	
 	useEffect(() => {fetchPostData()}, [])
-	
-	if (errorMsg !== null) {
-	return (
-			<>
-				<h1>{errorMsg}</h1>
-			</>
-		)
-	}
 
-	if (profileData != null)
 	return (
 		<>
-			<Typography variant='h2'>{`${profileData.username}'s profile`}</Typography>
-			<Typography variant='body1'>{`Rating: ${profileData.rating}`}</Typography>
-			<Typography variant='body1'>{`Account created ${getConvenientElapsedString(profileData.createdAt, loadDate)}`}</Typography>
+			{profileData !== null && <>
+				<Typography variant='h2'>{`${profileData.username}'s profile`}</Typography>
+				<Typography variant='body1'>{`Rating: ${profileData.rating}`}</Typography>
+				<Typography variant='body1'>{`Account created ${getConvenientElapsedString(profileData.createdAt, loadDate)}`}</Typography>
+			</>}
+			{errorMsg !== null && <Alert severity="error">{errorMsg}</Alert>}
 		</>
+		
 	);
 }

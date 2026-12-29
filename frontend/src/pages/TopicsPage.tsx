@@ -1,5 +1,5 @@
 import { useEffect, useState, useContext } from "react"
-import { Typography } from '@mui/material'
+import { Typography, Alert } from '@mui/material'
 import { CurrentProfileContext } from "../App.js"
 import TopicBox from "../components/TopicBox.js"
 import type { Topic } from "../utils/topic.js"
@@ -9,7 +9,7 @@ export default function TopicsPage() {
 	const [_currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
 
 	const [topics, setTopics] = useState<Topic[] | null>(null);
-	const [_errorMsg, setErrorMsg] = useState<string | null>(null);
+	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
 	const fetchTopics = async () => {
 		try {
@@ -35,18 +35,13 @@ export default function TopicsPage() {
 
 	useEffect(() => {fetchTopics()}, [])
 
-	if (topics === null) {
-		return (
-			<h1>
-				Loading...
-			</h1>
-		)
-	}
-
 	return (
 		<div className="body">
 			<Typography variant="h2" gutterBottom>Topics</Typography>
-			{topics.map((topic) => <TopicBox key={topic.id} topic={topic}/>)}
+			{topics !== null && <>
+				{topics.map((topic) => <TopicBox key={topic.id} topic={topic}/>)}
+			</>}
+			{errorMsg !== null && <Alert severity="error">{errorMsg}</Alert>}
 		</div>
 	)
 }

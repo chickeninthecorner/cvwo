@@ -235,91 +235,83 @@ export default function PostPage() {
         }
     }, [currentProfile]);
 
-	if (postErrorMsg !== null) {
-		return (
-			<>
-				<h1>{postErrorMsg}</h1>
-			</>
-		)
-	}
-
-    if (postData === null) {
-        return (<></>);
-    }
-
     return (
         <div className="body">
-            <Typography variant='h2'>{postData.title}</Typography>
-            <Typography variant='caption'>
-                Posted by {postData.profile === null ? "(deleted)" : <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link>}  {getConvenientElapsedString(postData.createdAt, loadDate)}. 
-                 Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}.
-            </Typography>
-            <Typography variant='body1' gutterBottom sx={{whiteSpace: 'pre-line'}}>
-                {postData.body === null ? "(deleted)" : postData.body}
-            </Typography>
-            <Stack direction='row' spacing={2} sx={{marginBottom: 1, alignItems: 'center'}}>
-                <Button 
-                    disabled={disabledRatingButtons}
-                    variant={currentRatingData === null || currentRatingData.rating != 1 ? "outlined" : "contained"}
-                    startIcon={<ArrowUpIcon/>}
-                    onClick={() => {handleRatingSubmit(1)}}>
-                        Like
-                </Button>
-                 <Typography variant='caption'>
-                    {`Rating: ${postData.rating > 0 ? "+" : ""}${postData.rating}`}
+            {postErrorMsg !== null && <Alert severity="error">{postErrorMsg}</Alert>}
+            {postData !== null && <>
+                <Typography variant='h2'>{postData.title}</Typography>
+                <Typography variant='caption'>
+                    Posted by {postData.profile === null ? "(deleted)" : <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link>}  {getConvenientElapsedString(postData.createdAt, loadDate)}. 
+                    Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}.
                 </Typography>
-                <Button 
-                    color='error' 
-                    disabled={disabledRatingButtons}
-                    variant={currentRatingData === null || currentRatingData.rating != -1 ? "outlined" : "contained"}
-                    endIcon={<ArrowDownward/>}
-                    onClick={() => {handleRatingSubmit(-1)}}>
-                        Dislike
-                </Button>
-                {postData.profile != null && currentProfile != null && postData.profile.id == currentProfile.id && <Button color='error' sx={{marginLeft: 'auto'}} onClick={() => {handlePostDelete()}}>
-                    Delete
-                </Button>}
-            </Stack>
-            <Collapse in={ratingErrorMsg !== null}>
-                <Alert severity="error">{ratingErrorMsg}</Alert>
-            </Collapse>
-			<Typography variant='h4' gutterBottom>
-                Comments ({postData.commentCount})
-            </Typography>
-            <Box sx={{paddingBottom: 2}}>
-                <TextField value={commentDraft} 
-                    onChange={handleCommentDraftChange}
-                    disabled={isSubmittingComment || currentProfile === null}
-                    label="Join the conversation"
-                    multiline 
-                    sx={{minWidth: '100%', paddingBottom: 1}}
-                />
-                <Collapse in={commentErrorMsg !== null}>
-                    <Alert severity="error">{commentErrorMsg}</Alert>
-                </Collapse>
-                <Collapse in={commentDraft !== ""}>
-                    <Stack direction='row'>
+                <Typography variant='body1' gutterBottom sx={{whiteSpace: 'pre-line'}}>
+                    {postData.body === null ? "(deleted)" : postData.body}
+                </Typography>
+                <Stack direction='row' spacing={2} sx={{marginBottom: 1, alignItems: 'center'}}>
                     <Button 
-                        onClick={handleCommentSubmit} 
-                        disabled={isSubmittingComment || !isCommentDraftValid}
-                        sx={{marginLeft: 'auto'}}>
-                            {isSubmittingComment ? "Submitting..." : "Comment"}
+                        disabled={disabledRatingButtons}
+                        variant={currentRatingData === null || currentRatingData.rating != 1 ? "outlined" : "contained"}
+                        startIcon={<ArrowUpIcon/>}
+                        onClick={() => {handleRatingSubmit(1)}}>
+                            Like
                     </Button>
-                    </Stack>
+                    <Typography variant='caption'>
+                        {`Rating: ${postData.rating > 0 ? "+" : ""}${postData.rating}`}
+                    </Typography>
+                    <Button 
+                        color='error' 
+                        disabled={disabledRatingButtons}
+                        variant={currentRatingData === null || currentRatingData.rating != -1 ? "outlined" : "contained"}
+                        endIcon={<ArrowDownward/>}
+                        onClick={() => {handleRatingSubmit(-1)}}>
+                            Dislike
+                    </Button>
+                    {postData.profile != null && currentProfile != null && postData.profile.id == currentProfile.id && <Button color='error' sx={{marginLeft: 'auto'}} onClick={() => {handlePostDelete()}}>
+                        Delete
+                    </Button>}
+                </Stack>
+                <Collapse in={ratingErrorMsg !== null}>
+                    <Alert severity="error">{ratingErrorMsg}</Alert>
                 </Collapse>
-            </Box>
-            <TransitionGroup>
-                {
-                    postData.comments.map((comment, _) => (
-                        <Collapse key={comment.id}>
-                            <CommentBox 
-                                commentData={comment}
-                                depth={0}
-                            />
-                        </Collapse>
-                    ))
-                }
-            </TransitionGroup>
+                <Typography variant='h4' gutterBottom>
+                    Comments ({postData.commentCount})
+                </Typography>
+                <Box sx={{paddingBottom: 2}}>
+                    <TextField value={commentDraft} 
+                        onChange={handleCommentDraftChange}
+                        disabled={isSubmittingComment || currentProfile === null}
+                        label="Join the conversation"
+                        multiline 
+                        sx={{minWidth: '100%', paddingBottom: 1}}
+                    />
+                    <Collapse in={commentErrorMsg !== null}>
+                        <Alert severity="error">{commentErrorMsg}</Alert>
+                    </Collapse>
+                    <Collapse in={commentDraft !== ""}>
+                        <Stack direction='row'>
+                        <Button 
+                            onClick={handleCommentSubmit} 
+                            disabled={isSubmittingComment || !isCommentDraftValid}
+                            sx={{marginLeft: 'auto'}}>
+                                {isSubmittingComment ? "Submitting..." : "Comment"}
+                        </Button>
+                        </Stack>
+                    </Collapse>
+                </Box>
+                <TransitionGroup>
+                    {
+                        postData.comments.map((comment, _) => (
+                            <Collapse key={comment.id}>
+                                <CommentBox 
+                                    commentData={comment}
+                                    depth={0}
+                                />
+                            </Collapse>
+                        ))
+                    }
+                </TransitionGroup>
+            </>}
+            
         </div>
     );
 }

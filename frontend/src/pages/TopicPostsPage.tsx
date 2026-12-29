@@ -1,5 +1,5 @@
 import { useEffect, useState, useContext } from "react"
-import { Button, Typography, Stack, TextField } from '@mui/material'
+import { Button, Typography, Stack, TextField, Alert } from '@mui/material'
 import { unpackPosts } from "../utils/post.js"
 import PostBox from "../components/PostBox.js"
 import type { PostResponse, PostData } from '../utils/post.js'
@@ -15,7 +15,8 @@ export default function TopicPosts() {
 
     const [topic, setTopic] = useState<Topic | null>(null);
     const [postsData, setPostsData] = useState<PostData[] | null>(null);
-	const [errorMsg, setErrorMsg] = useState<string | null>(null);
+	const [topicErrorMsg, setTopicErrorMsg] = useState<string | null>(null);
+    const [postsErrorMsg, setPostsErrorMsg] = useState<string | null>(null);
     const [search, setSearch] = useState("");
 
     const navigate = useNavigate();
@@ -38,7 +39,7 @@ export default function TopicPosts() {
 
             setTopic(data);
         } catch (error) {
-            setErrorMsg((error as Error).message);
+            setTopicErrorMsg((error as Error).message);
         }
     }
 
@@ -61,7 +62,7 @@ export default function TopicPosts() {
 
             setPostsData(unpackPosts(data));
         } catch (error) {
-            setErrorMsg((error as Error).message);
+            setPostsErrorMsg((error as Error).message);
         }
     };
 
@@ -74,24 +75,13 @@ export default function TopicPosts() {
         fetchTopic();
     }, []);
 
-    if (errorMsg !== null) {
-		return (
-			<>
-				<h1>{errorMsg}</h1>
-			</>
-		)
-    }
-
-    if (postsData === null) {
-        return (<></>);
-    }
-
     return (
         <div className="body">
             {topic !== null && <>
                 <Typography variant='h2'>{topic.name}</Typography>
                 <Typography variant='body1' sx={{marginBottom: 2}}>{topic.description}</Typography>
             </>}
+            {topicErrorMsg !== null && <Alert severity="error">{topicErrorMsg}</Alert>}
             <Stack spacing={1} direction='row' sx={{marginBottom: 2}}>
                 <TextField fullWidth label="Search" onChange={handleSearchChange}/>
                 <Button variant="contained" onClick={() => searchPosts()}>Search</Button>
@@ -105,8 +95,11 @@ export default function TopicPosts() {
                         Create a post
                 </Button>
             </Stack>
-            {postsData.length > 0 && postsData.map((post) => <PostBox key={post.id} postData={post}/>)}
-            {postsData.length == 0 && <Typography variant="body1">No posts yet! Create a new post instead?</Typography>}
+            {postsData !== null && <>
+                {postsData.length > 0 && postsData.map((post) => <PostBox key={post.id} postData={post}/>)}
+                {postsData.length == 0 && <Typography variant="body1">No posts yet! Create a new post instead?</Typography>}
+            </>}
+            {postsErrorMsg !== null && <Alert severity="error">{postsErrorMsg}</Alert>}
         </div>
     );
 }
