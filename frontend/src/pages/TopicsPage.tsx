@@ -1,7 +1,7 @@
 import { useEffect, useState, useContext } from "react"
 import { Typography, Alert } from '@mui/material'
 import { CurrentProfileContext } from "../App.js"
-import TopicBox from "../components/TopicBox.js"
+import TopicBox, { TopicListHeader } from "../components/TopicBox.js"
 import type { Topic } from "../utils/topic.js"
 import type { MessageResponse } from "../utils/utils.js"
 
@@ -38,6 +38,7 @@ export default function TopicsPage() {
 	return (
 		<div className="body">
 			<Typography variant="h2" gutterBottom>Topics</Typography>
+			<TopicListHeader/>
 			{topics !== null && <>
 				{topics.map((topic) => <TopicBox key={topic.id} topic={topic}/>)}
 			</>}

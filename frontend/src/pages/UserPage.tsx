@@ -7,7 +7,7 @@ import type { MessageResponse } from "../utils/utils.js";
 import { getConvenientElapsedString } from "../utils/utils.js";
 import { unpackPosts } from "../utils/post.js";
 import type { PostResponse, PostData } from "../utils/post.js";
-import PostBox from "../components/PostBox.js";
+import PostBox, { PostListHeader } from "../components/PostBox.js";
 
 
 export default function UserPage() {
@@ -79,6 +79,7 @@ export default function UserPage() {
 			{postErrorMsg != null && <Alert severity="error" sx={{marginBottom: 1}}>{postErrorMsg}</Alert>}
 			{postsData !== null && <>
 				<Typography variant='h4' gutterBottom>{`Posts (${postsData.length})`}</Typography>
+				<PostListHeader/>
                 {postsData.length > 0 && postsData.map((post) => <PostBox key={post.id} postData={post}/>)}
                 {postsData.length == 0 && <Typography variant="body1">No posts yet!</Typography>}
             </>}

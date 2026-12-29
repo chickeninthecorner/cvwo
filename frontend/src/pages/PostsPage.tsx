@@ -6,6 +6,7 @@ import type { PostResponse, PostData } from '../utils/post.js'
 import { useNavigate } from "react-router-dom"
 import { CurrentProfileContext } from "../App.js"
 import type { MessageResponse } from "../utils/utils.js"
+import { PostListHeader } from "../components/PostBox.js"
 
 export default function PostsPage() {
     const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
@@ -65,7 +66,10 @@ export default function PostsPage() {
                             Create a post
                     </Button>
                 </Stack>
-                {postsData.length > 0 && postsData.map((post) => <PostBox key={post.id} postData={post}/>)}
+                {postsData.length > 0 && <>
+                    <PostListHeader/>
+                    {postsData.map((post) => <PostBox key={post.id} postData={post}/>)}
+                </>}
                 {postsData.length == 0 && <Typography variant="body1">No posts yet! Create a new post instead?</Typography>}
             </>}
         </div>

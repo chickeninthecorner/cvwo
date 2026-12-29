@@ -1,33 +1,56 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom'
-import { Typography, Button, Box } from '@mui/material'
+import { Link } from 'react-router-dom'
+import { Typography, Box } from '@mui/material'
 import type { PostData } from '../utils/post.js';
 import { getConvenientElapsedString } from '../utils/utils.js';
+
+const columns = 'minmax(0, 1fr) 100px 150px 100px';
+
+export function PostListHeader() {
+	return (
+		<Box sx={{display: 'grid', gridTemplateColumns: columns, padding: 1, paddingLeft: 2, paddingRight: 2, bgcolor: 'primary.dark', color: 'white'}}>
+			<Typography variant='subtitle2' >Posts</Typography>
+			<Typography variant='subtitle2' align='center'>Rating</Typography>
+			<Typography variant='subtitle2' align='center'>Comments</Typography>
+			<Typography variant='subtitle2'>Last activity</Typography>
+		</Box>
+	);
+}
 
 interface PostBoxProps {
 	postData: PostData;
 }
 
-export default function PostBox(props: PostBoxProps) {
-	const postData = props.postData;
-	const navigate = useNavigate();
-	const [loadDate, _setLoadDate] = useState(new Date());
+export default function PostBox({ postData }: PostBoxProps) {
+	const [loadDate] = useState(new Date());
 
 	return (
-		<Box sx={{p: 3, border: '1px solid grey'}}>
-			<Typography variant='h5'>{props.postData.title}</Typography>
-			<Typography variant='caption' gutterBottom>
-				Posted by {postData.profile === null ? "(deleted)" : <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link>} {getConvenientElapsedString(postData.createdAt, loadDate)}. 
-				Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}.
-			</Typography>
-			<Typography variant='body1' sx={{whiteSpace: 'pre-line'}} gutterBottom>
-				{postData.body === null ? "(deleted)" : postData.body}
-			</Typography>
-			<Typography variant='caption' gutterBottom>
-				{`Rating: ${postData.rating > 0 ? "+" : ""}${postData.rating}`} | Comments: {postData.commentCount}
-				<br/>
-			</Typography>
-			<Button variant='text' onClick={() => navigate(`/posts/${postData.id}`)}>View more</Button>
+		<Box sx={{display: 'grid', gridTemplateColumns: columns, alignItems: 'center', padding: 2, border: '1px solid', borderColor: 'primary.dark', borderTop: 0}}>
+			<Box>
+				<Typography variant='subtitle1' 
+					sx={{display: '-webkit-box',
+					overflow: 'hidden',
+					textOverflow: 'ellipsis',
+					WebkitLineClamp: 1,
+					WebkitBoxOrient: 'vertical'}}>
+						<Link to={`/posts/${postData.id}`}>{postData.title}</Link>
+				</Typography>
+				<Typography variant='body2' 
+					sx={{display: '-webkit-box',
+					overflow: 'hidden',
+					textOverflow: 'ellipsis',
+					WebkitLineClamp: 2,
+					WebkitBoxOrient: 'vertical'}}>
+						{postData.body === null ? "(deleted)" : postData.body}
+				</Typography>
+				<Typography variant='caption'>
+					Posted by {postData.profile === null ? "(deleted)" : <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link>} {getConvenientElapsedString(postData.createdAt, loadDate)}
+				</Typography>
+			</Box>
+
+			<Typography align='center'>{postData.rating > 0 ? "+" : ""}{postData.rating}</Typography>
+			<Typography align='center'>{postData.commentCount}</Typography>
+			<Typography>{getConvenientElapsedString(postData.activityAt, loadDate)}</Typography>
 		</Box>
 	);
 }

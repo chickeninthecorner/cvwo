@@ -1,27 +1,51 @@
-import { useNavigate } from 'react-router-dom'
-import { Typography, Button, Box } from '@mui/material'
+import { useState } from 'react';
+import { Link } from 'react-router-dom'
+import { Typography, Box, } from '@mui/material'
 import type { Topic } from '../utils/topic.js';
+import ArticleIcon from '@mui/icons-material/Article';
+
+const columns = '56px minmax(0, 1fr) 150px';
+
+export function TopicListHeader() {
+	return (
+		<Box sx={{display: 'grid', gridTemplateColumns: columns, padding: 1, paddingLeft: 2, paddingRight: 2, bgcolor: 'primary.dark', color: 'white'}}>
+			<Typography variant='subtitle2' sx={{gridColumn: 'span 2'}}>Topics</Typography>
+			<Typography variant='subtitle2' align='center'>Posts</Typography>
+		</Box>
+	);
+}
 
 interface TopicBoxProps {
 	topic: Topic;
 }
 
-export default function TopicBox(props: TopicBoxProps) {
-	const topic = props.topic;
-	const navigate = useNavigate();
+export default function TopicBoxProps({ topic }: TopicBoxProps) {
+	const [loadDate] = useState(new Date());
 
 	return (
-		<Box sx={{p: 3, border: '1px solid grey', display: 'flex', alignItems: 'center'}}>
-			<Box>
-				<Typography variant='h4'>{topic.name}</Typography>
-				<Typography variant='body1' sx={{whiteSpace: 'pre-line'}}>
-					{topic.description}
-				</Typography>
-				<Button variant='text' onClick={() => navigate(`/topics/${topic.id}/posts`)}>View more</Button>
+		<Box sx={{display: 'grid', gridTemplateColumns: columns, alignItems: 'center', padding: 2, border: '1px solid', borderColor: 'primary.dark', borderTop: 0}}>
+			<Box sx={{justifySelf: 'center'}} >
+				<ArticleIcon/>
 			</Box>
-			<Typography variant='h4' sx={{marginLeft: 'auto'}}>
-				{`${topic.postCount} posts`}
-			</Typography>
+			<Box>
+				<Typography variant='subtitle1'
+					sx={{display: '-webkit-box',
+					overflow: 'hidden',
+					textOverflow: 'ellipsis',
+					WebkitLineClamp: 1,
+					WebkitBoxOrient: 'vertical'}}>
+						<Link to={`/topics/${topic.id}/posts`}>{topic.name}</Link>
+				</Typography>
+				<Typography variant='body2' sx={{display: '-webkit-box',
+					overflow: 'hidden',
+					textOverflow: 'ellipsis',
+					WebkitLineClamp: 2,
+					WebkitBoxOrient: 'vertical'}}>
+						{topic.description}
+				</Typography>
+			</Box>
+
+			<Typography align='center'>{topic.postCount}</Typography>
 		</Box>
 	);
 }

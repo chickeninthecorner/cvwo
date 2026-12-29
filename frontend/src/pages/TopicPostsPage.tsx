@@ -7,6 +7,7 @@ import { useNavigate, useParams } from "react-router-dom"
 import { CurrentProfileContext } from "../App.js"
 import type { MessageResponse } from "../utils/utils.js"
 import type { Topic } from "../utils/topic.js"
+import { PostListHeader } from "../components/PostBox.js"
 
 export default function TopicPosts() {
     const { id } = useParams();
@@ -96,7 +97,10 @@ export default function TopicPosts() {
                 </Button>
             </Stack>
             {postsData !== null && <>
-                {postsData.length > 0 && postsData.map((post) => <PostBox key={post.id} postData={post}/>)}
+                {postsData.length > 0 && <>
+                    <PostListHeader/>
+                    {postsData.map((post) => <PostBox key={post.id} postData={post}/>)}
+                </>}
                 {postsData.length == 0 && <Typography variant="body1">No posts yet! Create a new post instead?</Typography>}
             </>}
             {postsErrorMsg !== null && <Alert severity="error">{postsErrorMsg}</Alert>}
