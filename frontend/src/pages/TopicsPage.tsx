@@ -1,18 +1,15 @@
 import { useEffect, useState, useContext } from "react"
 import { Typography } from '@mui/material'
-import { useNavigate } from "react-router-dom"
 import { CurrentProfileContext } from "../App.js"
-import type { MessageResponse } from "../utils/utils.js"
 import TopicBox from "../components/TopicBox.js"
 import type { Topic } from "../utils/topic.js"
+import type { MessageResponse } from "../utils/utils.js"
 
 export default function TopicsPage() {
-	const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
+	const [_currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
 
 	const [topics, setTopics] = useState<Topic[] | null>(null);
-	const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-	const navigate = useNavigate();
+	const [_errorMsg, setErrorMsg] = useState<string | null>(null);
 
 	const fetchTopics = async () => {
 		try {

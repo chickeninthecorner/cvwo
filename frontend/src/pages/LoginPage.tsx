@@ -12,7 +12,7 @@ interface Credentials {
 }
 
 export default function LoginPage() {
-	const [_, setCurrentProfile] = useContext(CurrentProfileContext);
+	const [_currentProfile, setCurrentProfile] = useContext(CurrentProfileContext);
 
 	const timer = useRef<undefined | ReturnType<typeof setTimeout>>(undefined);
 	const [credentials, setCredentials] = useState<Credentials>({username: "", password: ""})
@@ -28,13 +28,12 @@ export default function LoginPage() {
 		setCredentials({...credentials, username: e.target.value});
 	}
 
-	// Not sure if this is the best way to handle it, fix later
-	if (setCurrentProfile == null) {
-		throw new Error("Missing CurrentProfileContext provider");
-	}
-
 	const handleLogin = async () => {
 		try {
+			if (setCurrentProfile == null) {
+				throw new Error("Missing CurrentProfileContext provider");
+			}
+
 			const response = await fetch(
                 `http://localhost:8080/api/sessions`,
                 {

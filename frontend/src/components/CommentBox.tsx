@@ -3,10 +3,10 @@ import { useState, useContext } from 'react'
 import { Typography, Box, Button, TextField, Stack, Collapse, Alert } from '@mui/material'
 import { unpackComments } from '../utils/comment.js';
 import { CurrentProfileContext } from '../App.js';
-import type { CommentResponse, CommentData } from '../utils/comment.js';
 import { TransitionGroup } from 'react-transition-group';
-import type { MessageResponse, IdResponse } from '../utils/utils.js';
 import { getCharacterCount, getCookie, getConvenientElapsedString } from '../utils/utils.js';
+import type { MessageResponse, IdResponse } from '../utils/utils.js';
+import type { CommentResponse, CommentData } from '../utils/comment.js';
 
 interface CommentBoxProps {
 	commentData: CommentData;

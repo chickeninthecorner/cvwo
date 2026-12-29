@@ -1,14 +1,15 @@
 import { useContext, useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Alert, Collapse, TextField, Typography, Stack, Button, Autocomplete } from "@mui/material";
 import { CurrentProfileContext } from "../App";
-import { type PostData } from "../utils/post";
-import { useNavigate } from "react-router-dom";
-import type { MessageResponse, IdResponse } from "../utils/utils";
 import { getCookie, getCharacterCount } from "../utils/utils";
+import type { PostData } from "../utils/post";
+import type { MessageResponse, IdResponse } from "../utils/utils";
 import type { Topic } from "../utils/topic";
 
 export default function CreatePostPage() {
 	const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
+
 	const [title, setTitle] = useState("");
 	const [body, setBody] = useState("");
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -16,6 +17,7 @@ export default function CreatePostPage() {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [topicOptions, setTopicOptions] = useState<Topic[] | null>(null);
 	const [topicIndex, setTopicIndex] = useState<number | null>(null);
+
 	const navigate = useNavigate();
 
 	const csrfToken = getCookie("csrf_token");

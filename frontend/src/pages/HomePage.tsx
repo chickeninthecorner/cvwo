@@ -5,8 +5,6 @@ import { CurrentProfileContext } from "../App.js";
 export default function HomePage() {
 	
 	const [currentProfile, _] = useContext(CurrentProfileContext);
-	
-	console.log(currentProfile);
 
 	return (
 		<>

@@ -16,7 +16,7 @@ import { getCookie, getCharacterCount, getConvenientElapsedString } from "../uti
 export default function PostPage() {
     const { id } = useParams();
 
-    const [currentProfile, _] = useContext(CurrentProfileContext);
+    const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
 
     const [postData, setPostData] = useState<PostData | null>(null);
 	const [postErrorMsg, setPostErrorMsg] = useState<string | null>(null);
@@ -27,10 +27,11 @@ export default function PostPage() {
     const [currentRatingData, setCurrentRatingData] = useState<null | PostRatingResponse>(null);
     const [ratingErrorMsg, setRatingErrorMsg] = useState<string | null>(null); 
     const [loadDate, _setLoadDate] = useState(new Date());
+
     const navigate = useNavigate();
 
-
     const csrfToken = getCookie("csrf_token");
+    const disabledRatingButtons = currentProfile === null || currentRatingData === null;
 
     const fetchPostData = async () => {
         try {
@@ -245,8 +246,6 @@ export default function PostPage() {
     if (postData === null) {
         return (<></>);
     }
-
-    const disabledRatingButtons = currentProfile === null || currentRatingData === null;
 
     return (
         <div className="body">

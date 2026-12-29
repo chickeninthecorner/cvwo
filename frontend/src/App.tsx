@@ -1,6 +1,5 @@
 import { createContext, useEffect, useState } from 'react'
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom'
-import './index.css'
 import { Box } from '@mui/material'
 
 import HomePage from './pages/HomePage.js'
@@ -11,15 +10,17 @@ import LoginPage from './pages/LoginPage.js'
 import UserPage from './pages/UserPage.js'
 import NavBar from './components/NavBar.js'
 import SignupPage from './pages/SignupPage.js'
-import { unpackProfile } from './utils/profile.js'
-import type { ProfileData, ProfileResponse } from './utils/profile.js'
-import type { MessageResponse } from './utils/utils.js'
-import { getCookie } from './utils/utils.js'
 import CreatePostPage from './pages/CreatePostPage.js'
 import TopicsPage from './pages/TopicsPage.js'
 import TopicPosts from './pages/TopicPostsPage.js'
 
-// Not sure if this is the best way to handle it, fix later
+import { unpackProfile } from './utils/profile.js'
+import { getCookie } from './utils/utils.js'
+import type { ProfileData, ProfileResponse } from './utils/profile.js'
+import type { MessageResponse } from './utils/utils.js'
+
+import './index.css'
+
 export const CurrentProfileContext = createContext<[null | ProfileData, null | React.Dispatch<React.SetStateAction<ProfileData | null>>]>([null, null]);
 
 const router = createBrowserRouter([
@@ -74,7 +75,6 @@ const router = createBrowserRouter([
 ]);
 
 export default function App() {
-
     const [ currentProfile, setCurrentProfile ] = useState<null | ProfileData>(null);
 
     const token = getCookie('csrf_token');
