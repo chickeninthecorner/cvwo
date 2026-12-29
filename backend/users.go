@@ -107,3 +107,70 @@ func handleGetUsersCurrent(w http.ResponseWriter, r *http.Request) {
 	// === Respond
 	w.Write(marshalledResBody)
 }
+
+func handleGetUsersIDPosts(w http.ResponseWriter, r *http.Request) {
+	setResponseHeaders(w, r)
+
+	userID, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		slog.Error("handleGetUsersIDPosts: Atoi", "err", err)
+		writeMessage(w, "Error parsing path value", http.StatusInternalServerError)
+		return
+	}
+
+	resBody := []Post{}
+
+	rows, err := pool.Query(r.Context(), `
+		SELECT 	posts.id, users.id, users.username, users.rating,
+				posts.created_at, posts.activity_at, posts.title, posts.body,
+				posts.comment_count, posts.rating, posts.deleted, posts.topic_id
+		FROM users
+		INNER JOIN posts
+		ON posts.user_id = users.id
+		WHERE users.id = ($1)
+		ORDER BY posts.activity_at DESC;`, userID)
+	if err != nil {
+		slog.Error("handleGetUsersIDPosts: Query", "err", err)
+		writeMessage(w, "Error getting posts", http.StatusInternalServerError)
+		return
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		post := Post{Profile: &Profile{}}
+		deleted := false
+		err := rows.Scan(&post.ID, &post.Profile.ID, &post.Profile.Username, &post.Profile.Rating,
+			&post.CreatedAt, &post.ActivityAt, &post.Title, &post.Body,
+			&post.CommentCount, &post.Rating, &deleted, &post.TopicID)
+		if err != nil {
+			slog.Error("handleGetPosts: Scan", "err", err)
+			writeMessage(w, "Error getting posts", http.StatusInternalServerError)
+			return
+		}
+
+		if deleted {
+			post.Body = nil
+			post.Profile = nil
+		} else {
+			*post.Body = truncateBody(*post.Body, 300, 5)
+		}
+
+		resBody = append(resBody, post)
+	}
+
+	if err := rows.Err(); err != nil {
+		slog.Error("handleGetPosts: Err", "err", err)
+		writeMessage(w, "Error getting posts", http.StatusInternalServerError)
+		return
+	}
+	rows.Close()
+
+	marshalledResBody, err := json.Marshal(resBody)
+	if err != nil {
+		slog.Error("handleGetPosts: Marshal", "err", err)
+		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
+		return
+	}
+
+	w.Write(marshalledResBody)
+}

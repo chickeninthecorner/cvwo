@@ -118,6 +118,9 @@ func main() {
 	mux.HandleFunc(
 		"GET /api/users/current",
 		handleGetUsersCurrent)
+	mux.HandleFunc(
+		"GET /api/users/{id}/posts",
+		handleGetUsersIDPosts)
 
 	// === Posts
 	mux.HandleFunc(
