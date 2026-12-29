@@ -1,6 +1,7 @@
 import { createContext, useEffect, useState } from 'react'
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom'
 import { Box } from '@mui/material'
+import { createTheme, ThemeProvider } from '@mui/material/styles'
 
 import HomePage from './pages/HomePage.js'
 import NotFoundPage from './pages/NotFoundPage.js'
@@ -22,6 +23,18 @@ import type { MessageResponse } from './utils/utils.js'
 import './index.css'
 
 export const CurrentProfileContext = createContext<[null | ProfileData, null | React.Dispatch<React.SetStateAction<ProfileData | null>>]>([null, null]);
+
+const theme = createTheme({
+    components: {
+        MuiTypography: {
+            styleOverrides: {
+                root: {
+                    overflowWrap: 'break-word',
+                },
+            },
+        },
+    },
+});
 
 const router = createBrowserRouter([
     {
@@ -110,7 +123,9 @@ export default function App() {
 
     return (
         <CurrentProfileContext.Provider value={[currentProfile, setCurrentProfile]}>
-            <RouterProvider router={router}/>
+            <ThemeProvider theme={theme}>
+                <RouterProvider router={router}/>
+            </ThemeProvider>
         </CurrentProfileContext.Provider>
     )
 }
