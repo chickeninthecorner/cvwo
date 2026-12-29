@@ -244,10 +244,10 @@ export default function PostPage() {
                     Posted by {postData.profile === null ? "(deleted)" : <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link>}  {getConvenientElapsedString(postData.createdAt, loadDate)}. 
                     Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}.
                 </Typography>
-                <Typography variant='body1' gutterBottom sx={{whiteSpace: 'pre-line'}}>
+                <Typography variant='body1' gutterBottom sx={{whiteSpace: 'pre-line', marginBottom: 3}}>
                     {postData.body === null ? "(deleted)" : postData.body}
                 </Typography>
-                <Stack direction='row' spacing={2} sx={{marginBottom: 1, alignItems: 'center'}}>
+                <Stack direction='row' spacing={2} sx={{marginBottom: 1, alignItems: 'center', width: '100%'}}>
                     <Button 
                         disabled={disabledRatingButtons}
                         variant={currentRatingData === null || currentRatingData.rating != 1 ? "outlined" : "contained"}
@@ -266,7 +266,7 @@ export default function PostPage() {
                         onClick={() => {handleRatingSubmit(-1)}}>
                             Dislike
                     </Button>
-                    {postData.profile != null && currentProfile != null && postData.profile.id == currentProfile.id && <Button color='error' sx={{marginLeft: 'auto'}} onClick={() => {handlePostDelete()}}>
+                    {postData.profile != null && currentProfile != null && postData.profile.id == currentProfile.id && <Button color='error' sx={{marginLeft: 'auto !important'}} onClick={() => {handlePostDelete()}}>
                         Delete
                     </Button>}
                 </Stack>
