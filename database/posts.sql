@@ -1,9 +1,9 @@
 CREATE TABLE posts (
 	id SERIAL PRIMARY KEY NOT NULL,
-	user_id INT REFERENCES users(id) ON DELETE CASCADE,  /*allow null for deletions*/
+	user_id INT REFERENCES users(id) ON DELETE CASCADE NOT NULL,
 	topic_id INT REFERENCES topics(id) ON DELETE CASCADE,
 	title VARCHAR(100) NOT NULL,
-	body VARCHAR(1000), /*allow null for deletions*/
+	body VARCHAR(1000) NOT NULL,
 	rating INT DEFAULT 0 NOT NULL,
 	comment_count INT DEFAULT 0 NOT NULL,
 	deleted BOOL DEFAULT FALSE NOT NULL,
