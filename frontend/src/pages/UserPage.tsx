@@ -83,8 +83,10 @@ export default function UserPage() {
 			{postErrorMsg != null && <Alert severity="error" sx={{marginBottom: 1}}>{postErrorMsg}</Alert>}
 			{postsData !== null && <>
 				<Typography variant='h4' gutterBottom>{`Posts (${postsData.length})`}</Typography>
-				<PostListHeader/>
-                {postsData.length > 0 && postsData.map((post) => <PostBox key={post.id} postData={post}/>)}
+                {postsData.length > 0 && <>
+					<PostListHeader/>
+					{postsData.map((post) => <PostBox key={post.id} postData={post}/>)}
+				</>}
                 {postsData.length == 0 && <Typography variant="body1">No posts yet!</Typography>}
             </>}
 		</>
