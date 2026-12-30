@@ -1,4 +1,4 @@
-import type { ProfileResponse, ProfileData } from "./profile";
+import type { ProfileResponse, ProfileData, MiniProfile } from "./profile";
 import { type CommentResponse, type CommentData, unpackComments } from "./comment";
 import { unpackProfile } from "./profile";
 
@@ -48,4 +48,27 @@ export function unpackPost(post: PostResponse, includeComments = true): PostData
 
 export function unpackPosts(posts: PostResponse[]): PostData[] {
 	return posts.map((post) => unpackPost(post, false));
+}
+
+export interface TopicLastPostResponse {
+    id: number;
+	profile: MiniProfile | null;
+    title: string;
+	deleted: boolean;
+	createdAt: string;
+}
+
+export interface TopicLastPost {
+    id: number;
+	profile: MiniProfile | null;
+    title: string;
+	deleted: boolean;
+	createdAt: Date;
+}
+
+export function unpackTopicLastPost(post: TopicLastPostResponse): TopicLastPost {
+	return {
+		...post,
+		createdAt: new Date(post.createdAt),
+	}
 }

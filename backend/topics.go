@@ -9,11 +9,11 @@ import (
 )
 
 type Topic struct {
-	ID          int       `json:"id"`
-	Name        string    `json:"name"`
-	Description string    `json:"description"`
-	PostCount   int       `json:"postCount"`
-	ActivityAt  time.Time `json:"activityAt"`
+	ID          int            `json:"id"`
+	Name        string         `json:"name"`
+	Description string         `json:"description"`
+	PostCount   int            `json:"postCount"`
+	LastPost    *TopicLastPost `json:"lastPost"`
 }
 
 func handleGetTopics(w http.ResponseWriter, r *http.Request) {
@@ -22,9 +22,15 @@ func handleGetTopics(w http.ResponseWriter, r *http.Request) {
 	resBody := []Topic{}
 
 	rows, err := pool.Query(r.Context(), `
-		SELECT id, name, description, post_count, activity_at
+		SELECT 	topics.id, topics.name, topics.description, topics.post_count,
+				posts.id, posts.created_at, posts.title, posts.deleted,
+				users.id, users.username
 		FROM topics
-		ORDER BY name;`)
+		LEFT JOIN posts
+		ON topics.last_post_id = posts.id
+		LEFT JOIN users
+		ON posts.user_id = users.id
+		ORDER BY topics.name;`)
 	if err != nil {
 		slog.Error("handleGetTopics: Query", "err", err)
 		writeMessage(w, "Error getting topics", http.StatusInternalServerError)
@@ -34,11 +40,36 @@ func handleGetTopics(w http.ResponseWriter, r *http.Request) {
 
 	for rows.Next() {
 		var topic Topic
-		err := rows.Scan(&topic.ID, &topic.Name, &topic.Description, &topic.PostCount, &topic.ActivityAt)
+		var (
+			postID        *int
+			postCreatedAt *time.Time
+			postTitle     *string
+			postDeleted   *bool
+			userID        *int
+			username      *string
+		)
+
+		err := rows.Scan(
+			&topic.ID, &topic.Name, &topic.Description, &topic.PostCount,
+			&postID, &postCreatedAt, &postTitle, &postDeleted,
+			&userID, &username)
 		if err != nil {
 			slog.Error("handleGetTopics: Scan", "err", err)
 			writeMessage(w, "Error getting topics", http.StatusInternalServerError)
 			return
+		}
+
+		if postID != nil {
+			topic.LastPost = &TopicLastPost{}
+			topic.LastPost.ID = *postID
+			topic.LastPost.CreatedAt = *postCreatedAt
+			topic.LastPost.Title = *postTitle
+			topic.LastPost.Deleted = *postDeleted
+			if !*postDeleted {
+				topic.LastPost.Profile = &MiniProfile{}
+				topic.LastPost.Profile.ID = *userID
+				topic.LastPost.Profile.Username = *username
+			}
 		}
 
 		resBody = append(resBody, topic)

@@ -5,14 +5,14 @@ import type { Topic } from '../utils/topic.js';
 import ArticleIcon from '@mui/icons-material/Article';
 import { getConvenientElapsedString } from '../utils/utils.js';
 
-const columns = '56px minmax(0, 1fr) 150px 100px';
+const columns = '56px minmax(0, 1fr) 150px 300px';
 
 export function TopicListHeader() {
 	return (
 		<Box sx={{display: 'grid', gridTemplateColumns: columns, padding: 1, paddingLeft: 2, paddingRight: 2, bgcolor: 'primary.dark', color: 'white'}}>
 			<Typography variant='subtitle2' sx={{gridColumn: 'span 2'}}>Topics</Typography>
 			<Typography variant='subtitle2' align='center'>Posts</Typography>
-			<Typography variant='subtitle2'>Last activity</Typography>
+			<Typography variant='subtitle2'>Last post</Typography>
 		</Box>
 	);
 }
@@ -48,7 +48,23 @@ export default function TopicBoxProps({ topic }: TopicBoxProps) {
 			</Box>
 
 			<Typography align='center'>{topic.postCount}</Typography>
-			<Typography>{getConvenientElapsedString(topic.activityAt, loadDate)}</Typography>
+			<Box>
+				{topic.postCount === 0 && <Typography>No posts yet</Typography>}
+				{topic.lastPost !== null && <>
+					<Typography variant='subtitle1' 
+						sx={{display: '-webkit-box',
+						overflow: 'hidden',
+						textOverflow: 'ellipsis',
+						WebkitLineClamp: 1,
+						WebkitBoxOrient: 'vertical'}}>
+							<Link to={`/posts/${topic.lastPost.id}`}>{topic.lastPost.title}</Link>
+					</Typography>
+					<Typography variant='caption'>
+						Posted by {topic.lastPost.profile === null ? "(deleted)" : <Link to={`/users/${topic.lastPost.profile.id}`}>{topic.lastPost.profile.username}</Link>} {getConvenientElapsedString(topic.lastPost.createdAt, loadDate)}
+					</Typography>
+				</>}
+			</Box>
+			
 		</Box>
 	);
 }

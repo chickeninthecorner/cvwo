@@ -12,6 +12,11 @@ export interface ProfileData {
     createdAt: Date;
 }
 
+export interface MiniProfile {
+    id: number;
+    username: string;
+}
+
 export function unpackProfile(profile: ProfileResponse): ProfileData {
     return {
         id: profile.id,

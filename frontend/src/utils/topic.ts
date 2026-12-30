@@ -1,9 +1,12 @@
+import type { TopicLastPost, TopicLastPostResponse } from "./post";
+import { unpackTopicLastPost } from "./post";
+
 export interface TopicResponse {
 	id: number;
 	name: string;
 	description: string;
 	postCount: number;
-	activityAt: string;
+	lastPost: TopicLastPostResponse | null;
 }
 
 export interface Topic {
@@ -11,13 +14,13 @@ export interface Topic {
 	name: string;
 	description: string;
 	postCount: number;
-	activityAt: Date;
+	lastPost: TopicLastPost | null;
 }
 
 export function unpackTopic(topic: TopicResponse): Topic {
 	return {
 		...topic,
-		activityAt: new Date(topic.activityAt),
+		lastPost: topic.lastPost === null ? null : unpackTopicLastPost(topic.lastPost),
 	}
 }
 

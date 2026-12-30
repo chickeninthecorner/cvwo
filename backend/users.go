@@ -16,6 +16,11 @@ type Profile struct {
 	CreatedAt    time.Time `json:"createdAt"`
 }
 
+type MiniProfile struct {
+	ID       int    `json:"id"`
+	Username string `json:"username"`
+}
+
 func handlePostUsers(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)
 

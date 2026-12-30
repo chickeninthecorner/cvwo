@@ -29,6 +29,14 @@ type Post struct {
 	Comments     []Comment `json:"comments"`
 }
 
+type TopicLastPost struct {
+	ID        int          `json:"id"`
+	Profile   *MiniProfile `json:"profile"`
+	CreatedAt time.Time    `json:"createdAt"`
+	Title     string       `json:"title"`
+	Deleted   bool         `json:"deleted"`
+}
+
 type PostRating struct {
 	ID     *int `json:"id"`
 	UserID int  `json:"userId"`
@@ -192,8 +200,8 @@ func handlePostPosts(w http.ResponseWriter, r *http.Request) {
 	_, err = tx.Exec(r.Context(), `
 		UPDATE topics
 		SET post_count = post_count + 1,
-			activity_at = now()
-		WHERE id = ($1);`, reqBody.TopicID)
+			last_post_id = ($1)
+		WHERE id = ($2);`, postID, reqBody.TopicID)
 	if err != nil {
 		slog.Error("handlePostPosts: Exec", "err", err)
 		writeMessage(w, "Error submitting post", http.StatusInternalServerError)

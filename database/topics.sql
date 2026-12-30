@@ -3,7 +3,7 @@ CREATE TABLE topics (
 	name VARCHAR(50) NOT NULL,
 	description VARCHAR(300) NOT NULL,
 	post_count INT DEFAULT 0 NOT NULL,
-	activity_at TIMESTAMPTZ DEFAULT now()
+	last_post_id INT
 );
 
 INSERT INTO topics (
