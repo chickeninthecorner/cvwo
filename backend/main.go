@@ -38,10 +38,10 @@ var authError = errors.New("Unauthorized")
 var expiredError = errors.New("Session expired")
 
 type Profile struct {
-	ID        int       `json:"id"`
-	Username  string    `json:"username"`
-	Rating    int       `json:"rating"`
-	CreatedAt time.Time `json:"createdAt"`
+	ID           int       `json:"id"`
+	Username     string    `json:"username"`
+	Contribution int       `json:"contribution"`
+	CreatedAt    time.Time `json:"createdAt"`
 }
 
 type Comment struct {
@@ -65,6 +65,7 @@ type Post struct {
 	Body         *string   `json:"body"`
 	Rating       int       `json:"rating"`
 	CommentCount int       `json:"commentCount"`
+	Deleted      bool      `json:"deleted"`
 	Comments     []Comment `json:"comments"`
 }
 
@@ -210,8 +211,8 @@ func getProfile(ctx context.Context, id *int) (Profile, error) {
 		return result, nil
 	}
 
-	err := pool.QueryRow(ctx, "SELECT id, username, rating, created_at FROM users WHERE id = ($1)", id).
-		Scan(&result.ID, &result.Username, &result.Rating, &result.CreatedAt)
+	err := pool.QueryRow(ctx, "SELECT id, username, contribution, created_at FROM users WHERE id = ($1)", id).
+		Scan(&result.ID, &result.Username, &result.Contribution, &result.CreatedAt)
 	if err != nil {
 		return result, fmt.Errorf("getProfile: %w", err)
 	}

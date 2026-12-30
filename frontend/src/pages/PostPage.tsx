@@ -31,7 +31,7 @@ export default function PostPage() {
     const navigate = useNavigate();
 
     const csrfToken = getCookie("csrf_token");
-    const disabledRatingButtons = currentProfile === null || currentRatingData === null;
+    const disabledRatingButtons = currentProfile === null || currentRatingData === null || postData === null || postData.profile === null || currentProfile.id === postData.profile.id;
 
     const fetchPostData = async () => {
         try {

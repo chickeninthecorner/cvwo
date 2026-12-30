@@ -21,15 +21,17 @@ func getPostDetails(ctx context.Context, id int) (Post, error) {
 	deleted := false
 
 	err := pool.QueryRow(ctx, `
-		SELECT 	posts.id, users.id, users.username, users.rating,
+		SELECT 	posts.id, users.id, users.username, users.contribution,
 				posts.created_at, posts.activity_at, posts.title, posts.body,
-				posts.comment_count, posts.rating, posts.deleted, posts.topic_id
+				posts.comment_count, posts.rating, posts.deleted, posts.topic_id,
+				posts.deleted
 		FROM posts
 		LEFT JOIN users ON users.id = posts.user_id
 		WHERE posts.id = ($1);`, id).
-		Scan(&result.ID, &result.Profile.ID, &result.Profile.Username, &result.Profile.Rating,
+		Scan(&result.ID, &result.Profile.ID, &result.Profile.Username, &result.Profile.Contribution,
 			&result.CreatedAt, &result.ActivityAt, &result.Title, &result.Body,
-			&result.CommentCount, &result.Rating, &deleted, &result.TopicID)
+			&result.CommentCount, &result.Rating, &deleted, &result.TopicID,
+			&result.Deleted)
 	if err != nil {
 		return result, fmt.Errorf("getPostDetails: %w", err)
 	}
@@ -62,7 +64,7 @@ func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 	resBody := []Post{}
 
 	rows, err := pool.Query(r.Context(), `
-		SELECT 	posts.id, users.id, users.username, users.rating,
+		SELECT 	posts.id, users.id, users.username, users.contribution,
 				posts.created_at, posts.activity_at, posts.title, posts.body,
 				posts.comment_count, posts.rating, posts.deleted, posts.topic_id
 		FROM users
@@ -80,7 +82,7 @@ func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		post := Post{Profile: &Profile{}}
 		deleted := false
-		err := rows.Scan(&post.ID, &post.Profile.ID, &post.Profile.Username, &post.Profile.Rating,
+		err := rows.Scan(&post.ID, &post.Profile.ID, &post.Profile.Username, &post.Profile.Contribution,
 			&post.CreatedAt, &post.ActivityAt, &post.Title, &post.Body,
 			&post.CommentCount, &post.Rating, &deleted, &post.TopicID)
 		if err != nil {
@@ -338,6 +340,23 @@ func handlePutPostsIDRatings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var postAuthorID int
+	var deleted bool
+	err = pool.QueryRow(r.Context(), `
+		SELECT user_id, deleted
+		FROM posts
+		WHERE id = ($1)`, postID).Scan(&postAuthorID, &deleted)
+	if err != nil {
+		slog.Error("handlePutPostsIDRatings: Begin", "err", err)
+		writeMessage(w, "Error rating post", http.StatusInternalServerError)
+		return
+	}
+
+	if userID == postAuthorID {
+		writeMessage(w, "Cannot rate your own post", http.StatusBadRequest)
+		return
+	}
+
 	tx, err := pool.Begin(r.Context())
 	if err != nil {
 		slog.Error("handlePutPostsIDRatings: Begin", "err", err)
@@ -379,6 +398,19 @@ func handlePutPostsIDRatings(w http.ResponseWriter, r *http.Request) {
 		slog.Error("handlePutPostsIDRatings: Exec", "err", err)
 		writeMessage(w, "Error rating post", http.StatusInternalServerError)
 		return
+	}
+
+	// Don't change user contribution score if post was deleted
+	if !deleted {
+		_, err = tx.Exec(r.Context(), `
+			UPDATE users
+			SET contribution = contribution - ($1)
+			WHERE id = ($2)`, rating-reqBody.Rating, postAuthorID)
+		if err != nil {
+			slog.Error("handlePutPostsIDRatings: Exec", "err", err)
+			writeMessage(w, "Error rating post", http.StatusInternalServerError)
+			return
+		}
 	}
 
 	if reqBody.Rating != 0 {

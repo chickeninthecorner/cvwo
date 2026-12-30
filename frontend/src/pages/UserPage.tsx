@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 import { useParams } from "react-router-dom";
-import { Typography, Alert } from "@mui/material"
+import { Typography, Alert, Box } from "@mui/material"
 import { unpackProfile } from "../utils/profile.js";
 import type { ProfileResponse, ProfileData } from "../utils/profile.js";
 import type { MessageResponse } from "../utils/utils.js";
@@ -8,6 +8,7 @@ import { getConvenientElapsedString } from "../utils/utils.js";
 import { unpackPosts } from "../utils/post.js";
 import type { PostResponse, PostData } from "../utils/post.js";
 import PostBox, { PostListHeader } from "../components/PostBox.js";
+import StarIcon from '@mui/icons-material/Star';
 
 
 export default function UserPage() {
@@ -72,7 +73,10 @@ export default function UserPage() {
 		<>
 			{profileData !== null && <>
 				<Typography variant='h2'>{`${profileData.username}'s profile`}</Typography>
-				<Typography variant='body1'>{`Rating: ${profileData.rating}`}</Typography>
+				<Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
+					<StarIcon fontSize="large"/>
+					<Typography variant='body1'>{`Contribution: ${profileData.contribution > 0 ? "+" : ""}${profileData.contribution}`}</Typography>
+				</Box>
 				<Typography variant='body1' gutterBottom>{`Account created ${getConvenientElapsedString(profileData.createdAt, loadDate)}`}</Typography>
 			</>}
 			{profileErrorMsg !== null && <Alert severity="error" sx={{marginBottom: 1}}>{profileErrorMsg}</Alert>}

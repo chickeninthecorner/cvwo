@@ -1,14 +1,14 @@
 export interface ProfileResponse {
     id: number;
     username: string;
-    rating: number;
+    contribution: number;
     createdAt: string;
 }
 
 export interface ProfileData {
     id: number;
     username: string;
-    rating: number;
+    contribution: number;
     createdAt: Date;
 }
 
@@ -16,7 +16,7 @@ export function unpackProfile(profile: ProfileResponse): ProfileData {
     return {
         id: profile.id,
         username: profile.username,
-        rating: profile.rating,
+        contribution: profile.contribution,
         createdAt: new Date(profile.createdAt),
     }
 }

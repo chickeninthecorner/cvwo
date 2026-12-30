@@ -11,6 +11,7 @@ export interface PostResponse {
 	rating: number;
 	commentCount: number;
 	comments: CommentResponse[];
+	deleted: boolean;
 	createdAt: string;
 	activityAt: string;
 }
@@ -24,11 +25,12 @@ export interface PostData {
 	rating: number;
 	commentCount: number;
 	comments: CommentData[];
+	deleted: boolean;
 	createdAt: Date;
 	activityAt: Date;
 }
 
-export function unpackPost(post: PostResponse): PostData {
+export function unpackPost(post: PostResponse, includeComments = true): PostData {
 	return {
 		id: post.id,
 		profile: post.profile === null ? null : unpackProfile(post.profile),
@@ -37,23 +39,13 @@ export function unpackPost(post: PostResponse): PostData {
 		body: post.body,
 		rating: post.rating,
 		commentCount: post.commentCount,
-		comments: unpackComments(post.comments),
+		comments: includeComments ? unpackComments(post.comments) : [],
+		deleted: post.deleted,
 		createdAt: new Date(post.createdAt),
 		activityAt: new Date(post.activityAt)
 	};
 }
 
 export function unpackPosts(posts: PostResponse[]): PostData[] {
-	return posts.map((post) => ({
-		id: post.id,
-		profile: post.profile === null ? null : unpackProfile(post.profile),
-		topicId: post.topicId,
-		title: post.title,
-		body: post.body,
-		rating: post.rating,
-		commentCount: post.commentCount,
-		comments: [],
-		createdAt: new Date(post.createdAt),
-		activityAt: new Date(post.activityAt)
-	}));
+	return posts.map((post) => unpackPost(post, false));
 }

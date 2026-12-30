@@ -129,7 +129,7 @@ func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
 		var comment Comment
 		err := rows.Scan(
 			&comment.ID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount,
-			&comment.Profile.ID, &comment.Profile.Username, &comment.Profile.Rating, &comment.Profile.CreatedAt,
+			&comment.Profile.ID, &comment.Profile.Username, &comment.Profile.Contribution, &comment.Profile.CreatedAt,
 			&comment.ParentID, &comment.PostID)
 		if err != nil {
 			slog.Error("handleGetCommentsID: Scan", "commentID", id, "err", err)

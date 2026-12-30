@@ -3,6 +3,6 @@ CREATE TABLE users (
 	username VARCHAR(30) UNIQUE NOT NULL,
 	password_hash VARCHAR(255) NOT NULL,
 	access_level VARCHAR(30) NOT NULL,
-	rating INT DEFAULT 0,
+	contribution INT DEFAULT 0,
 	created_at TIMESTAMPTZ DEFAULT now()
 );

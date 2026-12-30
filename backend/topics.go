@@ -108,7 +108,7 @@ func handleGetTopicsIDPosts(w http.ResponseWriter, r *http.Request) {
 	resBody := []Post{}
 
 	rows, err := pool.Query(r.Context(), `
-		SELECT 	posts.id, users.id, users.username, users.rating,
+		SELECT 	posts.id, users.id, users.username, users.contribution,
 				posts.created_at, posts.activity_at, posts.title, posts.body,
 				posts.comment_count, posts.rating, posts.deleted, posts.topic_id
 		FROM users
@@ -126,7 +126,7 @@ func handleGetTopicsIDPosts(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		post := Post{Profile: &Profile{}}
 		deleted := false
-		err := rows.Scan(&post.ID, &post.Profile.ID, &post.Profile.Username, &post.Profile.Rating,
+		err := rows.Scan(&post.ID, &post.Profile.ID, &post.Profile.Username, &post.Profile.Contribution,
 			&post.CreatedAt, &post.ActivityAt, &post.Title, &post.Body,
 			&post.CommentCount, &post.Rating, &deleted, &post.TopicID)
 		if err != nil {
