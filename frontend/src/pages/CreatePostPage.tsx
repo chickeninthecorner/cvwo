@@ -1,5 +1,5 @@
 import { useContext, useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Alert, Collapse, TextField, Typography, Stack, Button, Autocomplete } from "@mui/material";
 import { CurrentProfileContext } from "../App";
 import { getCookie, getCharacterCount } from "../utils/utils";
@@ -10,13 +10,16 @@ import type { Topic } from "../utils/topic";
 export default function CreatePostPage() {
 	const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
 
+	const [searchParams, _setSearchParams] = useSearchParams();
+	const queryID = searchParams.get("topic");
+
 	const [title, setTitle] = useState("");
 	const [body, setBody] = useState("");
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 	const [isDraftValid, setIsDraftValid] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [topicOptions, setTopicOptions] = useState<Topic[] | null>(null);
-	const [topicIndex, setTopicIndex] = useState<number | null>(null);
+	const [selectedTopicId, setSelectedTopicId] = useState<number | null>(null);
 
 	const navigate = useNavigate();
 
@@ -44,9 +47,16 @@ export default function CreatePostPage() {
 		}
 	};
 
-	const validate = (nextTitle: string, nextBody: string, nextTopic: number | null) => {
+	const selectTopic = async() => {
+		if (queryID === null || topicOptions === null) return null;
+		
+		setSelectedTopicId(Number(queryID));
+		validate(title, body, Number(queryID));
+	}
+
+	const validate = (nextTitle: string, nextBody: string, nextTopicID: number | null) => {
 		setIsDraftValid(true);
-		if (nextBody == "" || nextTitle == "" || topicOptions == null || nextTopic == null) {
+		if (nextBody == "" || nextTitle == "" || topicOptions == null || nextTopicID == null) {
 			setIsDraftValid(false);
 		}
 		if (nextTitle != "" && getCharacterCount(nextTitle) < 10) {
@@ -64,16 +74,16 @@ export default function CreatePostPage() {
 
 	const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setTitle(e.target.value);
-		validate(e.target.value, body, topicIndex);
+		validate(e.target.value, body, selectedTopicId);
 	}
 
 	const handleBodyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setBody(e.target.value);
-		validate(title, e.target.value, topicIndex);
+		validate(title, e.target.value, selectedTopicId);
 	}
 
 	const handleTopicIndexChange = (topicIndex: number | null) => {
-		setTopicIndex(topicIndex);
+		setSelectedTopicId(topicIndex);
 		validate(title, body, topicIndex);
 	}
 
@@ -82,14 +92,14 @@ export default function CreatePostPage() {
 		if (currentProfile === null) {
 			throw new Error('Cannot create a post without an account')
 		}
-		if (topicOptions === null || topicIndex === null) {
+		if (topicOptions === null || selectedTopicId === null) {
 			throw new Error('Cannot create a post without a topic')
 		}
 		try {
 			const postData: PostData = {
 				id: -1,
 				profile: currentProfile,
-				topicId: topicOptions[topicIndex - 1].id,
+				topicId: selectedTopicId,
 				title: title,
 				body: body,
 				rating: 0,
@@ -129,6 +139,7 @@ export default function CreatePostPage() {
 	}
 
 	useEffect(() => {fetchTopics()}, [])
+	useEffect(() => {selectTopic()}, [topicOptions])
 
 	return (
 		<>
@@ -141,6 +152,7 @@ export default function CreatePostPage() {
 				getOptionLabel={(option) => option.name}
 				getOptionValue={(option) => option.id}
 				onChange={(_, value) => handleTopicIndexChange(value)}
+				value={selectedTopicId}
 				sx={{marginBottom: 2}}
 				renderInput={(params) => <TextField {...params} label="Topics" />}
 			/>}

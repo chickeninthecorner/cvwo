@@ -92,7 +92,7 @@ export default function TopicPosts() {
                     variant='outlined' 
                     size='large' 
                     disabled={currentProfile === null}
-                    onClick={() => navigate("/posts/new")}>
+                    onClick={() => navigate(`/posts/new?topic=${id}`)}>
                         Create a post
                 </Button>
             </Stack>
