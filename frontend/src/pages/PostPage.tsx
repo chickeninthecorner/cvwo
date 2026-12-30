@@ -195,6 +195,7 @@ export default function PostPage() {
                 body: commentDraft,
                 replyCount: 0,
                 replies: [],
+                deleted: false,
             }
 
             const response = await fetch(

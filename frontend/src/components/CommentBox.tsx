@@ -94,6 +94,7 @@ export default function CommentBox(props: CommentBoxProps) {
                 body: replyDraft,
                 replyCount: 0,
                 replies: [],
+				deleted: false,
             }
 
             const response = await fetch(
@@ -131,7 +132,7 @@ export default function CommentBox(props: CommentBoxProps) {
 	return (
 		<Box className={className} sx={{...sx, marginLeft: props.depth == 0 ? 0 : Math.max(5 - props.depth / 2, 0.5)}}>
 			<Typography variant='caption'>
-                Posted by <Link to={`/users/${commentData.profile.id}`}>{commentData.profile.username}</Link> at {getConvenientElapsedString(commentData.createdAt, loadDate)}
+                Posted by {commentData.profile === null ? "(deleted)" : <Link to={`/users/${commentData.profile.id}`}>{commentData.profile.username}</Link>} at {getConvenientElapsedString(commentData.createdAt, loadDate)}
             </Typography>
             <Typography variant='body1' gutterBottom sx={{whiteSpace: 'pre-line'}}>
 				{commentData.body}

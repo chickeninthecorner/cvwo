@@ -310,6 +310,7 @@ func handleGetPostsID(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var userID int
 		var comment Comment
+		var profile Profile
 		err := rows.Scan(&comment.ID, &userID, &comment.CreatedAt, &comment.Body,
 			&comment.ReplyCount, &comment.ParentID)
 		if err != nil {
@@ -317,12 +318,15 @@ func handleGetPostsID(w http.ResponseWriter, r *http.Request) {
 			writeMessage(w, "Error getting comments", http.StatusInternalServerError)
 			return
 		}
-		comment.Profile, err = getProfile(r.Context(), &userID)
+
+		profile, err = getProfile(r.Context(), &userID)
 		if err != nil {
 			slog.Error("handleGetPostsID: getProfile", "err", err)
 			writeMessage(w, "Error getting comments", http.StatusInternalServerError)
 			return
 		}
+		comment.Profile = &profile
+
 		// temp
 		comment.Replies = []Comment{}
 

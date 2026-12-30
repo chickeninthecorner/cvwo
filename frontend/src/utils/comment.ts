@@ -5,33 +5,31 @@ export interface CommentResponse {
 	id: number;
 	postId: number;
 	parentId: null | number;
-	profile: ProfileResponse;
+	profile: ProfileResponse | null;
     createdAt: string;
-    body: string;
+    body: string | null;
 	replyCount: number;
     replies: CommentResponse[];
+	deleted: boolean;
 }
 
 export interface CommentData {
 	id: number;
 	postId: number;
 	parentId: null | number;
-	profile: ProfileData;
+	profile: ProfileData | null;
 	createdAt: Date;
-	body: string;
+	body: string | null;
 	replyCount: number;
     replies: CommentData[];
+	deleted: boolean;
 }
 
 export function unpackComments(comments: CommentResponse[]): CommentData[] {
 	return comments.map((comment) => ({
-		id: comment.id,
-		postId: comment.postId,
-		parentId: comment.parentId,
-		profile: unpackProfile(comment.profile),
-		body: comment.body,
+		...comment,
+		profile: comment.profile == null ? null : unpackProfile(comment.profile),
 		createdAt: new Date(comment.createdAt),
-		replyCount: comment.replyCount,
-        replies: unpackComments(comment.replies),
+		replies: unpackComments(comment.replies),
 	}));
 }

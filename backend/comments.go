@@ -2,21 +2,25 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 type Comment struct {
 	ID         int       `json:"id"`
 	PostID     int       `json:"postId"`
 	ParentID   *int      `json:"parentId"`
-	Profile    Profile   `json:"profile"`
+	Profile    *Profile  `json:"profile"`
 	CreatedAt  time.Time `json:"createdAt"`
-	Body       string    `json:"body"`
+	Body       *string   `json:"body"`
 	ReplyCount int       `json:"replyCount"`
 	Replies    []Comment `json:"replies"`
+	Deleted    bool      `json:"deleted"`
 }
 
 func handlePostComments(w http.ResponseWriter, r *http.Request) {
@@ -36,7 +40,7 @@ func handlePostComments(w http.ResponseWriter, r *http.Request) {
 	json.Unmarshal(byteData, &reqBody)
 
 	// === Check if comment is allowed
-	if len([]rune(reqBody.Body)) < 10 {
+	if len([]rune(*reqBody.Body)) < 10 {
 		writeMessage(w, "A comment must have at least 10 characters", http.StatusBadRequest)
 		return
 	}
@@ -145,7 +149,7 @@ func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
 	rows, err := pool.Query(r.Context(), `
 		SELECT 	comments.id, comments.created_at, comments.body, comments.reply_count,
 				users.id, users.username, users.rating, users.created_at,
-				comments.parent_id, comments.post_id
+				comments.parent_id, comments.post_id, comments.deleted
 		FROM comments
 		INNER JOIN users ON users.id = comments.user_id
 		WHERE comments.parent_id = $1
@@ -162,7 +166,7 @@ func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
 		err := rows.Scan(
 			&comment.ID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount,
 			&comment.Profile.ID, &comment.Profile.Username, &comment.Profile.Contribution, &comment.Profile.CreatedAt,
-			&comment.ParentID, &comment.PostID)
+			&comment.ParentID, &comment.PostID, &comment.Deleted)
 		if err != nil {
 			slog.Error("handleGetCommentsID: Scan", "commentID", id, "err", err)
 			writeMessage(w, "Error getting replies", http.StatusInternalServerError)
@@ -170,6 +174,10 @@ func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
 		}
 		// TODO
 		comment.Replies = []Comment{}
+		if comment.Deleted {
+			comment.Profile = nil
+			comment.Body = nil
+		}
 
 		resBody = append(resBody, comment)
 	}
@@ -191,4 +199,46 @@ func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
 
 	// === Respond
 	w.Write(marshalledResBody)
+}
+
+func handleDeleteCommentsID(w http.ResponseWriter, r *http.Request) {
+	setResponseHeaders(w, r)
+
+	userID, err := authenticate(r)
+	if err != nil {
+		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
+		return
+	}
+
+	commentID := r.PathValue("id")
+
+	var authorID int
+
+	err = pool.QueryRow(r.Context(), `
+		SELECT user_id 
+		FROM comments 
+		WHERE id = $1`, commentID).Scan(&authorID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		writeMessage(w, "Comment doesn't exist", http.StatusNotFound)
+		return
+	} else if err != nil {
+		slog.Error("handleDeleteCommentsID: Scan", "err", err)
+		writeMessage(w, "Error deleting comment", http.StatusInternalServerError)
+		return
+	}
+
+	if userID != authorID {
+		writeMessage(w, "Cannot delete a comment you didn't create", http.StatusUnauthorized)
+		return
+	}
+
+	_, err = pool.Exec(r.Context(), `
+		UPDATE comments
+		SET deleted = TRUE
+		WHERE id = ($1)`, commentID)
+	if err != nil {
+		slog.Error("handleDeleteCommentsID: Scan", "err", err)
+		writeMessage(w, "Error deleting comment", http.StatusInternalServerError)
+		return
+	}
 }
