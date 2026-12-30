@@ -95,6 +95,7 @@ export default function CreatePostPage() {
 				rating: 0,
 				commentCount: 0,
 				comments: [],
+				deleted: false,
 				createdAt: new Date(),
 				activityAt: new Date(),
 			}
