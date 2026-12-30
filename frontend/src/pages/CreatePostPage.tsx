@@ -5,7 +5,7 @@ import { CurrentProfileContext } from "../App";
 import { getCookie, getCharacterCount } from "../utils/utils";
 import type { PostData } from "../utils/post";
 import type { MessageResponse, IdResponse } from "../utils/utils";
-import type { Topic } from "../utils/topic";
+import type { TopicResponse } from "../utils/topic";
 
 export default function CreatePostPage() {
 	const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
@@ -18,7 +18,7 @@ export default function CreatePostPage() {
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 	const [isDraftValid, setIsDraftValid] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
-	const [topicOptions, setTopicOptions] = useState<Topic[] | null>(null);
+	const [topicOptions, setTopicOptions] = useState<TopicResponse[] | null>(null);
 	const [selectedTopicId, setSelectedTopicId] = useState<number | null>(null);
 
 	const navigate = useNavigate();
@@ -39,7 +39,7 @@ export default function CreatePostPage() {
 				throw new Error(errorbody.message);
 			}
 
-			const data: Topic[] = await response.json();
+			const data: TopicResponse[] = await response.json();
 
 			setTopicOptions(data);
 		} catch (error) {
@@ -49,7 +49,7 @@ export default function CreatePostPage() {
 
 	const selectTopic = async() => {
 		if (queryID === null || topicOptions === null) return null;
-		
+
 		setSelectedTopicId(Number(queryID));
 		validate(title, body, Number(queryID));
 	}

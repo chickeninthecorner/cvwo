@@ -153,6 +153,7 @@ func handlePostPosts(w http.ResponseWriter, r *http.Request) {
 	}
 	defer tx.Rollback(r.Context())
 
+	// === Add post
 	var postID int
 	err = tx.QueryRow(r.Context(), `
 		INSERT INTO posts (user_id, topic_id, title, body)
@@ -165,9 +166,11 @@ func handlePostPosts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// === Update topic information
 	_, err = tx.Exec(r.Context(), `
 		UPDATE topics
-		SET post_count = post_count + 1
+		SET post_count = post_count + 1,
+			activity_at = now()
 		WHERE id = ($1);`, reqBody.TopicID)
 	if err != nil {
 		slog.Error("handlePostPosts: Exec", "err", err)

@@ -13,7 +13,7 @@ func handleGetTopics(w http.ResponseWriter, r *http.Request) {
 	resBody := []Topic{}
 
 	rows, err := pool.Query(r.Context(), `
-		SELECT id, name, description, post_count
+		SELECT id, name, description, post_count, activity_at
 		FROM topics
 		ORDER BY name;`)
 	if err != nil {
@@ -25,7 +25,7 @@ func handleGetTopics(w http.ResponseWriter, r *http.Request) {
 
 	for rows.Next() {
 		var topic Topic
-		err := rows.Scan(&topic.ID, &topic.Name, &topic.Description, &topic.PostCount)
+		err := rows.Scan(&topic.ID, &topic.Name, &topic.Description, &topic.PostCount, &topic.ActivityAt)
 		if err != nil {
 			slog.Error("handleGetTopics: Scan", "err", err)
 			writeMessage(w, "Error getting topics", http.StatusInternalServerError)

@@ -29,7 +29,6 @@ func handlePostComments(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// === Begin transaction
 	tx, err := pool.Begin(r.Context())
 	if err != nil {
 		slog.Error("handlePostComments: Begin", "err", err)
@@ -38,7 +37,6 @@ func handlePostComments(w http.ResponseWriter, r *http.Request) {
 	}
 	defer tx.Rollback(r.Context())
 
-	// === Insert comments
 	var commentID int
 	err = tx.QueryRow(r.Context(), `
 		INSERT INTO comments (
@@ -54,14 +52,13 @@ func handlePostComments(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// === Update post infromation
-	_, err = tx.Exec(r.Context(), `
-		UPDATE posts 
-		SET	comment_count = comment_count + 1,
-			activity_at = now()
-		WHERE id = ($1);`, reqBody.PostID)
+	var topicID int
+	err = tx.QueryRow(r.Context(), `
+		SELECT topic_id
+		FROM posts
+		WHERE id = ($1);`, reqBody.PostID).Scan(&topicID)
 	if err != nil {
-		slog.Error("handlePostComments: Exec", "err", err)
+		slog.Error("handlePostComments: QueryRow", "err", err)
 		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
 		return
 	}
@@ -78,6 +75,29 @@ func handlePostComments(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+
+	// === Update post infromation
+	_, err = tx.Exec(r.Context(), `
+		UPDATE posts 
+		SET	comment_count = comment_count + 1,
+			activity_at = now()
+		WHERE id = ($1);`, reqBody.PostID)
+	if err != nil {
+		slog.Error("handlePostComments: Exec", "err", err)
+		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
+		return
+	}
+
+	// === Update topic information
+	// _, err = tx.Exec(r.Context(), `
+	// 	UPDATE topics
+	// 	SET	activity_at = now()
+	// 	WHERE id = ($1);`, topicID)
+	// if err != nil {
+	// 	slog.Error("handlePostComments: Exec", "err", err)
+	// 	writeMessage(w, "Error posting comment", http.StatusInternalServerError)
+	// 	return
+	// }
 
 	// === Commit
 	err = tx.Commit(r.Context())

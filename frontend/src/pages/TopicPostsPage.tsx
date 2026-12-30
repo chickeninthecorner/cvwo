@@ -6,7 +6,7 @@ import type { PostResponse, PostData } from '../utils/post.js'
 import { useNavigate, useParams } from "react-router-dom"
 import { CurrentProfileContext } from "../App.js"
 import type { MessageResponse } from "../utils/utils.js"
-import type { Topic } from "../utils/topic.js"
+import type { TopicResponse } from "../utils/topic.js"
 import { PostListHeader } from "../components/PostBox.js"
 
 export default function TopicPosts() {
@@ -14,7 +14,7 @@ export default function TopicPosts() {
     
     const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
 
-    const [topic, setTopic] = useState<Topic | null>(null);
+    const [topic, setTopic] = useState<TopicResponse | null>(null);
     const [postsData, setPostsData] = useState<PostData[] | null>(null);
 	const [topicErrorMsg, setTopicErrorMsg] = useState<string | null>(null);
     const [postsErrorMsg, setPostsErrorMsg] = useState<string | null>(null);
@@ -36,7 +36,7 @@ export default function TopicPosts() {
 				throw new Error(errorbody.message);
             }
 
-			const data: Topic = await response.json();
+			const data: TopicResponse = await response.json();
 
             setTopic(data);
         } catch (error) {

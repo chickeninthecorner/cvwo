@@ -2,8 +2,10 @@ import { useEffect, useState, useContext } from "react"
 import { Typography, Alert } from '@mui/material'
 import { CurrentProfileContext } from "../App.js"
 import TopicBox, { TopicListHeader } from "../components/TopicBox.js"
-import type { Topic } from "../utils/topic.js"
+import type { TopicResponse } from "../utils/topic.js"
 import type { MessageResponse } from "../utils/utils.js"
+import { unpackTopics } from "../utils/topic.js"
+import type { Topic } from "../utils/topic.js"
 
 export default function TopicsPage() {
 	const [_currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
@@ -25,9 +27,9 @@ export default function TopicsPage() {
 				throw new Error(errorbody.message);
 			}
 
-			const data: Topic[] = await response.json();
+			const data: TopicResponse[] = await response.json();
 
-			setTopics(data);
+			setTopics(unpackTopics(data));
 		} catch (error) {
 			setErrorMsg((error as Error).message);
 		}

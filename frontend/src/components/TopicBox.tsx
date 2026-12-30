@@ -3,14 +3,16 @@ import { Link } from 'react-router-dom'
 import { Typography, Box, } from '@mui/material'
 import type { Topic } from '../utils/topic.js';
 import ArticleIcon from '@mui/icons-material/Article';
+import { getConvenientElapsedString } from '../utils/utils.js';
 
-const columns = '56px minmax(0, 1fr) 150px';
+const columns = '56px minmax(0, 1fr) 150px 100px';
 
 export function TopicListHeader() {
 	return (
 		<Box sx={{display: 'grid', gridTemplateColumns: columns, padding: 1, paddingLeft: 2, paddingRight: 2, bgcolor: 'primary.dark', color: 'white'}}>
 			<Typography variant='subtitle2' sx={{gridColumn: 'span 2'}}>Topics</Typography>
 			<Typography variant='subtitle2' align='center'>Posts</Typography>
+			<Typography variant='subtitle2'>Last activity</Typography>
 		</Box>
 	);
 }
@@ -46,6 +48,7 @@ export default function TopicBoxProps({ topic }: TopicBoxProps) {
 			</Box>
 
 			<Typography align='center'>{topic.postCount}</Typography>
+			<Typography>{getConvenientElapsedString(topic.activityAt, loadDate)}</Typography>
 		</Box>
 	);
 }

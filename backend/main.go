@@ -77,10 +77,11 @@ type PostRating struct {
 }
 
 type Topic struct {
-	ID          int    `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	PostCount   int    `json:"postCount"`
+	ID          int       `json:"id"`
+	Name        string    `json:"name"`
+	Description string    `json:"description"`
+	PostCount   int       `json:"postCount"`
+	ActivityAt  time.Time `json:"activityAt"`
 }
 
 func main() {
