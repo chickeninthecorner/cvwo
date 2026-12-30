@@ -84,7 +84,7 @@ export default function TopicPosts() {
             </>}
             {topicErrorMsg !== null && <Alert severity="error">{topicErrorMsg}</Alert>}
             <Stack spacing={1} direction='row' sx={{marginBottom: 2}}>
-                <TextField fullWidth label="Search" onChange={handleSearchChange}/>
+                <TextField fullWidth label={`Search ${topic !== null ? `in ${topic.name}` : ""}`} onChange={handleSearchChange}/>
                 <Button variant="contained" onClick={() => searchPosts()}>Search</Button>
             </Stack>
             <Stack sx={{marginBottom: 2}}>
@@ -93,7 +93,7 @@ export default function TopicPosts() {
                     size='large' 
                     disabled={currentProfile === null}
                     onClick={() => navigate(`/posts/new?topic=${id}`)}>
-                        Create a post
+                        Create a post {topic !== null ? `in ${topic.name}` : ""}
                 </Button>
             </Stack>
             {postsData !== null && <>
