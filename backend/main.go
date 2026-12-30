@@ -13,17 +13,9 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type Login struct {
-	HashedPassword string
-	SessionToken   string
-	CSRFToken      string
-	ExpiredAt      time.Time
-}
-
-type Credentials struct {
-	Username string `json:"username"`
-	Password string `json:"password"`
-}
+var pool *pgxpool.Pool
+var authError = errors.New("Unauthorized")
+var expiredError = errors.New("Session expired")
 
 type Message struct {
 	Message string `json:"message"`
@@ -31,57 +23,6 @@ type Message struct {
 
 type ID struct {
 	ID int `json:"id"`
-}
-
-var pool *pgxpool.Pool
-var authError = errors.New("Unauthorized")
-var expiredError = errors.New("Session expired")
-
-type Profile struct {
-	ID           int       `json:"id"`
-	Username     string    `json:"username"`
-	Contribution int       `json:"contribution"`
-	CreatedAt    time.Time `json:"createdAt"`
-}
-
-type Comment struct {
-	ID         int       `json:"id"`
-	PostID     int       `json:"postId"`
-	ParentID   *int      `json:"parentId"`
-	Profile    Profile   `json:"profile"`
-	CreatedAt  time.Time `json:"createdAt"`
-	Body       string    `json:"body"`
-	ReplyCount int       `json:"replyCount"`
-	Replies    []Comment `json:"replies"`
-}
-
-type Post struct {
-	ID           int       `json:"id"`
-	Profile      *Profile  `json:"profile"`
-	TopicID      int       `json:"topicId"`
-	CreatedAt    time.Time `json:"createdAt"`
-	ActivityAt   time.Time `json:"activityAt"`
-	Title        string    `json:"title"`
-	Body         *string   `json:"body"`
-	Rating       int       `json:"rating"`
-	CommentCount int       `json:"commentCount"`
-	Deleted      bool      `json:"deleted"`
-	Comments     []Comment `json:"comments"`
-}
-
-type PostRating struct {
-	ID     *int `json:"id"`
-	UserID int  `json:"userId"`
-	PostID int  `json:"postId"`
-	Rating int  `json:"rating"`
-}
-
-type Topic struct {
-	ID          int       `json:"id"`
-	Name        string    `json:"name"`
-	Description string    `json:"description"`
-	PostCount   int       `json:"postCount"`
-	ActivityAt  time.Time `json:"activityAt"`
 }
 
 func main() {

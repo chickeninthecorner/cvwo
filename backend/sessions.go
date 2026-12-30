@@ -8,6 +8,11 @@ import (
 	"time"
 )
 
+type Credentials struct {
+	Username string `json:"username"`
+	Password string `json:"password"`
+}
+
 func handlePostSessions(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)
 

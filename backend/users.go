@@ -6,7 +6,15 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"time"
 )
+
+type Profile struct {
+	ID           int       `json:"id"`
+	Username     string    `json:"username"`
+	Contribution int       `json:"contribution"`
+	CreatedAt    time.Time `json:"createdAt"`
+}
 
 func handlePostUsers(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)

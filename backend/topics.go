@@ -5,7 +5,16 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"time"
 )
+
+type Topic struct {
+	ID          int       `json:"id"`
+	Name        string    `json:"name"`
+	Description string    `json:"description"`
+	PostCount   int       `json:"postCount"`
+	ActivityAt  time.Time `json:"activityAt"`
+}
 
 func handleGetTopics(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)

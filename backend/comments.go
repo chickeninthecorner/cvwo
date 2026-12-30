@@ -5,7 +5,19 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"time"
 )
+
+type Comment struct {
+	ID         int       `json:"id"`
+	PostID     int       `json:"postId"`
+	ParentID   *int      `json:"parentId"`
+	Profile    Profile   `json:"profile"`
+	CreatedAt  time.Time `json:"createdAt"`
+	Body       string    `json:"body"`
+	ReplyCount int       `json:"replyCount"`
+	Replies    []Comment `json:"replies"`
+}
 
 func handlePostComments(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)

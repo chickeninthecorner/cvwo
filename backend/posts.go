@@ -10,9 +10,31 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 )
+
+type Post struct {
+	ID           int       `json:"id"`
+	Profile      *Profile  `json:"profile"`
+	TopicID      int       `json:"topicId"`
+	CreatedAt    time.Time `json:"createdAt"`
+	ActivityAt   time.Time `json:"activityAt"`
+	Title        string    `json:"title"`
+	Body         *string   `json:"body"`
+	Rating       int       `json:"rating"`
+	CommentCount int       `json:"commentCount"`
+	Deleted      bool      `json:"deleted"`
+	Comments     []Comment `json:"comments"`
+}
+
+type PostRating struct {
+	ID     *int `json:"id"`
+	UserID int  `json:"userId"`
+	PostID int  `json:"postId"`
+	Rating int  `json:"rating"`
+}
 
 func getPostDetails(ctx context.Context, id int) (Post, error) {
 	// Gets post information without comments, useful for preview in home page
