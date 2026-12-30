@@ -148,7 +148,7 @@ func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
 	resBody := []Comment{}
 	rows, err := pool.Query(r.Context(), `
 		SELECT 	comments.id, comments.created_at, comments.body, comments.reply_count,
-				users.id, users.username, users.rating, users.created_at,
+				users.id, users.username, users.contribution, users.created_at,
 				comments.parent_id, comments.post_id, comments.deleted
 		FROM comments
 		INNER JOIN users ON users.id = comments.user_id
