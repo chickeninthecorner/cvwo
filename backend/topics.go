@@ -5,7 +5,6 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
-	"time"
 )
 
 type Topic struct {
@@ -23,8 +22,16 @@ func handleGetTopics(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := pool.Query(r.Context(), `
 		SELECT 	topics.id, topics.name, topics.description, topics.post_count,
-				posts.id, posts.created_at, posts.title, posts.deleted,
-				users.id, users.username
+				CASE WHEN topics.post_count = 0 THEN NULL ELSE json_build_object(
+					'id', posts.id,
+					'profile', CASE WHEN posts.deleted THEN NULL ELSE json_build_object(
+						'id', users.id,
+						'username', users.username
+					) END,
+					'createdAt', posts.created_at,
+					'title', posts.title,
+					'deleted', posts.deleted
+				) END
 		FROM topics
 		LEFT JOIN posts
 		ON topics.last_post_id = posts.id
@@ -40,36 +47,13 @@ func handleGetTopics(w http.ResponseWriter, r *http.Request) {
 
 	for rows.Next() {
 		var topic Topic
-		var (
-			postID        *int
-			postCreatedAt *time.Time
-			postTitle     *string
-			postDeleted   *bool
-			userID        *int
-			username      *string
-		)
 
 		err := rows.Scan(
-			&topic.ID, &topic.Name, &topic.Description, &topic.PostCount,
-			&postID, &postCreatedAt, &postTitle, &postDeleted,
-			&userID, &username)
+			&topic.ID, &topic.Name, &topic.Description, &topic.PostCount, &topic.LastPost)
 		if err != nil {
 			slog.Error("handleGetTopics: Scan", "err", err)
 			writeMessage(w, "Error getting topics", http.StatusInternalServerError)
 			return
-		}
-
-		if postID != nil {
-			topic.LastPost = &TopicLastPost{}
-			topic.LastPost.ID = *postID
-			topic.LastPost.CreatedAt = *postCreatedAt
-			topic.LastPost.Title = *postTitle
-			topic.LastPost.Deleted = *postDeleted
-			if !*postDeleted {
-				topic.LastPost.Profile = &MiniProfile{}
-				topic.LastPost.Profile.ID = *userID
-				topic.LastPost.Profile.Username = *username
-			}
 		}
 
 		resBody = append(resBody, topic)
