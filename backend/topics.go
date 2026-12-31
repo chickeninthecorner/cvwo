@@ -33,8 +33,14 @@ func handleGetTopics(w http.ResponseWriter, r *http.Request) {
 					'deleted', posts.deleted
 				) END
 		FROM topics
-		LEFT JOIN posts
-		ON topics.last_post_id = posts.id
+		LEFT JOIN LATERAL (
+			SELECT *
+			FROM posts
+			WHERE NOT posts.deleted AND posts.topic_id = topics.id
+			ORDER BY posts.created_at DESC
+			LIMIT 1
+		) AS posts
+		ON TRUE
 		LEFT JOIN users
 		ON posts.user_id = users.id
 		ORDER BY topics.name;`)

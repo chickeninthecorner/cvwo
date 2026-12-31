@@ -193,9 +193,8 @@ func handlePostPosts(w http.ResponseWriter, r *http.Request) {
 	// === Update topic information
 	_, err = tx.Exec(r.Context(), `
 		UPDATE topics
-		SET post_count = post_count + 1,
-			last_post_id = ($1)
-		WHERE id = ($2);`, postID, reqBody.TopicID)
+		SET post_count = post_count + 1
+		WHERE id = ($1);`, reqBody.TopicID)
 	if err != nil {
 		slog.Error("handlePostPosts: Exec", "err", err)
 		writeMessage(w, "Error submitting post", http.StatusInternalServerError)
