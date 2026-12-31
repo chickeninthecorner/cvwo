@@ -30,7 +30,7 @@ export function getConvenientElapsedString(date1: Date, date2: Date): string {
 	else if (elapsedDays < 14) {
 		return `${elapsedDays}d ago`
 	}
-	return `at ${date1.toLocaleDateString}`
+	return `at ${date1.toLocaleDateString()}`
 }
 
 // copied from w3 schools
