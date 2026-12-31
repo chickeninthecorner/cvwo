@@ -40,7 +40,7 @@ export default function TopicsPage() {
 	return (
 		<div className="body">
 			<Typography variant="h2" gutterBottom>Topics</Typography>
-			{topics !== null && <>
+			{topics !== null && topics.length > 0 && <>
 				<TopicListHeader/>
 				{topics.map((topic) => <TopicBox key={topic.id} topic={topic}/>)}
 			</>}
