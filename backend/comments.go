@@ -12,15 +12,15 @@ import (
 )
 
 type Comment struct {
-	ID         int       `json:"id"`
-	PostID     int       `json:"postId"`
-	ParentID   *int      `json:"parentId"`
-	Profile    *Profile  `json:"profile"`
-	CreatedAt  time.Time `json:"createdAt"`
-	Body       *string   `json:"body"`
-	ReplyCount int       `json:"replyCount"`
-	Replies    []Comment `json:"replies"`
-	Deleted    bool      `json:"deleted"`
+	ID         int          `json:"id"`
+	PostID     int          `json:"postId"`
+	ParentID   *int         `json:"parentId"`
+	Profile    *MiniProfile `json:"profile"`
+	CreatedAt  time.Time    `json:"createdAt"`
+	Body       *string      `json:"body"`
+	ReplyCount int          `json:"replyCount"`
+	Replies    []Comment    `json:"replies"`
+	Deleted    bool         `json:"deleted"`
 }
 
 func handlePostComments(w http.ResponseWriter, r *http.Request) {
@@ -148,7 +148,7 @@ func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
 	resBody := []Comment{}
 	rows, err := pool.Query(r.Context(), `
 		SELECT 	comments.id, comments.created_at, comments.body, comments.reply_count,
-				users.id, users.username, users.contribution, users.created_at,
+				users.id, users.username,
 				comments.parent_id, comments.post_id, comments.deleted
 		FROM comments
 		INNER JOIN users ON users.id = comments.user_id
@@ -162,10 +162,10 @@ func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 
 	for rows.Next() {
-		comment := Comment{Profile: &Profile{}}
+		comment := Comment{Profile: &MiniProfile{}}
 		err := rows.Scan(
 			&comment.ID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount,
-			&comment.Profile.ID, &comment.Profile.Username, &comment.Profile.Contribution, &comment.Profile.CreatedAt,
+			&comment.Profile.ID, &comment.Profile.Username,
 			&comment.ParentID, &comment.PostID, &comment.Deleted)
 		if err != nil {
 			slog.Error("handleGetCommentsID: Scan", "commentID", id, "err", err)

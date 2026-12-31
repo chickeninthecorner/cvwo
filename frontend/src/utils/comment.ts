@@ -1,11 +1,10 @@
-import { unpackProfile } from "./profile";
-import type { ProfileData, ProfileResponse } from "./profile";
+import type { MiniProfile } from "./profile";
 
 export interface CommentResponse {
 	id: number;
 	postId: number;
 	parentId: null | number;
-	profile: ProfileResponse | null;
+	profile: MiniProfile | null;
     createdAt: string;
     body: string | null;
 	replyCount: number;
@@ -17,7 +16,7 @@ export interface CommentData {
 	id: number;
 	postId: number;
 	parentId: null | number;
-	profile: ProfileData | null;
+	profile: MiniProfile | null;
 	createdAt: Date;
 	body: string | null;
 	replyCount: number;
@@ -28,7 +27,6 @@ export interface CommentData {
 export function unpackComments(comments: CommentResponse[]): CommentData[] {
 	return comments.map((comment) => ({
 		...comment,
-		profile: comment.profile == null ? null : unpackProfile(comment.profile),
 		createdAt: new Date(comment.createdAt),
 		replies: unpackComments(comment.replies),
 	}));

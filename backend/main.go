@@ -162,6 +162,22 @@ func getProfile(ctx context.Context, id *int) (Profile, error) {
 	return result, nil
 }
 
+func getMiniProfile(ctx context.Context, id *int) (MiniProfile, error) {
+	var result MiniProfile
+
+	if id == nil {
+		return result, nil
+	}
+
+	err := pool.QueryRow(ctx, "SELECT id, username FROM users WHERE id = ($1)", id).
+		Scan(&result.ID, &result.Username)
+	if err != nil {
+		return result, fmt.Errorf("getMiniProfile: %w", err)
+	}
+
+	return result, nil
+}
+
 func writeMessage(w http.ResponseWriter, message string, statusCode int) error {
 	w.WriteHeader(statusCode)
 
