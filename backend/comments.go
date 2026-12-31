@@ -162,7 +162,7 @@ func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 
 	for rows.Next() {
-		var comment Comment
+		comment := Comment{Profile: &Profile{}}
 		err := rows.Scan(
 			&comment.ID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount,
 			&comment.Profile.ID, &comment.Profile.Username, &comment.Profile.Contribution, &comment.Profile.CreatedAt,
