@@ -12,9 +12,10 @@ import ArrowUpIcon from '@mui/icons-material/ArrowUpward'
 import ArrowDownward from '@mui/icons-material/ArrowDownward'
 import type { IdResponse, MessageResponse } from "../utils/utils"
 import { getCookie, getCharacterCount, getConvenientElapsedString } from "../utils/utils"
+import { getCommentChildIdsByParentIdMap, getCommentByIdMap } from "../utils/comment"
 
 export default function PostPage() {
-    const { id } = useParams();
+    const postId = useParams().id;
 
     const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
 
@@ -32,11 +33,13 @@ export default function PostPage() {
 
     const csrfToken = getCookie("csrf_token");
     const disabledRatingButtons = currentProfile === null || currentRatingData === null || postData === null || postData.profile === null || currentProfile.id === postData.profile.id;
+    const commentById = postData === null ? null : getCommentByIdMap(new Map<number, CommentData>(), postData.comments)
+    const commentChildIdByParentId = postData === null ? null : getCommentChildIdsByParentIdMap(new Map<number | string, number[]>(), postData.comments)
 
     const fetchPostData = async () => {
         try {
             const response = await fetch(
-                `http://localhost:8080/api/posts/${id}`,
+                `http://localhost:8080/api/posts/${postId}`,
                 {
                     method: "GET",
                 },
@@ -59,7 +62,7 @@ export default function PostPage() {
     const fetchCurrentRatingData = async () => {
         try {
             const response = await fetch(
-                `http://localhost:8080/api/posts/${id}/ratings/current`,
+                `http://localhost:8080/api/posts/${postId}/ratings/current`,
                 {
                     method: "GET",
                     credentials: "include",
@@ -100,7 +103,7 @@ export default function PostPage() {
             }
 
             const response = await fetch(
-                `http://localhost:8080/api/posts/${id}/ratings`,
+                `http://localhost:8080/api/posts/${postId}/ratings`,
                 {
                     method: "PUT",
                     credentials: "include",
@@ -111,7 +114,7 @@ export default function PostPage() {
                     body: JSON.stringify({
                         id: null,
                         user_id: currentProfile.id,
-                        post_id: Number(id),
+                        post_id: Number(postId),
                         rating: rating,
                     })
                 },
@@ -125,7 +128,7 @@ export default function PostPage() {
 			setCurrentRatingData({
                 id: null,
                 user_id: currentProfile.id,
-                post_id: Number(id),
+                post_id: Number(postId),
                 rating: rating,
             });
             setPostData({...postData, rating: postData.rating - currentRatingData.rating + rating});
@@ -137,7 +140,7 @@ export default function PostPage() {
     const handlePostDelete = async () => {
         try {
             const response = await fetch(
-                `http://localhost:8080/api/posts/${id}`,
+                `http://localhost:8080/api/posts/${postId}`,
                 {
                     method: "DELETE",
                     credentials: "include",
@@ -194,7 +197,6 @@ export default function PostPage() {
                 createdAt: new Date(),
                 body: commentDraft,
                 replyCount: 0,
-                replies: [],
                 deleted: false,
             }
 
@@ -299,18 +301,21 @@ export default function PostPage() {
                         </Stack>
                     </Collapse>
                 </Box>
-                <TransitionGroup>
+                {commentChildIdByParentId !== null && commentById !== null && <TransitionGroup>
                     {
-                        postData.comments.map((comment, _) => (
-                            <Collapse key={comment.id}>
+                        (commentChildIdByParentId.get("root") as number[]).map((id) => (
+                            <Collapse key={id}>
                                 <CommentBox 
-                                    commentData={comment}
+                                    commentId={id}
+                                    postId={Number(postId)}
+                                    commentChildIdByParentId={commentChildIdByParentId}
+                                    commentById={commentById}
                                     depth={0}
                                 />
                             </Collapse>
                         ))
                     }
-                </TransitionGroup>
+                </TransitionGroup>}
             </>}
             
         </div>

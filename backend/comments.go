@@ -2,13 +2,12 @@ package main
 
 import (
 	"encoding/json"
-	"errors"
+	// "errors"
 	"io"
 	"log/slog"
 	"net/http"
 	"time"
-
-	"github.com/jackc/pgx/v5"
+	// "github.com/jackc/pgx/v5"
 )
 
 type Comment struct {
@@ -19,7 +18,6 @@ type Comment struct {
 	CreatedAt  time.Time    `json:"createdAt"`
 	Body       *string      `json:"body"`
 	ReplyCount int          `json:"replyCount"`
-	Replies    []Comment    `json:"replies"`
 	Deleted    bool         `json:"deleted"`
 }
 
@@ -139,106 +137,105 @@ func handlePostComments(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
-	setResponseHeaders(w, r)
+	// setResponseHeaders(w, r)
 
-	// === Get comment id
-	id := r.PathValue("id")
+	// // === Get comment id
+	// id := r.PathValue("id")
 
-	// === Get replies
-	resBody := []Comment{}
-	rows, err := pool.Query(r.Context(), `
-		SELECT 	comments.id, comments.created_at, comments.body, comments.reply_count,
-				users.id, users.username,
-				comments.parent_id, comments.post_id, comments.deleted
-		FROM comments
-		INNER JOIN users ON users.id = comments.user_id
-		WHERE comments.parent_id = $1
-		ORDER BY comments.created_at DESC`, id)
-	if err != nil {
-		slog.Error("handleGetCommentsID: Query", "commentID", id, "err", err)
-		writeMessage(w, "Error getting replies", http.StatusInternalServerError)
-		return
-	}
-	defer rows.Close()
+	// // === Get replies
+	// resBody := []Comment{}
+	// rows, err := pool.Query(r.Context(), `
+	// 	SELECT 	comments.id, comments.created_at, comments.body, comments.reply_count,
+	// 			users.id, users.username,
+	// 			comments.parent_id, comments.post_id, comments.deleted
+	// 	FROM comments
+	// 	INNER JOIN users ON users.id = comments.user_id
+	// 	WHERE comments.parent_id = $1
+	// 	ORDER BY comments.created_at DESC`, id)
+	// if err != nil {
+	// 	slog.Error("handleGetCommentsID: Query", "commentID", id, "err", err)
+	// 	writeMessage(w, "Error getting replies", http.StatusInternalServerError)
+	// 	return
+	// }
+	// defer rows.Close()
 
-	for rows.Next() {
-		comment := Comment{Profile: &MiniProfile{}}
-		err := rows.Scan(
-			&comment.ID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount,
-			&comment.Profile.ID, &comment.Profile.Username,
-			&comment.ParentID, &comment.PostID, &comment.Deleted)
-		if err != nil {
-			slog.Error("handleGetCommentsID: Scan", "commentID", id, "err", err)
-			writeMessage(w, "Error getting replies", http.StatusInternalServerError)
-			return
-		}
-		// TODO
-		comment.Replies = []Comment{}
-		if comment.Deleted {
-			comment.Profile = nil
-			comment.Body = nil
-		}
+	// for rows.Next() {
+	// 	comment := Comment{Profile: &MiniProfile{}}
+	// 	err := rows.Scan(
+	// 		&comment.ID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount,
+	// 		&comment.Profile.ID, &comment.Profile.Username,
+	// 		&comment.ParentID, &comment.PostID, &comment.Deleted)
+	// 	if err != nil {
+	// 		slog.Error("handleGetCommentsID: Scan", "commentID", id, "err", err)
+	// 		writeMessage(w, "Error getting replies", http.StatusInternalServerError)
+	// 		return
+	// 	}
+	// 	// TODO
+	// 	if comment.Deleted {
+	// 		comment.Profile = nil
+	// 		comment.Body = nil
+	// 	}
 
-		resBody = append(resBody, comment)
-	}
+	// 	resBody = append(resBody, comment)
+	// }
 
-	if err := rows.Err(); err != nil {
-		slog.Error("handleGetCommentsID: Err", "err", err)
-		writeMessage(w, "Error getting replies", http.StatusInternalServerError)
-		return
-	}
-	rows.Close()
+	// if err := rows.Err(); err != nil {
+	// 	slog.Error("handleGetCommentsID: Err", "err", err)
+	// 	writeMessage(w, "Error getting replies", http.StatusInternalServerError)
+	// 	return
+	// }
+	// rows.Close()
 
-	// === Encode in JSON
-	marshalledResBody, err := json.Marshal(resBody)
-	if err != nil {
-		slog.Error("handleGetCommentsID: Marshal", "err", err)
-		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
-		return
-	}
+	// // === Encode in JSON
+	// marshalledResBody, err := json.Marshal(resBody)
+	// if err != nil {
+	// 	slog.Error("handleGetCommentsID: Marshal", "err", err)
+	// 	writeMessage(w, "Error encoding response", http.StatusInternalServerError)
+	// 	return
+	// }
 
-	// === Respond
-	w.Write(marshalledResBody)
+	// // === Respond
+	// w.Write(marshalledResBody)
 }
 
 func handleDeleteCommentsID(w http.ResponseWriter, r *http.Request) {
-	setResponseHeaders(w, r)
+	// setResponseHeaders(w, r)
 
-	userID, err := authenticate(r)
-	if err != nil {
-		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
-		return
-	}
+	// userID, err := authenticate(r)
+	// if err != nil {
+	// 	writeMessage(w, "Error authenticating", http.StatusUnauthorized)
+	// 	return
+	// }
 
-	commentID := r.PathValue("id")
+	// commentID := r.PathValue("id")
 
-	var authorID int
+	// var authorID int
 
-	err = pool.QueryRow(r.Context(), `
-		SELECT user_id 
-		FROM comments 
-		WHERE id = $1`, commentID).Scan(&authorID)
-	if errors.Is(err, pgx.ErrNoRows) {
-		writeMessage(w, "Comment doesn't exist", http.StatusNotFound)
-		return
-	} else if err != nil {
-		slog.Error("handleDeleteCommentsID: Scan", "err", err)
-		writeMessage(w, "Error deleting comment", http.StatusInternalServerError)
-		return
-	}
+	// err = pool.QueryRow(r.Context(), `
+	// 	SELECT user_id
+	// 	FROM comments
+	// 	WHERE id = $1`, commentID).Scan(&authorID)
+	// if errors.Is(err, pgx.ErrNoRows) {
+	// 	writeMessage(w, "Comment doesn't exist", http.StatusNotFound)
+	// 	return
+	// } else if err != nil {
+	// 	slog.Error("handleDeleteCommentsID: Scan", "err", err)
+	// 	writeMessage(w, "Error deleting comment", http.StatusInternalServerError)
+	// 	return
+	// }
 
-	if userID != authorID {
-		writeMessage(w, "Cannot delete a comment you didn't create", http.StatusUnauthorized)
-		return
-	}
+	// if userID != authorID {
+	// 	writeMessage(w, "Cannot delete a comment you didn't create", http.StatusUnauthorized)
+	// 	return
+	// }
 
-	_, err = pool.Exec(r.Context(), `
-		UPDATE comments
-		SET deleted = TRUE
-		WHERE id = ($1)`, commentID)
-	if err != nil {
-		slog.Error("handleDeleteCommentsID: Scan", "err", err)
-		writeMessage(w, "Error deleting comment", http.StatusInternalServerError)
-		return
-	}
+	// _, err = pool.Exec(r.Context(), `
+	// 	UPDATE comments
+	// 	SET deleted = TRUE
+	// 	WHERE id = ($1)`, commentID)
+	// if err != nil {
+	// 	slog.Error("handleDeleteCommentsID: Scan", "err", err)
+	// 	writeMessage(w, "Error deleting comment", http.StatusInternalServerError)
+	// 	return
+	// }
 }

@@ -8,7 +8,6 @@ export interface CommentResponse {
     createdAt: string;
     body: string | null;
 	replyCount: number;
-    replies: CommentResponse[];
 	deleted: boolean;
 }
 
@@ -20,7 +19,6 @@ export interface CommentData {
 	createdAt: Date;
 	body: string | null;
 	replyCount: number;
-    replies: CommentData[];
 	deleted: boolean;
 }
 
@@ -28,6 +26,37 @@ export function unpackComments(comments: CommentResponse[]): CommentData[] {
 	return comments.map((comment) => ({
 		...comment,
 		createdAt: new Date(comment.createdAt),
-		replies: unpackComments(comment.replies),
 	}));
+}
+
+export function getCommentChildIdsByParentIdMap(oldMap: Map<number | string, number[]>, comments: CommentData[]): Map<number | string, number[]>{
+	const result = new Map(oldMap);
+
+	if (!result.has("root")) {
+		result.set("root", []);
+	}
+
+	comments.forEach((element) => {
+		if (element.parentId === null) {
+			result.get("root")!.push(element.id);
+			return;
+		}
+
+		if (!result.has(element.parentId)) {
+			result.set(element.parentId, []);
+		}
+		result.get(element.parentId)!.push(element.id);
+	})
+
+	return result;
+}
+
+export function getCommentByIdMap(oldMap: Map<number, CommentData>, comments: CommentData[]): Map<number, CommentData>{
+	const result = new Map(oldMap);
+
+	comments.forEach((element) => {
+		result.set(element.id, element);
+	})
+
+	return result;
 }
