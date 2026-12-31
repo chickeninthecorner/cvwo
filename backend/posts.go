@@ -100,7 +100,8 @@ func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 		FROM users
 		INNER JOIN posts
 		ON posts.user_id = users.id
-		WHERE posts.title LIKE CONCAT('%', ($1)::text ,'%')
+		WHERE posts.title LIKE CONCAT('%', ($1)::text ,'%') 
+		AND NOT posts.deleted
 		ORDER BY posts.activity_at DESC;`, search)
 	if err != nil {
 		slog.Error("handleGetPosts: Query", "err", err)
@@ -111,21 +112,14 @@ func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 
 	for rows.Next() {
 		post := Post{Profile: &Profile{}}
-		deleted := false
+
 		err := rows.Scan(&post.ID, &post.Profile.ID, &post.Profile.Username, &post.Profile.Contribution,
 			&post.CreatedAt, &post.ActivityAt, &post.Title, &post.Body,
-			&post.CommentCount, &post.Rating, &deleted, &post.TopicID)
+			&post.CommentCount, &post.Rating, &post.Deleted, &post.TopicID)
 		if err != nil {
 			slog.Error("handleGetPosts: Scan", "err", err)
 			writeMessage(w, "Error getting posts", http.StatusInternalServerError)
 			return
-		}
-
-		if deleted {
-			post.Body = nil
-			post.Profile = nil
-		} else {
-			*post.Body = truncateBody(*post.Body, 300, 5)
 		}
 
 		resBody = append(resBody, post)
