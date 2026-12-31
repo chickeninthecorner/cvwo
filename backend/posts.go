@@ -237,11 +237,12 @@ func handleDeletePostsID(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var postAuthorID int
+	var topicID int
 	err = pool.QueryRow(r.Context(), `
-		SELECT user_id
+		SELECT user_id, topic_id
 		FROM posts
 		WHERE id = ($1)`, postID).
-		Scan(&postAuthorID)
+		Scan(&postAuthorID, &topicID)
 	if err != nil {
 		slog.Error("handleDeletePostsID: Scan", "err", err)
 		writeMessage(w, "Error deleting post", http.StatusInternalServerError)
@@ -252,12 +253,38 @@ func handleDeletePostsID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err = pool.Exec(r.Context(), `
+	tx, err := pool.Begin(r.Context())
+	if err != nil {
+		slog.Error("handleDeletePostsID: Begin", "err", err)
+		writeMessage(w, "Error deleting post", http.StatusInternalServerError)
+		return
+	}
+	defer tx.Rollback(r.Context())
+
+	_, err = tx.Exec(r.Context(), `
 		UPDATE posts
 		SET deleted = TRUE
 		WHERE id = ($1)`, postID)
 	if err != nil {
 		slog.Error("handleDeletePostsID: Exec", "err", err)
+		writeMessage(w, "Error deleting post", http.StatusInternalServerError)
+		return
+	}
+
+	// === Update topic information
+	_, err = tx.Exec(r.Context(), `
+		UPDATE topics
+		SET post_count = post_count - 1
+		WHERE id = ($1)`, topicID)
+	if err != nil {
+		slog.Error("handleDeletePostsID: Exec", "err", err)
+		writeMessage(w, "Error deleting post", http.StatusInternalServerError)
+		return
+	}
+
+	err = tx.Commit(r.Context())
+	if err != nil {
+		slog.Error("handleDeletePostsID: Commit", "err", err)
 		writeMessage(w, "Error deleting post", http.StatusInternalServerError)
 		return
 	}
