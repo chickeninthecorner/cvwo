@@ -7,7 +7,7 @@ import CommentBox from "../components/CommentBox"
 import { CurrentProfileContext } from "../App"
 import type { PostResponse, PostData } from '../utils/post'
 import type { CommentData } from "../utils/comment"
-import type { PostRatingResponse } from "../utils/post_ratings"
+import type { PostRating } from "../utils/post_ratings"
 import ArrowUpIcon from '@mui/icons-material/ArrowUpward'
 import ArrowDownward from '@mui/icons-material/ArrowDownward'
 import type { IdResponse, MessageResponse } from "../utils/utils"
@@ -28,7 +28,7 @@ export default function PostPage() {
     const [isSubmittingComment, setIsSubmittingComment] = useState(false);
     const [commentErrorMsg, setCommentErrorMsg] = useState<string | null>(null);
     const [isCommentDraftValid, setIsCommentDraftValid] = useState(false);
-    const [currentRatingData, setCurrentRatingData] = useState<null | PostRatingResponse>(null);
+    const [currentRatingData, setCurrentRatingData] = useState<null | PostRating>(null);
     const [ratingErrorMsg, setRatingErrorMsg] = useState<string | null>(null); 
     const [loadDate, _setLoadDate] = useState(new Date());
     const [commentById, setCommentById] = useState<null | Map<number, CommentData>>(null);
@@ -83,7 +83,7 @@ export default function PostPage() {
 				throw new Error(errorbody.message);
             }
 
-			const data: PostRatingResponse = await response.json();
+			const data: PostRating = await response.json();
 
             setCurrentRatingData(data);
         } catch (error) {
