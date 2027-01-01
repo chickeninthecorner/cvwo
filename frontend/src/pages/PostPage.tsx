@@ -1,7 +1,7 @@
 import { useEffect, useState, useContext } from "react"
 import { useParams, Link, useNavigate } from "react-router-dom"
 import { TransitionGroup } from "react-transition-group"
-import { TextField, Typography, Button, Stack, Box, Alert, Collapse } from '@mui/material'
+import { TextField, Typography, Button, IconButton, Stack, Box, Alert, Collapse } from '@mui/material'
 import { unpackPost } from "../utils/post"
 import CommentBox from "../components/CommentBox"
 import { CurrentProfileContext } from "../App"
@@ -178,7 +178,7 @@ export default function PostPage() {
             }
 
 			setCurrentRatingData({
-                id: null,
+                id: -1, // dummy
                 user_id: currentProfile.id,
                 post_id: Number(postId),
                 rating: rating,
@@ -298,28 +298,28 @@ export default function PostPage() {
                     Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}
                 </Typography>
                 <Typography variant='h4' gutterBottom>{postData.title}</Typography>
-                <Typography variant='body1' gutterBottom sx={{whiteSpace: 'pre-line', marginBottom: 3}}>
+                <Typography variant='body1' gutterBottom sx={{whiteSpace: 'pre-line', marginBottom: 1}}>
                     {postData.body === null ? "(deleted)" : postData.body}
                 </Typography>
-                <Stack direction='row' spacing={2} sx={{marginBottom: 1, alignItems: 'center', width: '100%'}}>
-                    <Button 
+                <Stack direction='row' spacing={2} sx={{marginBottom: 1, alignItems: 'center'}}>
+                    <IconButton 
+                        sx={{color: currentRatingData === null || currentRatingData.rating != 1 ? "gray" : "primary.main"}}
                         disabled={disabledRatingButtons}
-                        variant={currentRatingData === null || currentRatingData.rating != 1 ? "outlined" : "contained"}
-                        startIcon={<ArrowUpIcon/>}
                         onClick={() => {handleRatingSubmit(1)}}>
-                            Like
-                    </Button>
-                    <Typography variant='caption'>
-                        {`Rating: ${postData.rating > 0 ? "+" : ""}${postData.rating}`}
-                    </Typography>
-                    <Button 
+                            <ArrowUpIcon/>
+                    </IconButton>
+                    <Box sx={{minWidth: 30, textAlign: 'center'}}>
+                        <Typography variant='body2'>
+                            {`${postData.rating > 0 ? "+" : ""}${postData.rating}`}
+                        </Typography>
+                    </Box>
+                    <IconButton 
+                        sx={{color: currentRatingData === null || currentRatingData.rating != -1 ? "gray" : "primary.error"}}
                         color='error' 
                         disabled={disabledRatingButtons}
-                        variant={currentRatingData === null || currentRatingData.rating != -1 ? "outlined" : "contained"}
-                        endIcon={<ArrowDownward/>}
                         onClick={() => {handleRatingSubmit(-1)}}>
-                            Dislike
-                    </Button>
+                            <ArrowDownward/>
+                    </IconButton>
                     {postData.profile != null && currentProfile != null && postData.profile.id == currentProfile.id && <Button color='error' sx={{marginLeft: 'auto !important'}} onClick={() => {handlePostDelete()}}>
                         Delete
                     </Button>}
