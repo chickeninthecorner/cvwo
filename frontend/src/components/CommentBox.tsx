@@ -159,9 +159,9 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 					{isReplyBoxShown ? 'Collapse' : 'Reply'}
 				</Button>
 				{showLoadMoreReplies && <Button onClick={() => handleLoadReplies()}>Load more replies</Button>}
-				{/* {comment.replies.length > 0 && <Button onClick={() => setIsRepliesShown(!isRepliesShown)}>
+				{commentChildIdByParentId.has(commentId) && <Button onClick={() => setIsRepliesShown(!isRepliesShown)}>
 					{isRepliesShown ? "Collapse replies" : "Expand replies"}
-				</Button>} */}
+				</Button>}
 				{isReplyBoxShown && <Button 
 					sx={{marginLeft: 'auto'}}
 					onClick={handleReplySubmit} 
