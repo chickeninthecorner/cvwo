@@ -5,7 +5,8 @@ import { CurrentProfileContext } from '../App.js';
 import { TransitionGroup } from 'react-transition-group';
 import { getCharacterCount, getCookie, getConvenientElapsedString } from '../utils/utils.js';
 import type { MessageResponse, IdResponse } from '../utils/utils.js';
-import type { CommentData } from '../utils/comment.js';
+import type { CommentData, CommentResponse } from '../utils/comment.js';
+import { unpackComments } from '../utils/comment.js';
 
 interface CommentBoxProps {
 	commentId: number;
@@ -13,11 +14,10 @@ interface CommentBoxProps {
 	commentChildIdByParentId: Map<number | string, number[]>;
 	commentById: Map<number, CommentData>;
 	depth: number;
-	fetchRepliesHandler: Function;
-	addClientCommentHandler: Function;
+	addCommentsForClientHandler: Function;
 }
 
-export default function CommentBox({commentId, postId, commentChildIdByParentId, commentById, depth, fetchRepliesHandler, addClientCommentHandler: addClientCommentHandler}: CommentBoxProps) {
+export default function CommentBox({commentId, postId, commentChildIdByParentId, commentById, depth, addCommentsForClientHandler}: CommentBoxProps) {
 	const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
 
 	const [commentErrorMsg, setCommentErrorMsg] = useState<string | null>(null);
@@ -42,8 +42,6 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 		(!commentChildIdByParentId.has(commentId) &&
 		comment.replyCount > 0)
 	
-	
-
 	const handleReplyDraftChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setReplyDraft(e.target.value);
 		if (e.target.value == "") {
@@ -100,13 +98,40 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
             setReplyDraft("");
             setReplyErrorMsg(null);
 			setIsReplyBoxShown(false);
-			addClientCommentHandler(newComment);
+			addCommentsForClientHandler([newComment]);
         }
         catch (error) {
             setReplyErrorMsg((error as Error).message);
         }
         setIsSubmittingReply(false);
 	}
+
+	const handleLoadReplies = async () => {
+		try {
+			if (commentById === null || commentChildIdByParentId === null) {
+				throw new Error("Cannot fetch replies without comment data");
+			}
+
+			const response = await fetch(
+				`http://localhost:8080/api/comments/${commentId}`,
+				{
+					method: "GET",
+				},
+			);
+
+			if (!response.ok) {
+				const errorbody: MessageResponse = await response.json();
+				throw new Error(errorbody.message);
+			}
+
+			const data: CommentResponse[] = await response.json();
+			const unpackedData = unpackComments(data);
+
+			addCommentsForClientHandler(unpackedData);
+		} catch (error) {
+			setCommentErrorMsg((error as Error).message);
+		}
+	};
 
 	return (
 		<Box className={className} sx={{...sx, marginLeft: depth == 0 ? 0 : Math.max(5 - depth / 2, 0.5)}}>
@@ -133,7 +158,7 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 				<Button disabled={currentProfile === null} onClick={() => setIsReplyBoxShown(!isReplyBoxShown)}>
 					{isReplyBoxShown ? 'Collapse' : 'Reply'}
 				</Button>
-				{showLoadMoreReplies && <Button onClick={() => fetchRepliesHandler(commentId)}>Load more replies</Button>}
+				{showLoadMoreReplies && <Button onClick={() => handleLoadReplies()}>Load more replies</Button>}
 				{/* {comment.replies.length > 0 && <Button onClick={() => setIsRepliesShown(!isRepliesShown)}>
 					{isRepliesShown ? "Collapse replies" : "Expand replies"}
 				</Button>} */}
@@ -157,8 +182,7 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 						commentChildIdByParentId={commentChildIdByParentId}
 						commentById={commentById}
 						depth={depth + 1}
-						fetchRepliesHandler={fetchRepliesHandler}
-						addClientCommentHandler={addClientCommentHandler}
+						addCommentsForClientHandler={addCommentsForClientHandler}
 						/>
 					</Collapse>
 				)}

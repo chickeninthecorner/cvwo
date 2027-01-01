@@ -90,41 +90,13 @@ export default function PostPage() {
         }
     };
 
-    const fetchReplies = async (commentId: number) => {
-        try {
-            if (commentById === null || commentChildIdByParentId === null) {
-                throw new Error("Cannot fetch replies without comment data");
-            }
-
-            const response = await fetch(
-                `http://localhost:8080/api/comments/${commentId}`,
-                {
-                    method: "GET",
-                },
-            );
-
-            if (!response.ok) {
-                const errorbody: MessageResponse = await response.json();
-				throw new Error(errorbody.message);
-            }
-
-			const data: CommentResponse[] = await response.json();
-            const unpackedData = unpackComments(data);
-			
-			setCommentById(getCommentByIdMap(commentById, unpackedData));
-            setCommentChildIdByParentId(getCommentChildIdsByParentIdMap(commentChildIdByParentId, unpackedData));
-        } catch (error) {
-            setCommentErrorMsg((error as Error).message);
-        }
-    };
-
-    const addClientComment = async (comment: CommentData) => { 
+    const addCommentsForClient = async (comments: CommentData[]) => { 
         if (commentById === null || commentChildIdByParentId === null) {
             throw new Error("Cannot add reply without comment data");
         }
 
-        setCommentById(getCommentByIdMap(commentById, [comment]));
-        setCommentChildIdByParentId(getCommentChildIdsByParentIdMap(commentChildIdByParentId, [comment]));
+        setCommentById(getCommentByIdMap(commentById, comments));
+        setCommentChildIdByParentId(getCommentChildIdsByParentIdMap(commentChildIdByParentId, comments));
     }
 
     const handleRatingSubmit = async (rating: number) => {
@@ -264,7 +236,7 @@ export default function PostPage() {
             setPostData({...postData, commentCount: postData.commentCount + 1});
             setCommentDraft("");
             setCommentErrorMsg(null);
-            addClientComment(newComment);
+            addCommentsForClient([newComment]);
         }
         catch (error) {
             setCommentErrorMsg((error as Error).message);
@@ -352,8 +324,7 @@ export default function PostPage() {
                                     commentChildIdByParentId={commentChildIdByParentId}
                                     commentById={commentById}
                                     depth={0}
-                                    fetchRepliesHandler={fetchReplies}
-                                    addClientCommentHandler={addClientComment}
+                                    addCommentsForClientHandler={addCommentsForClient}
                                 />
                             </Collapse>
                         ))
