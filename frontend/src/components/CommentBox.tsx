@@ -33,9 +33,9 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 	const csrfToken = getCookie("csrf_token");
 	const className = depth > 0 ? 'comment-box__reply' : '';
 	const sx = {
-		p: 2, 
-		border: depth == 0 ? '1px solid grey' : '',
-		paddingBottom: depth == 0 ? 2 : 0,
+		marginBottom: depth == 0 ? 2 : 0,
+		paddingLeft: depth == 0 ? 1 : 3,
+		paddingTop: depth == 0 ? 0 : 1,
 	}
 	const comment = commentById.get(commentId) as CommentData;
 	const canDeleteComment = currentProfile !== null && comment.profile !== null && currentProfile.id === comment.profile.id;
