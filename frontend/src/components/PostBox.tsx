@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom'
 import { Typography, Box } from '@mui/material'
 import type { PostData } from '../utils/post.js';
 import { getConvenientElapsedString } from '../utils/utils.js';
+import LightBulbIcon from '@mui/icons-material/Lightbulb';
 
-const columns = 'minmax(0, 1fr) 100px 150px 100px';
+const columns = '56px minmax(0, 1fr) 150px 150px 200px';
 
 export function PostListHeader() {
 	return (
 		<Box sx={{display: 'grid', gridTemplateColumns: columns, padding: 1, paddingLeft: 2, paddingRight: 2, bgcolor: 'primary.dark', color: 'white'}}>
-			<Typography variant='subtitle2' >Posts</Typography>
+			<Typography variant='subtitle2' sx={{gridColumn: 'span 2'}}>Posts</Typography>
 			<Typography variant='subtitle2' align='center'>Rating</Typography>
 			<Typography variant='subtitle2' align='center'>Comments</Typography>
 			<Typography variant='subtitle2'>Last activity</Typography>
@@ -25,7 +26,10 @@ export default function PostBox({ postData }: PostBoxProps) {
 	const [loadDate] = useState(new Date());
 
 	return (
-		<Box sx={{display: 'grid', gridTemplateColumns: columns, alignItems: 'center', padding: 2, border: '1px solid', borderColor: 'primary.dark', borderTop: 0}}>
+		<Box sx={{display: 'grid', gridTemplateColumns: columns, alignItems: 'center', padding: 1, border: '1px solid', borderColor: 'primary.dark', borderTop: 0}}>
+			<Box sx={{justifySelf: 'center'}} >
+				<LightBulbIcon/>
+			</Box>
 			<Box>
 				<Typography variant='subtitle1' 
 					sx={{display: '-webkit-box',
@@ -44,7 +48,7 @@ export default function PostBox({ postData }: PostBoxProps) {
 						{postData.body === null ? "(deleted)" : postData.body}
 				</Typography>
 				<Typography variant='caption'>
-					Posted by {postData.profile === null ? "(deleted)" : <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link>} {getConvenientElapsedString(postData.createdAt, loadDate)}
+					{postData.profile === null ? "(deleted)" : <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link>} • Posted {getConvenientElapsedString(postData.createdAt, loadDate)}
 				</Typography>
 			</Box>
 

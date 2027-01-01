@@ -7,6 +7,7 @@ import { getCharacterCount, getCookie, getConvenientElapsedString } from '../uti
 import type { MessageResponse, IdResponse } from '../utils/utils.js';
 import type { CommentData, CommentResponse } from '../utils/comment.js';
 import { unpackComments } from '../utils/comment.js';
+import { BorderBottom, BorderColor } from '@mui/icons-material';
 
 interface CommentBoxProps {
 	commentId: number;
@@ -34,8 +35,11 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 	const className = depth > 0 ? 'comment-box__reply' : '';
 	const sx = {
 		marginBottom: depth == 0 ? 2 : 0,
-		paddingLeft: depth == 0 ? 1 : 3,
-		paddingTop: depth == 0 ? 0 : 1,
+		paddingLeft: depth == 0 ? 0 : 3,
+		paddingTop: depth == 0 ? 0 : 2,
+		paddingBottom: depth == 0 ? 2 : 0,
+		borderBottom: depth == 0 ? '1px solid' : 0,
+		borderBottomColor: '#D3D3D3',
 	}
 	const comment = commentById.get(commentId) as CommentData;
 	const canDeleteComment = currentProfile !== null && comment.profile !== null && currentProfile.id === comment.profile.id;
@@ -159,7 +163,7 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 	return (
 		<Box className={className} sx={{...sx, marginLeft: depth == 0 ? 0 : Math.max(5 - depth / 2, 0.5)}}>
 			<Typography variant='caption'>
-                Posted by {comment.profile === null ? "(deleted)" : <Link to={`/users/${comment.profile.id}`}>{comment.profile.username}</Link>} at {getConvenientElapsedString(comment.createdAt, loadDate)}
+                {comment.profile === null ? "(deleted)" : <Link to={`/users/${comment.profile.id}`}>{comment.profile.username}</Link>} • {getConvenientElapsedString(comment.createdAt, loadDate)}
             </Typography>
             <Typography variant='body1' gutterBottom sx={{whiteSpace: 'pre-line'}}>
 				{comment.body === null ? "(deleted)" : comment.body}

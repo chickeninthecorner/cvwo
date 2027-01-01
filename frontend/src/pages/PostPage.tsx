@@ -293,11 +293,11 @@ export default function PostPage() {
         <div className="body">
             {postErrorMsg !== null && <Alert severity="error">{postErrorMsg}</Alert>}
             {postData !== null && <>
-                <Typography variant='h2'>{postData.title}</Typography>
                 <Typography variant='caption'>
-                    Posted by {postData.profile === null ? "(deleted)" : <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link>}  {getConvenientElapsedString(postData.createdAt, loadDate)}. 
-                    Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}.
+                    {postData.profile === null ? "(deleted)" : <Link to={`/users/${postData.profile.id}`}>{postData.profile.username}</Link>} • Posted {getConvenientElapsedString(postData.createdAt, loadDate)} • 
+                    Last activity {getConvenientElapsedString(postData.activityAt, loadDate)}
                 </Typography>
+                <Typography variant='h4' gutterBottom>{postData.title}</Typography>
                 <Typography variant='body1' gutterBottom sx={{whiteSpace: 'pre-line', marginBottom: 3}}>
                     {postData.body === null ? "(deleted)" : postData.body}
                 </Typography>

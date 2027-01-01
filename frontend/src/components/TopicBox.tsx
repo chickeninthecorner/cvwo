@@ -5,7 +5,7 @@ import type { Topic } from '../utils/topic.js';
 import ArticleIcon from '@mui/icons-material/Article';
 import { getConvenientElapsedString } from '../utils/utils.js';
 
-const columns = '56px minmax(0, 1fr) 150px 300px';
+const columns = '56px minmax(0, 1fr) 150px 200px';
 
 export function TopicListHeader() {
 	return (
@@ -60,7 +60,7 @@ export default function TopicBoxProps({ topic }: TopicBoxProps) {
 							<Link to={`/posts/${topic.lastPost.id}`}>{topic.lastPost.title}</Link>
 					</Typography>
 					<Typography variant='caption'>
-						Posted by {topic.lastPost.profile === null ? "(deleted)" : <Link to={`/users/${topic.lastPost.profile.id}`}>{topic.lastPost.profile.username}</Link>} {getConvenientElapsedString(topic.lastPost.createdAt, loadDate)}
+						{topic.lastPost.profile === null ? "(deleted)" : <Link to={`/users/${topic.lastPost.profile.id}`}>{topic.lastPost.profile.username}</Link>} • Posted {getConvenientElapsedString(topic.lastPost.createdAt, loadDate)}
 					</Typography>
 				</>}
 			</Box>
