@@ -103,6 +103,9 @@ func main() {
 	mux.HandleFunc(
 		"GET /api/comments/{id}",
 		handleGetCommentsID)
+	mux.HandleFunc(
+		"DELETE /api/comments/{id}",
+		handleDeleteCommentsID)
 
 	log.Fatal(http.ListenAndServe(":8080", mux))
 }

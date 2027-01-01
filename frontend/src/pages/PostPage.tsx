@@ -21,6 +21,7 @@ export default function PostPage() {
 
     const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
 
+    const [state, setState] = useState(0);
     const [postData, setPostData] = useState<PostData | null>(null);
 	const [postErrorMsg, setPostErrorMsg] = useState<string | null>(null);
     const [commentDraft, setCommentDraft] = useState("");
@@ -97,6 +98,23 @@ export default function PostPage() {
 
         setCommentById(getCommentByIdMap(commentById, comments));
         setCommentChildIdByParentId(getCommentChildIdsByParentIdMap(commentChildIdByParentId, comments));
+    }
+
+    const deleteCommentForClient = async (id: number) => { 
+        if (commentById === null || commentChildIdByParentId === null) {
+            throw new Error("Cannot add reply without comment data");
+        }
+
+        const comment = commentById.get(id)
+        if (comment === undefined) {
+            throw new Error("Cannot add reply without comment data");
+        }
+        comment.body = null;
+        comment.profile = null;
+        comment.deleted = true;
+
+        setCommentById(commentById);
+        setState(state + 1); // needed to rerender. passing the same object to the setter doesn't work
     }
 
     const handleRatingSubmit = async (rating: number) => {
@@ -325,6 +343,7 @@ export default function PostPage() {
                                     commentById={commentById}
                                     depth={0}
                                     addCommentsForClientHandler={addCommentsForClient}
+                                    deleteCommentForClientHandler={deleteCommentForClient}
                                 />
                             </Collapse>
                         ))

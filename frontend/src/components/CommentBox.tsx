@@ -15,9 +15,10 @@ interface CommentBoxProps {
 	commentById: Map<number, CommentData>;
 	depth: number;
 	addCommentsForClientHandler: Function;
+	deleteCommentForClientHandler: Function;
 }
 
-export default function CommentBox({commentId, postId, commentChildIdByParentId, commentById, depth, addCommentsForClientHandler}: CommentBoxProps) {
+export default function CommentBox({commentId, postId, commentChildIdByParentId, commentById, depth, addCommentsForClientHandler, deleteCommentForClientHandler}: CommentBoxProps) {
 	const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
 
 	const [commentErrorMsg, setCommentErrorMsg] = useState<string | null>(null);
@@ -37,22 +38,23 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 		paddingBottom: depth == 0 ? 2 : 0,
 	}
 	const comment = commentById.get(commentId) as CommentData;
+	const canDeleteComment = currentProfile !== null && comment.profile !== null && currentProfile.id === comment.profile.id;
 	const showLoadMoreReplies = (commentChildIdByParentId.has(commentId) &&
 		comment.replyCount > (commentChildIdByParentId.get(commentId) as number[]).length) ||
 		(!commentChildIdByParentId.has(commentId) &&
-		comment.replyCount > 0)
+		comment.replyCount > 0);
 	
 	const handleReplyDraftChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setReplyDraft(e.target.value);
 		if (e.target.value == "") {
 			setReplyErrorMsg(null);
 			setIsReplyDraftValid(false);
-			return
+			return;
 		}
 		if (getCharacterCount(e.target.value) < 10) {
 			setReplyErrorMsg("A reply must have at least 10 characters");
 			setIsReplyDraftValid(false);
-			return
+			return;
 		}
 		setReplyErrorMsg(null);
 		setIsReplyDraftValid(true);
@@ -61,7 +63,7 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 	const handleReplySubmit = async () => {
         setIsSubmittingReply(true);
         if (currentProfile === null) {
-            throw new Error('Cannot comment on a post with no profile')
+            throw new Error('Cannot comment on a post with no profile');
         }
         try {
             const newComment: CommentData = {
@@ -108,10 +110,6 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 
 	const handleLoadReplies = async () => {
 		try {
-			if (commentById === null || commentChildIdByParentId === null) {
-				throw new Error("Cannot fetch replies without comment data");
-			}
-
 			const response = await fetch(
 				`http://localhost:8080/api/comments/${commentId}`,
 				{
@@ -133,13 +131,38 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 		}
 	};
 
+	const handleDeleteComment = async () => {
+		try {
+			const response = await fetch(
+				`http://localhost:8080/api/comments/${commentId}`,
+				{
+					method: "DELETE",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-Token": csrfToken,
+                    },
+				},
+			);
+
+			if (!response.ok) {
+				const errorbody: MessageResponse = await response.json();
+				throw new Error(errorbody.message);
+			}
+
+			deleteCommentForClientHandler(commentId);
+		} catch (error) {
+			setCommentErrorMsg((error as Error).message);
+		}
+	};
+
 	return (
 		<Box className={className} sx={{...sx, marginLeft: depth == 0 ? 0 : Math.max(5 - depth / 2, 0.5)}}>
 			<Typography variant='caption'>
                 Posted by {comment.profile === null ? "(deleted)" : <Link to={`/users/${comment.profile.id}`}>{comment.profile.username}</Link>} at {getConvenientElapsedString(comment.createdAt, loadDate)}
             </Typography>
             <Typography variant='body1' gutterBottom sx={{whiteSpace: 'pre-line'}}>
-				{comment.body}
+				{comment.body === null ? "(deleted)" : comment.body}
 			</Typography>
 			<Collapse in={isReplyBoxShown}>
 				<TextField
@@ -155,12 +178,15 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 				<Alert sx={{paddingTop: 1}} severity="error">{replyErrorMsg}</Alert>
 			</Collapse>
 			<Stack direction='row' sx={{gap: 3}}>
-				<Button disabled={currentProfile === null} onClick={() => setIsReplyBoxShown(!isReplyBoxShown)}>
+				{!comment.deleted && <Button disabled={currentProfile === null } onClick={() => setIsReplyBoxShown(!isReplyBoxShown)}>
 					{isReplyBoxShown ? 'Collapse' : 'Reply'}
-				</Button>
+				</Button>}
 				{showLoadMoreReplies && <Button onClick={() => handleLoadReplies()}>Load more replies</Button>}
 				{commentChildIdByParentId.has(commentId) && <Button onClick={() => setIsRepliesShown(!isRepliesShown)}>
 					{isRepliesShown ? "Collapse replies" : "Expand replies"}
+				</Button>}
+				{canDeleteComment && <Button color='error' onClick={() => handleDeleteComment()}>
+					Delete
 				</Button>}
 				{isReplyBoxShown && <Button 
 					sx={{marginLeft: 'auto'}}
@@ -183,6 +209,7 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 						commentById={commentById}
 						depth={depth + 1}
 						addCommentsForClientHandler={addCommentsForClientHandler}
+						deleteCommentForClientHandler={deleteCommentForClientHandler}
 						/>
 					</Collapse>
 				)}

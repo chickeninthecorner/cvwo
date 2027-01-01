@@ -324,7 +324,7 @@ func handleGetPostsID(w http.ResponseWriter, r *http.Request) {
 		FROM comments
 		INNER JOIN users
 		ON comments.user_id = users.id
-		WHERE post_id = ($1) AND parent_id IS NULL
+		WHERE post_id = ($1) AND parent_id IS NULL AND NOT (comments.deleted AND comments.reply_count = 0)
 
 		UNION ALL
 
@@ -340,7 +340,7 @@ func handleGetPostsID(w http.ResponseWriter, r *http.Request) {
 		ON comments.user_id = users.id
 		INNER JOIN tree
 		ON comments.parent_id = tree.id
-		WHERE tree.depth < 2
+		WHERE tree.depth < 2 AND NOT (comments.deleted AND comments.reply_count = 0)
 	)
 	SELECT * FROM tree;`, postID)
 	if err != nil {

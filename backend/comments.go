@@ -2,12 +2,13 @@ package main
 
 import (
 	"encoding/json"
-	// "errors"
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
 	"time"
-	// "github.com/jackc/pgx/v5"
+
+	"github.com/jackc/pgx/v5"
 )
 
 type Comment struct {
@@ -50,6 +51,27 @@ func handlePostComments(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer tx.Rollback(r.Context())
+
+	if reqBody.ParentID != nil {
+		var deleted bool
+		err = pool.QueryRow(r.Context(), `
+			SELECT deleted
+			FROM comments
+			WHERE id = ($1);`, reqBody.ParentID).Scan(&deleted)
+		if errors.Is(err, pgx.ErrNoRows) {
+			writeMessage(w, "Parent comment doesn't exist", http.StatusNotFound)
+			return
+		} else if err != nil {
+			slog.Error("handlePostComments: Exec", "err", err)
+			writeMessage(w, "Error posting comment", http.StatusInternalServerError)
+			return
+		}
+
+		if deleted {
+			writeMessage(w, "Cannot reply to a deleted comment", http.StatusBadRequest)
+			return
+		}
+	}
 
 	var commentID int
 	err = tx.QueryRow(r.Context(), `
@@ -156,7 +178,7 @@ func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
 			FROM comments
 			INNER JOIN users
 			ON comments.user_id = users.id
-			WHERE parent_id = ($1)
+			WHERE parent_id = ($1) AND NOT (comments.deleted AND comments.reply_count = 0)
 
 			UNION ALL
 
@@ -172,7 +194,7 @@ func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
 			ON comments.user_id = users.id
 			INNER JOIN tree
 			ON comments.parent_id = tree.id
-			WHERE tree.depth < 2
+			WHERE tree.depth < 2 AND NOT (comments.deleted AND comments.reply_count = 0)
 		)
 		SELECT * FROM tree;`, commentID)
 	if err != nil {
@@ -214,43 +236,84 @@ func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleDeleteCommentsID(w http.ResponseWriter, r *http.Request) {
-	// setResponseHeaders(w, r)
+	setResponseHeaders(w, r)
 
-	// userID, err := authenticate(r)
-	// if err != nil {
-	// 	writeMessage(w, "Error authenticating", http.StatusUnauthorized)
-	// 	return
-	// }
+	userID, err := authenticate(r)
+	if err != nil {
+		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
+		return
+	}
 
-	// commentID := r.PathValue("id")
+	commentID := r.PathValue("id")
 
-	// var authorID int
+	var postAuthorID int
+	var postID int
+	var commentParentID *int
 
-	// err = pool.QueryRow(r.Context(), `
-	// 	SELECT user_id
-	// 	FROM comments
-	// 	WHERE id = $1`, commentID).Scan(&authorID)
-	// if errors.Is(err, pgx.ErrNoRows) {
-	// 	writeMessage(w, "Comment doesn't exist", http.StatusNotFound)
-	// 	return
-	// } else if err != nil {
-	// 	slog.Error("handleDeleteCommentsID: Scan", "err", err)
-	// 	writeMessage(w, "Error deleting comment", http.StatusInternalServerError)
-	// 	return
-	// }
+	err = pool.QueryRow(r.Context(), `
+		SELECT user_id, post_id, parent_id
+		FROM comments
+		WHERE id = $1`, commentID).Scan(&postAuthorID, &postID, &commentParentID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		writeMessage(w, "Comment doesn't exist", http.StatusNotFound)
+		return
+	} else if err != nil {
+		slog.Error("handleDeleteCommentsID: Scan", "err", err)
+		writeMessage(w, "Error deleting comment", http.StatusInternalServerError)
+		return
+	}
 
-	// if userID != authorID {
-	// 	writeMessage(w, "Cannot delete a comment you didn't create", http.StatusUnauthorized)
-	// 	return
-	// }
+	if userID != postAuthorID {
+		writeMessage(w, "Cannot delete a comment you didn't create", http.StatusUnauthorized)
+		return
+	}
 
-	// _, err = pool.Exec(r.Context(), `
-	// 	UPDATE comments
-	// 	SET deleted = TRUE
-	// 	WHERE id = ($1)`, commentID)
-	// if err != nil {
-	// 	slog.Error("handleDeleteCommentsID: Scan", "err", err)
-	// 	writeMessage(w, "Error deleting comment", http.StatusInternalServerError)
-	// 	return
-	// }
+	tx, err := pool.Begin(r.Context())
+	if err != nil {
+		slog.Error("handleDeleteCommentsID: Begin", "err", err)
+		writeMessage(w, "Error deleting comment", http.StatusInternalServerError)
+		return
+	}
+	defer tx.Rollback(r.Context())
+
+	_, err = tx.Exec(r.Context(), `
+		UPDATE comments
+		SET deleted = TRUE
+		WHERE id = ($1)`, commentID)
+	if err != nil {
+		slog.Error("handleDeleteCommentsID: Exec", "err", err)
+		writeMessage(w, "Error deleting comment", http.StatusInternalServerError)
+		return
+	}
+
+	// === Update parent comment information
+	if commentParentID != nil {
+		_, err = tx.Exec(r.Context(), `
+		UPDATE comments
+		SET reply_count = reply_count - 1
+		WHERE id = ($1)`, commentParentID)
+		if err != nil {
+			slog.Error("handleDeleteCommentsID: Exec", "err", err)
+			writeMessage(w, "Error deleting comment", http.StatusInternalServerError)
+			return
+		}
+	}
+
+	// === Update post information
+	_, err = tx.Exec(r.Context(), `
+		UPDATE posts
+		SET comment_count = comment_count - 1
+		WHERE id = ($1)`, postID)
+	if err != nil {
+		slog.Error("handleDeleteCommentsID: Exec", "err", err)
+		writeMessage(w, "Error deleting comment", http.StatusInternalServerError)
+		return
+	}
+
+	err = tx.Commit(r.Context())
+	if err != nil {
+		slog.Error("handleDeleteCommentsID: Commit", "err", err)
+		writeMessage(w, "Error posting comment", http.StatusInternalServerError)
+		return
+	}
 }
