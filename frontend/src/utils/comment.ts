@@ -38,15 +38,15 @@ export function getCommentChildIdsByParentIdMap(oldMap: Map<number | string, num
 
 	comments.forEach((element) => {
 		if (element.parentId === null) {
-			result.get("root")!.push(element.id);
+			result.get("root")!.unshift(element.id);
 			return;
 		}
 
 		if (!result.has(element.parentId)) {
 			result.set(element.parentId, []);
 		}
-		result.get(element.parentId)!.push(element.id);
-	})
+		result.get(element.parentId)!.unshift(element.id);
+	});
 
 	return result;
 }
