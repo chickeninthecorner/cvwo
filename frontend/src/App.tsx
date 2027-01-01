@@ -114,6 +114,7 @@ export default function App() {
 
             const data: ProfileResponse = await response.json();
             setCurrentProfile(unpackProfile(data));
+            console.log(unpackProfile(data));
         } catch (error) {
             console.log(error);
         }

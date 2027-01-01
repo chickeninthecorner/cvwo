@@ -37,7 +37,16 @@ export default function PostPage() {
     const navigate = useNavigate();
 
     const csrfToken = getCookie("csrf_token");
-    const disabledRatingButtons = currentProfile === null || currentRatingData === null || postData === null || postData.profile === null || currentProfile.id === postData.profile.id;
+    const disabledRatingButtons = currentProfile === null || 
+        currentRatingData === null ||
+        postData === null ||
+        postData.profile === null ||
+        currentProfile.id === postData.profile.id;
+    const canDeletePost = currentProfile != null &&
+        ((postData != null && postData.profile != null &&
+        postData.profile.id == currentProfile.id) || 
+        currentProfile.accessLevel === "admin");
+        
 
     const fetchPostData = async () => {
         try {
@@ -324,7 +333,7 @@ export default function PostPage() {
                         onClick={() => {handleRatingSubmit(-1)}}>
                             <ArrowDownward/>
                     </IconButton>
-                    {postData.profile != null && currentProfile != null && postData.profile.id == currentProfile.id && <Button color='error' sx={{marginLeft: 'auto !important'}} onClick={() => {handlePostDelete()}}>
+                    {canDeletePost && <Button color='error' sx={{marginLeft: 'auto !important'}} onClick={() => {handlePostDelete()}}>
                         Delete
                     </Button>}
                 </Stack>

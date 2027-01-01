@@ -3,6 +3,7 @@ export interface ProfileResponse {
     username: string;
     contribution: number;
     createdAt: string;
+    accessLevel: string | null;
 }
 
 export interface ProfileData {
@@ -10,6 +11,7 @@ export interface ProfileData {
     username: string;
     contribution: number;
     createdAt: Date;
+    accessLevel: string | null;
 }
 
 export interface MiniProfile {
@@ -19,9 +21,7 @@ export interface MiniProfile {
 
 export function unpackProfile(profile: ProfileResponse): ProfileData {
     return {
-        id: profile.id,
-        username: profile.username,
-        contribution: profile.contribution,
+        ...profile,
         createdAt: new Date(profile.createdAt),
     }
 }

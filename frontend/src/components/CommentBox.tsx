@@ -42,7 +42,11 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 		borderBottomColor: '#D3D3D3',
 	}
 	const comment = commentById.get(commentId) as CommentData;
-	const canDeleteComment = currentProfile !== null && comment.profile !== null && currentProfile.id === comment.profile.id;
+	const canDeleteComment = currentProfile !== null &&
+		!comment.deleted && 
+		((comment.profile !== null 
+		&& currentProfile.id === comment.profile.id) || 
+		currentProfile.accessLevel === "admin");
 	const showLoadMoreReplies = (commentChildIdByParentId.has(commentId) &&
 		comment.replyCount > (commentChildIdByParentId.get(commentId) as number[]).length) ||
 		(!commentChildIdByParentId.has(commentId) &&

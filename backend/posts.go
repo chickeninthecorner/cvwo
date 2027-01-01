@@ -147,7 +147,7 @@ func handleGetPosts(w http.ResponseWriter, r *http.Request) {
 func handlePostPosts(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)
 
-	userID, err := authenticate(r)
+	userID, _, err := authenticate(r)
 	if err != nil {
 		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
 		return
@@ -223,7 +223,7 @@ func handlePostPosts(w http.ResponseWriter, r *http.Request) {
 func handleDeletePostsID(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)
 
-	userID, err := authenticate(r)
+	userID, accessLevel, err := authenticate(r)
 	if err != nil {
 		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
 		return
@@ -248,7 +248,7 @@ func handleDeletePostsID(w http.ResponseWriter, r *http.Request) {
 		writeMessage(w, "Error deleting post", http.StatusInternalServerError)
 		return
 	}
-	if userID != postAuthorID {
+	if userID != postAuthorID && accessLevel != "admin" {
 		writeMessage(w, "Cannot delete a post you didn't create", http.StatusUnauthorized)
 		return
 	}
@@ -384,7 +384,7 @@ func handleGetPostsID(w http.ResponseWriter, r *http.Request) {
 func handlePutPostsIDRatings(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)
 
-	userID, err := authenticate(r)
+	userID, _, err := authenticate(r)
 	if err != nil {
 		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
 		return
@@ -504,7 +504,7 @@ func handlePutPostsIDRatings(w http.ResponseWriter, r *http.Request) {
 func handleGetPostsIDRatingsCurrent(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)
 
-	userID, err := authenticate(r)
+	userID, _, err := authenticate(r)
 	if err != nil {
 		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
 		return

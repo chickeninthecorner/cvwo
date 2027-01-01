@@ -26,7 +26,7 @@ func handlePostComments(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)
 
 	// === Authenticate and get user userID
-	userID, err := authenticate(r)
+	userID, _, err := authenticate(r)
 	if err != nil {
 		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
 		return
@@ -238,7 +238,7 @@ func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
 func handleDeleteCommentsID(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)
 
-	userID, err := authenticate(r)
+	userID, accessLevel, err := authenticate(r)
 	if err != nil {
 		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
 		return
@@ -263,7 +263,7 @@ func handleDeleteCommentsID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if userID != postAuthorID {
+	if userID != postAuthorID && accessLevel != "admin" {
 		writeMessage(w, "Cannot delete a comment you didn't create", http.StatusUnauthorized)
 		return
 	}

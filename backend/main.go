@@ -8,13 +8,12 @@ import (
 	"log"
 	"log/slog"
 	"net/http"
-	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 var pool *pgxpool.Pool
-var authError = errors.New("Unauthorized")
+var authError = errors.New("Unauthenticated")
 var expiredError = errors.New("Session expired")
 
 type Message struct {
@@ -120,33 +119,6 @@ func handleOptions(w http.ResponseWriter, r *http.Request) {
 func setResponseHeaders(w http.ResponseWriter, r *http.Request) {
 	handleOptions(w, r)
 	w.Header().Set("Content-Type", "application/json")
-}
-
-func authenticate(r *http.Request) (int, error) {
-	// === Get session token cookie
-	reqSessionTokenCookie, err := r.Cookie("session_token")
-	if err != nil {
-		return 0, authError
-	}
-
-	// === Get CSRF token
-	reqCSRFToken := r.Header.Get("X-CSRF-Token")
-
-	// === Verify information and validity
-	var dbCSRFToken string
-	var userID int
-	var expiredAt time.Time
-	err = pool.QueryRow(r.Context(), "SELECT user_id, csrf_token, expired_at FROM sessions WHERE session_token = ($1);", reqSessionTokenCookie.Value).
-		Scan(&userID, &dbCSRFToken, &expiredAt)
-
-	if err != nil || reqCSRFToken == "" || reqCSRFToken != dbCSRFToken {
-		return 0, authError
-	}
-	if expiredAt.Before(time.Now()) {
-		return 0, expiredError
-	}
-
-	return userID, nil
 }
 
 func getProfile(ctx context.Context, id *int) (Profile, error) {

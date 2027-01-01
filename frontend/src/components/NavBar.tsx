@@ -17,6 +17,7 @@ export default function NavBar() {
 	}
 
 	const token = getCookie('csrf_token');
+	const profileButtonText = currentProfile === null ? "" : currentProfile.accessLevel === "admin" ? `${currentProfile.username} (ADMIN)` : currentProfile.username;
 
 	const handleLogout = async () => {
 		try {
@@ -51,7 +52,7 @@ export default function NavBar() {
 						<Button variant="text" sx={buttonSx} onClick={() => navigate('/topics')}>Topics</Button>
 						<Button variant="text" sx={buttonSx} onClick={() => navigate('/posts')}>Posts</Button>
 						{currentProfile !== null && <>
-							<Button variant="text" sx={buttonSx} onClick={() => navigate(`/users/${currentProfile.id}`)}>{currentProfile.username}</Button>
+							<Button variant="text" sx={buttonSx} onClick={() => navigate(`/users/${currentProfile.id}`)}>{profileButtonText}</Button>
 						</>}
 						<Button variant="text" sx={{...buttonSx, marginLeft: 'auto'}} onClick={() => navigate('/signup')}>Sign up</Button>
 						{currentProfile === null && <>

@@ -14,11 +14,41 @@ type Profile struct {
 	Username     string    `json:"username"`
 	Contribution int       `json:"contribution"`
 	CreatedAt    time.Time `json:"createdAt"`
+	AccessLevel  *string   `json:"accessLevel"` // null if not own profile
 }
 
 type MiniProfile struct {
 	ID       int    `json:"id"`
 	Username string `json:"username"`
+}
+
+func authenticate(r *http.Request) (int, string, error) {
+	reqSessionTokenCookie, err := r.Cookie("session_token")
+	if err != nil {
+		return 0, "", authError
+	}
+
+	reqCSRFToken := r.Header.Get("X-CSRF-Token")
+
+	var dbCSRFToken string
+	var userID int
+	var accessLevel string
+	var expiredAt time.Time
+	err = pool.QueryRow(r.Context(), `
+		SELECT users.id, users.access_level, sessions.csrf_token, sessions.expired_at
+		FROM sessions
+		INNER JOIN users
+		ON users.id = sessions.user_id
+		WHERE session_token = ($1);`, reqSessionTokenCookie.Value).Scan(&userID, &accessLevel, &dbCSRFToken, &expiredAt)
+
+	if err != nil || reqCSRFToken == "" || reqCSRFToken != dbCSRFToken {
+		return 0, accessLevel, authError
+	}
+	if expiredAt.Before(time.Now()) {
+		return 0, accessLevel, expiredError
+	}
+
+	return userID, accessLevel, nil
 }
 
 func handlePostUsers(w http.ResponseWriter, r *http.Request) {
@@ -94,22 +124,21 @@ func handleGetUsersID(w http.ResponseWriter, r *http.Request) {
 func handleGetUsersCurrent(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)
 
-	// === Authenticate and get ID
-	id, err := authenticate(r)
+	userID, accessLevel, err := authenticate(r)
 	if err != nil {
 		writeMessage(w, "Error authenticating", http.StatusUnauthorized)
 		return
 	}
 
-	// === Get profile
-	resBody, err := getProfile(r.Context(), &id)
+	resBody, err := getProfile(r.Context(), &userID)
 	if err != nil {
 		slog.Error("handleGetUsersCurrent: getProfile", "err", err)
 		writeMessage(w, "Error getting profile", http.StatusInternalServerError)
 		return
 	}
 
-	// === Encode in JSON
+	resBody.AccessLevel = &accessLevel
+
 	marshalledResBody, err := json.Marshal(resBody)
 	if err != nil {
 		slog.Error("handleGetUsersCurrent: Marshal", "err", err)
@@ -117,7 +146,6 @@ func handleGetUsersCurrent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// === Respond
 	w.Write(marshalledResBody)
 }
 
