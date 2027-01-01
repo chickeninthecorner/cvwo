@@ -193,7 +193,7 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 				{commentChildIdByParentId.has(commentId) && <Button onClick={() => setIsRepliesShown(!isRepliesShown)}>
 					{isRepliesShown ? "Collapse replies" : "Expand replies"}
 				</Button>}
-				{canDeleteComment && <Button color='error' onClick={() => handleDeleteComment()}>
+				{canDeleteComment && <Button color='error' onClick={() => handleDeleteComment()} sx={{marginLeft: 'auto'}}>
 					Delete
 				</Button>}
 				{isReplyBoxShown && <Button 
