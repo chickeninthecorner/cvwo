@@ -137,65 +137,80 @@ func handlePostComments(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleGetCommentsID(w http.ResponseWriter, r *http.Request) {
-	// setResponseHeaders(w, r)
+	setResponseHeaders(w, r)
 
-	// // === Get comment id
-	// id := r.PathValue("id")
+	// === Get comment commentID
+	commentID := r.PathValue("id")
 
-	// // === Get replies
-	// resBody := []Comment{}
-	// rows, err := pool.Query(r.Context(), `
-	// 	SELECT 	comments.id, comments.created_at, comments.body, comments.reply_count,
-	// 			users.id, users.username,
-	// 			comments.parent_id, comments.post_id, comments.deleted
-	// 	FROM comments
-	// 	INNER JOIN users ON users.id = comments.user_id
-	// 	WHERE comments.parent_id = $1
-	// 	ORDER BY comments.created_at DESC`, id)
-	// if err != nil {
-	// 	slog.Error("handleGetCommentsID: Query", "commentID", id, "err", err)
-	// 	writeMessage(w, "Error getting replies", http.StatusInternalServerError)
-	// 	return
-	// }
-	// defer rows.Close()
+	// === Get replies
+	resBody := []Comment{}
+	rows, err := pool.Query(r.Context(), `
+		WITH RECURSIVE tree AS (
+			SELECT 	comments.id, comments.post_id, comments.parent_id, comments.created_at, 
+					comments.reply_count, comments.deleted, 0 AS depth,
+					CASE WHEN comments.deleted THEN NULL ELSE comments.body END,
+					CASE WHEN comments.deleted THEN NULL ELSE json_build_object(
+						'id', users.id,
+						'username', users.username
+					) END
+			FROM comments
+			INNER JOIN users
+			ON comments.user_id = users.id
+			WHERE parent_id = ($1)
 
-	// for rows.Next() {
-	// 	comment := Comment{Profile: &MiniProfile{}}
-	// 	err := rows.Scan(
-	// 		&comment.ID, &comment.CreatedAt, &comment.Body, &comment.ReplyCount,
-	// 		&comment.Profile.ID, &comment.Profile.Username,
-	// 		&comment.ParentID, &comment.PostID, &comment.Deleted)
-	// 	if err != nil {
-	// 		slog.Error("handleGetCommentsID: Scan", "commentID", id, "err", err)
-	// 		writeMessage(w, "Error getting replies", http.StatusInternalServerError)
-	// 		return
-	// 	}
-	// 	// TODO
-	// 	if comment.Deleted {
-	// 		comment.Profile = nil
-	// 		comment.Body = nil
-	// 	}
+			UNION ALL
 
-	// 	resBody = append(resBody, comment)
-	// }
+			SELECT 	comments.id, comments.post_id, comments.parent_id, comments.created_at,
+					comments.reply_count, comments.deleted, tree.depth + 1,
+					CASE WHEN comments.deleted THEN NULL ELSE comments.body END,
+					CASE WHEN comments.deleted THEN NULL ELSE json_build_object(
+						'id', users.id,
+						'username', users.username
+					) END
+			FROM comments
+			INNER JOIN users
+			ON comments.user_id = users.id
+			INNER JOIN tree
+			ON comments.parent_id = tree.id
+			WHERE tree.depth < 2
+		)
+		SELECT * FROM tree;`, commentID)
+	if err != nil {
+		slog.Error("handleGetCommentsID: Query", "commentID", commentID, "err", err)
+		writeMessage(w, "Error getting replies", http.StatusInternalServerError)
+		return
+	}
+	defer rows.Close()
 
-	// if err := rows.Err(); err != nil {
-	// 	slog.Error("handleGetCommentsID: Err", "err", err)
-	// 	writeMessage(w, "Error getting replies", http.StatusInternalServerError)
-	// 	return
-	// }
-	// rows.Close()
+	for rows.Next() {
+		var comment Comment
+		var _depth int
+		err := rows.Scan(&comment.ID, &comment.PostID, &comment.ParentID, &comment.CreatedAt,
+			&comment.ReplyCount, &comment.Deleted, &_depth, &comment.Body, &comment.Profile)
+		if err != nil {
+			slog.Error("handleGetPostsID: Scan", "err", err)
+			writeMessage(w, "Error getting comments", http.StatusInternalServerError)
+			return
+		}
 
-	// // === Encode in JSON
-	// marshalledResBody, err := json.Marshal(resBody)
-	// if err != nil {
-	// 	slog.Error("handleGetCommentsID: Marshal", "err", err)
-	// 	writeMessage(w, "Error encoding response", http.StatusInternalServerError)
-	// 	return
-	// }
+		resBody = append(resBody, comment)
+	}
 
-	// // === Respond
-	// w.Write(marshalledResBody)
+	if err := rows.Err(); err != nil {
+		slog.Error("handleGetPostsID: Err", "err", err)
+		writeMessage(w, "Error getting comments", http.StatusInternalServerError)
+		return
+	}
+	rows.Close()
+
+	marshalledResBody, err := json.Marshal(resBody)
+	if err != nil {
+		slog.Error("handleGetCommentsID: Marshal", "err", err)
+		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
+		return
+	}
+
+	w.Write(marshalledResBody)
 }
 
 func handleDeleteCommentsID(w http.ResponseWriter, r *http.Request) {

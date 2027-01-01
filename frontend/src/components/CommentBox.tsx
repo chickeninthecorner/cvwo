@@ -14,9 +14,10 @@ interface CommentBoxProps {
 	commentChildIdByParentId: Map<number | string, number[]>;
 	commentById: Map<number, CommentData>;
 	depth: number;
+	fetchRepliesHandler: Function;
 }
 
-export default function CommentBox({commentId: commentId, postId, commentChildIdByParentId, commentById, depth}: CommentBoxProps) {
+export default function CommentBox({commentId, postId, commentChildIdByParentId, commentById, depth, fetchRepliesHandler}: CommentBoxProps) {
 	const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
 
 	const [commentErrorMsg, setCommentErrorMsg] = useState<string | null>(null);
@@ -36,32 +37,12 @@ export default function CommentBox({commentId: commentId, postId, commentChildId
 		paddingBottom: depth == 0 ? 2 : 0,
 	}
 	const comment = commentById.get(commentId) as CommentData;
+	const showLoadMoreReplies = (commentChildIdByParentId.has(commentId) &&
+		comment.replyCount > (commentChildIdByParentId.get(commentId) as number[]).length) ||
+		(!commentChildIdByParentId.has(commentId) &&
+		comment.replyCount > 0)
 	
-	const fetchReplies = async () => {
-        try {
-            const response = await fetch(
-                `http://localhost:8080/api/comments/${commentId}`,
-                {
-                    method: "GET",
-                },
-            );
-
-            if (!response.ok) {
-                const errorbody: MessageResponse = await response.json();
-				throw new Error(errorbody.message);
-            }
-
-			const data: CommentResponse[] = await response.json();
-			
-			// const replies = unpackComments(data);
-			// const newCommentData = {...commentData};
-			// newCommentData.replies = replies;
-
-            // setCommentData(newCommentData);
-        } catch (error) {
-            setCommentErrorMsg((error as Error).message);
-        }
-    };
+	
 
 	const handleReplyDraftChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		setReplyDraft(e.target.value);
@@ -153,7 +134,7 @@ export default function CommentBox({commentId: commentId, postId, commentChildId
 				<Button disabled={currentProfile === null} onClick={() => setIsReplyBoxShown(!isReplyBoxShown)}>
 					{isReplyBoxShown ? 'Collapse' : 'Reply'}
 				</Button>
-				{/* {comment.replyCount > comment.replies.length && <Button onClick={() => fetchReplies()}>Load more replies</Button>} */}
+				{showLoadMoreReplies && <Button onClick={() => fetchRepliesHandler(commentId)}>Load more replies</Button>}
 				{/* {comment.replies.length > 0 && <Button onClick={() => setIsRepliesShown(!isRepliesShown)}>
 					{isRepliesShown ? "Collapse replies" : "Expand replies"}
 				</Button>} */}
@@ -177,6 +158,7 @@ export default function CommentBox({commentId: commentId, postId, commentChildId
 						commentChildIdByParentId={commentChildIdByParentId}
 						commentById={commentById}
 						depth={depth + 1}
+						fetchRepliesHandler={fetchRepliesHandler}
 						/>
 					</Collapse>
 				)}

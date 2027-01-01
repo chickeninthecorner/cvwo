@@ -13,6 +13,8 @@ import ArrowDownward from '@mui/icons-material/ArrowDownward'
 import type { IdResponse, MessageResponse } from "../utils/utils"
 import { getCookie, getCharacterCount, getConvenientElapsedString } from "../utils/utils"
 import { getCommentChildIdsByParentIdMap, getCommentByIdMap } from "../utils/comment"
+import { unpackComments } from "../utils/comment"
+import type { CommentResponse } from "../utils/comment"
 
 export default function PostPage() {
     const postId = useParams().id;
@@ -28,13 +30,15 @@ export default function PostPage() {
     const [currentRatingData, setCurrentRatingData] = useState<null | PostRatingResponse>(null);
     const [ratingErrorMsg, setRatingErrorMsg] = useState<string | null>(null); 
     const [loadDate, _setLoadDate] = useState(new Date());
+    const [commentById, setCommentById] = useState<null | Map<number, CommentData>>(null);
+    const [commentChildIdByParentId, setCommentChildIdByParentId] = useState<null | Map<number | string, number[]>>(null);
+    // const commentById = postData === null ? null : getCommentByIdMap(new Map<number, CommentData>(), postData.comments)
+    // const commentChildIdByParentId = postData === null ? null : getCommentChildIdsByParentIdMap(new Map<number | string, number[]>(), postData.comments)
 
     const navigate = useNavigate();
 
     const csrfToken = getCookie("csrf_token");
     const disabledRatingButtons = currentProfile === null || currentRatingData === null || postData === null || postData.profile === null || currentProfile.id === postData.profile.id;
-    const commentById = postData === null ? null : getCommentByIdMap(new Map<number, CommentData>(), postData.comments)
-    const commentChildIdByParentId = postData === null ? null : getCommentChildIdsByParentIdMap(new Map<number | string, number[]>(), postData.comments)
 
     const fetchPostData = async () => {
         try {
@@ -51,9 +55,11 @@ export default function PostPage() {
             }
 
 			const data: PostResponse = await response.json();
+            const unpackedData = unpackPost(data);
 
-            setPostData(unpackPost(data));
-            console.log(data);
+            setPostData(unpackedData);
+            setCommentById(getCommentByIdMap(new Map<number, CommentData>(), unpackedData.comments));
+            setCommentChildIdByParentId(getCommentChildIdsByParentIdMap(new Map<number | string, number[]>(), unpackedData.comments));
         } catch (error) {
             setPostErrorMsg((error as Error).message);
         }
@@ -83,6 +89,35 @@ export default function PostPage() {
             setCurrentRatingData(data);
         } catch (error) {
             setRatingErrorMsg((error as Error).message);
+        }
+    };
+
+    const fetchReplies = async (commentId: number) => {
+        try {
+            if (commentById === null || commentChildIdByParentId === null) {
+                throw new Error("aaa");
+            }
+
+            const response = await fetch(
+                `http://localhost:8080/api/comments/${commentId}`,
+                {
+                    method: "GET",
+                },
+            );
+
+            if (!response.ok) {
+                const errorbody: MessageResponse = await response.json();
+				throw new Error(errorbody.message);
+            }
+
+			const data: CommentResponse[] = await response.json();
+            const unpackedData = unpackComments(data);
+			
+			setCommentById(getCommentByIdMap(commentById, unpackedData));
+            setCommentChildIdByParentId(getCommentChildIdsByParentIdMap(commentChildIdByParentId, unpackedData));
+            console.log(unpackedData);
+        } catch (error) {
+            setCommentErrorMsg((error as Error).message);
         }
     };
 
@@ -236,7 +271,7 @@ export default function PostPage() {
         if (currentProfile !== null) {
             fetchCurrentRatingData();
         }
-    }, [currentProfile]);
+    }, []);
 
     return (
         <div className="body">
@@ -311,6 +346,7 @@ export default function PostPage() {
                                     commentChildIdByParentId={commentChildIdByParentId}
                                     commentById={commentById}
                                     depth={0}
+                                    fetchRepliesHandler={fetchReplies}
                                 />
                             </Collapse>
                         ))
