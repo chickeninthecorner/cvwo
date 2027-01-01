@@ -11,7 +11,6 @@ export default function NavBar() {
 
 	const buttonSx = {color: "white"};
 
-	// Not sure if this is the best way to handle it, fix later
 	if (setCurrentProfile == null) {
 		throw new Error("Missing CurrentProfileContext provider")
 	}

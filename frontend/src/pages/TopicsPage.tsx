@@ -2,9 +2,9 @@ import { useEffect, useState, useContext } from "react"
 import { Typography, Alert } from '@mui/material'
 import { CurrentProfileContext } from "../App.js"
 import TopicBox, { TopicListHeader } from "../components/TopicBox.js"
+import { unpackTopics } from "../utils/topic.js"
 import type { TopicResponse } from "../utils/topic.js"
 import type { MessageResponse } from "../utils/utils.js"
-import { unpackTopics } from "../utils/topic.js"
 import type { Topic } from "../utils/topic.js"
 
 export default function TopicsPage() {

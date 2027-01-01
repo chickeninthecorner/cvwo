@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom'
 import { Typography, Box } from '@mui/material'
-import type { PostData } from '../utils/post.js';
-import { getConvenientElapsedString } from '../utils/utils.js';
 import LightBulbIcon from '@mui/icons-material/Lightbulb';
+import { getConvenientElapsedString } from '../utils/utils.js';
+import type { PostData } from '../utils/post.js';
 
 const columns = '56px minmax(0, 1fr) 150px 150px 200px';
 

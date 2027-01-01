@@ -11,7 +11,7 @@ export interface CommentResponse {
 	deleted: boolean;
 }
 
-export interface CommentData {
+export interface Comment {
 	id: number;
 	postId: number;
 	parentId: null | number;
@@ -22,14 +22,14 @@ export interface CommentData {
 	deleted: boolean;
 }
 
-export function unpackComments(comments: CommentResponse[]): CommentData[] {
+export function unpackComments(comments: CommentResponse[]): Comment[] {
 	return comments.map((comment) => ({
 		...comment,
 		createdAt: new Date(comment.createdAt),
 	}));
 }
 
-export function getCommentChildIdsByParentIdMap(oldMap: Map<number | string, number[]>, comments: CommentData[]): Map<number | string, number[]>{
+export function getCommentChildIdsByParentIdMap(oldMap: Map<number | string, number[]>, comments: Comment[]): Map<number | string, number[]>{
 	const result = new Map(oldMap);
 
 	if (!result.has("root")) {
@@ -51,7 +51,7 @@ export function getCommentChildIdsByParentIdMap(oldMap: Map<number | string, num
 	return result;
 }
 
-export function getCommentByIdMap(oldMap: Map<number, CommentData>, comments: CommentData[]): Map<number, CommentData>{
+export function getCommentByIdMap(oldMap: Map<number, Comment>, comments: Comment[]): Map<number, Comment>{
 	const result = new Map(oldMap);
 
 	comments.forEach((element) => {

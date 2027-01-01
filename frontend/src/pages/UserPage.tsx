@@ -1,20 +1,22 @@
 import { useState, useEffect } from "react"
 import { useParams } from "react-router-dom";
 import { Typography, Alert, Box } from "@mui/material"
+import StarIcon from '@mui/icons-material/Star';
 import { unpackProfile } from "../utils/profile.js";
-import type { ProfileResponse, ProfileData } from "../utils/profile.js";
-import type { MessageResponse } from "../utils/utils.js";
 import { getConvenientElapsedString } from "../utils/utils.js";
 import { unpackPosts } from "../utils/post.js";
-import type { PostResponse, PostData } from "../utils/post.js";
 import PostBox, { PostListHeader } from "../components/PostBox.js";
-import StarIcon from '@mui/icons-material/Star';
+import type { PostResponse, PostData } from "../utils/post.js";
+import type { ProfileResponse, Profile } from "../utils/profile.js";
+import type { MessageResponse } from "../utils/utils.js";
+
+
 
 
 export default function UserPage() {
 	const { id } = useParams<{ id: string }>();
 
-	const [profileData, setProfileData] = useState<ProfileData | null>(null)
+	const [profileData, setProfileData] = useState<Profile | null>(null)
 	const [profileErrorMsg, setProfileErrorMsg] = useState<string | null>(null);
 	const [postErrorMsg, setPostsErrorMsg] = useState<string | null>(null);
 	const [loadDate, _setLoadDate] = useState(new Date());

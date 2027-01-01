@@ -1,5 +1,5 @@
-import type { ProfileResponse, ProfileData, MiniProfile } from "./profile";
-import { type CommentResponse, type CommentData, unpackComments } from "./comment";
+import type { ProfileResponse, Profile, MiniProfile } from "./profile";
+import { type CommentResponse, type Comment, unpackComments } from "./comment";
 import { unpackProfile } from "./profile";
 
 export interface PostResponse {
@@ -18,13 +18,13 @@ export interface PostResponse {
 
 export interface PostData {
     id: number;
-	profile: ProfileData | null;
+	profile: Profile | null;
 	topicId: number;
     title: string;
     body: string | null;
 	rating: number;
 	commentCount: number;
-	comments: CommentData[];
+	comments: Comment[];
 	deleted: boolean;
 	createdAt: Date;
 	activityAt: Date;

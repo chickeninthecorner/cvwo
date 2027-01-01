@@ -17,12 +17,12 @@ import TopicPosts from './pages/TopicPostsPage.js'
 
 import { unpackProfile } from './utils/profile.js'
 import { getCookie } from './utils/utils.js'
-import type { ProfileData, ProfileResponse } from './utils/profile.js'
+import type { Profile, ProfileResponse } from './utils/profile.js'
 import type { MessageResponse } from './utils/utils.js'
 
 import './index.css'
 
-export const CurrentProfileContext = createContext<[null | ProfileData, null | React.Dispatch<React.SetStateAction<ProfileData | null>>]>([null, null]);
+export const CurrentProfileContext = createContext<[null | Profile, null | React.Dispatch<React.SetStateAction<Profile | null>>]>([null, null]);
 
 const theme = createTheme({
     components: {
@@ -88,7 +88,7 @@ const router = createBrowserRouter([
 ]);
 
 export default function App() {
-    const [ currentProfile, setCurrentProfile ] = useState<null | ProfileData>(null);
+    const [ currentProfile, setCurrentProfile ] = useState<null | Profile>(null);
 
     const token = getCookie('csrf_token');
 

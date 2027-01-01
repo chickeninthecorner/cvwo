@@ -2,12 +2,12 @@ import { useEffect, useState, useContext } from "react"
 import { Button, Typography, Stack, TextField, Alert } from '@mui/material'
 import { unpackPosts } from "../utils/post.js"
 import PostBox from "../components/PostBox.js"
-import type { PostResponse, PostData } from '../utils/post.js'
 import { useNavigate, useParams } from "react-router-dom"
 import { CurrentProfileContext } from "../App.js"
+import { PostListHeader } from "../components/PostBox.js"
+import type { PostResponse, PostData } from '../utils/post.js'
 import type { MessageResponse } from "../utils/utils.js"
 import type { TopicResponse } from "../utils/topic.js"
-import { PostListHeader } from "../components/PostBox.js"
 
 export default function TopicPosts() {
     const { id } = useParams();

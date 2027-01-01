@@ -6,7 +6,7 @@ export interface ProfileResponse {
     accessLevel: string | null;
 }
 
-export interface ProfileData {
+export interface Profile {
     id: number;
     username: string;
     contribution: number;
@@ -19,7 +19,7 @@ export interface MiniProfile {
     username: string;
 }
 
-export function unpackProfile(profile: ProfileResponse): ProfileData {
+export function unpackProfile(profile: ProfileResponse): Profile {
     return {
         ...profile,
         createdAt: new Date(profile.createdAt),

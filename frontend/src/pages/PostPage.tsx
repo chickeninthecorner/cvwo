@@ -6,22 +6,19 @@ import { unpackPost } from "../utils/post"
 import CommentBox from "../components/CommentBox"
 import { CurrentProfileContext } from "../App"
 import type { PostResponse, PostData } from '../utils/post'
-import type { CommentData } from "../utils/comment"
+import type { Comment } from "../utils/comment"
 import type { PostRating } from "../utils/post_ratings"
 import ArrowUpIcon from '@mui/icons-material/ArrowUpward'
 import ArrowDownward from '@mui/icons-material/ArrowDownward'
 import type { IdResponse, MessageResponse } from "../utils/utils"
 import { getCookie, getCharacterCount, getConvenientElapsedString } from "../utils/utils"
 import { getCommentChildIdsByParentIdMap, getCommentByIdMap } from "../utils/comment"
-import { unpackComments } from "../utils/comment"
-import type { CommentResponse } from "../utils/comment"
 
 export default function PostPage() {
     const postId = useParams().id;
 
     const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
 
-    const [state, setState] = useState(0);
     const [postData, setPostData] = useState<PostData | null>(null);
 	const [postErrorMsg, setPostErrorMsg] = useState<string | null>(null);
     const [commentDraft, setCommentDraft] = useState("");
@@ -31,7 +28,7 @@ export default function PostPage() {
     const [currentRatingData, setCurrentRatingData] = useState<null | PostRating>(null);
     const [ratingErrorMsg, setRatingErrorMsg] = useState<string | null>(null); 
     const [loadDate, _setLoadDate] = useState(new Date());
-    const [commentById, setCommentById] = useState<null | Map<number, CommentData>>(null);
+    const [commentById, setCommentById] = useState<null | Map<number, Comment>>(null);
     const [commentChildIdByParentId, setCommentChildIdByParentId] = useState<null | Map<number | string, number[]>>(null);
 
     const navigate = useNavigate();
@@ -66,7 +63,7 @@ export default function PostPage() {
             const unpackedData = unpackPost(data);
 
             setPostData(unpackedData);
-            setCommentById(getCommentByIdMap(new Map<number, CommentData>(), unpackedData.comments));
+            setCommentById(getCommentByIdMap(new Map<number, Comment>(), unpackedData.comments));
             setCommentChildIdByParentId(getCommentChildIdsByParentIdMap(new Map<number | string, number[]>(), unpackedData.comments));
         } catch (error) {
             setPostErrorMsg((error as Error).message);
@@ -100,7 +97,7 @@ export default function PostPage() {
         }
     };
 
-    const addCommentsForClient = async (comments: CommentData[], increaseCommentCount = false) => { 
+    const addCommentsForClient = async (comments: Comment[], increaseCommentCount = false) => { 
         if (commentById === null || commentChildIdByParentId === null || postData === null) {
             throw new Error("Cannot add reply without comment/post data");
         }
@@ -250,7 +247,7 @@ export default function PostPage() {
             if (currentProfile === null) {
                 throw new Error('Cannot comment on a post with no profile')
             }
-            const newComment: CommentData = {
+            const newComment: Comment = {
                 id: -1, // dummy value
                 postId: postData.id,
                 parentId: null,

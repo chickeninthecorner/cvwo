@@ -4,16 +4,15 @@ import { Typography, Box, Button, TextField, Stack, Collapse, Alert } from '@mui
 import { CurrentProfileContext } from '../App.js';
 import { TransitionGroup } from 'react-transition-group';
 import { getCharacterCount, getCookie, getConvenientElapsedString } from '../utils/utils.js';
-import type { MessageResponse, IdResponse } from '../utils/utils.js';
-import type { CommentData, CommentResponse } from '../utils/comment.js';
 import { unpackComments } from '../utils/comment.js';
-import { BorderBottom, BorderColor } from '@mui/icons-material';
+import type { MessageResponse, IdResponse } from '../utils/utils.js';
+import type { Comment, CommentResponse } from '../utils/comment.js';
 
 interface CommentBoxProps {
 	commentId: number;
 	postId: number;
 	commentChildIdByParentId: Map<number | string, number[]>;
-	commentById: Map<number, CommentData>;
+	commentById: Map<number, Comment>;
 	depth: number;
 	addCommentsForClientHandler: Function;
 	deleteCommentForClientHandler: Function;
@@ -41,7 +40,7 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 		borderBottom: depth == 0 ? '1px solid' : 0,
 		borderBottomColor: '#D3D3D3',
 	}
-	const comment = commentById.get(commentId) as CommentData;
+	const comment = commentById.get(commentId) as Comment;
 	const canDeleteComment = currentProfile !== null &&
 		!comment.deleted && 
 		((comment.profile !== null 
@@ -74,7 +73,7 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
             throw new Error('Cannot comment on a post with no profile');
         }
         try {
-            const newComment: CommentData = {
+            const newComment: Comment = {
                 id: -1,
                 postId: postId,
                 parentId: commentId,

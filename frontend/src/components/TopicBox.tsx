@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom'
 import { Typography, Box, } from '@mui/material'
-import type { Topic } from '../utils/topic.js';
 import ArticleIcon from '@mui/icons-material/Article';
 import { getConvenientElapsedString } from '../utils/utils.js';
+import type { Topic } from '../utils/topic.js';
 
 const columns = '56px minmax(0, 1fr) 150px 200px';
 
