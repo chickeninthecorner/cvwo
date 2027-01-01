@@ -284,10 +284,14 @@ export default function PostPage() {
 
     useEffect(() => {
         fetchPostData();
+    }, []);
+
+    useEffect(() => {
         if (currentProfile !== null) {
             fetchCurrentRatingData();
         }
-    }, []);
+    }, [currentProfile]);
+
 
     return (
         <div className="body">
