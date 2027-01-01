@@ -16,13 +16,11 @@ type Credentials struct {
 func handlePostSessions(w http.ResponseWriter, r *http.Request) {
 	setResponseHeaders(w, r)
 
-	// === Read JSON response
 	byteData, _ := io.ReadAll(r.Body)
 
 	var reqBody Credentials
 	json.Unmarshal(byteData, &reqBody)
 
-	// === Validate credentials and get users id
 	var dbHashedPassword string
 	var userID int
 
@@ -33,11 +31,9 @@ func handlePostSessions(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// === Generate tokens
 	sessionToken, _ := generateToken(32)
 	csrfToken, _ := generateToken(32)
 
-	// === Set browser cookies
 	http.SetCookie(w, &http.Cookie{
 		Name:     "session_token",
 		Value:    sessionToken,
@@ -54,32 +50,28 @@ func handlePostSessions(w http.ResponseWriter, r *http.Request) {
 		Path:     "/",
 	})
 
-	// === Store session information
 	_, err = pool.Exec(r.Context(), "INSERT INTO sessions (user_id, session_token, csrf_token, expired_at) VALUES ($1, $2, $3, $4);",
 		userID, sessionToken, csrfToken, time.Now().Add(24*time.Hour))
 	if err != nil {
 		writeMessage(w, "Error logging in", http.StatusInternalServerError)
-		slog.Error("handleLogin: Exec", "err", err)
+		slog.Error("handlePostSessions: Exec", "err", err)
 		return
 	}
 
-	// === Get profile
-	resBody, err := getProfile(r.Context(), &userID)
+	resBody, err := getProfileWithAccessLevel(r.Context(), &userID)
 	if err != nil {
-		slog.Error("handleLogin: getProfile:", "err", err)
+		slog.Error("handlePostSessions: getProfile:", "err", err)
 		writeMessage(w, "Error authenticating", http.StatusInternalServerError)
 		return
 	}
 
-	// === Encode in JSON
 	marshalledResBody, err := json.Marshal(resBody)
 	if err != nil {
-		slog.Error("handleLogin: Marshal", "err", err)
+		slog.Error("handlePostSessions: Marshal", "err", err)
 		writeMessage(w, "Error encoding response", http.StatusInternalServerError)
 		return
 	}
 
-	// === Respond
 	w.Write(marshalledResBody)
 }
 
@@ -89,7 +81,6 @@ func handleDeleteSessionsCurrent(w http.ResponseWriter, r *http.Request) {
 	// === Get session token cookie
 	reqSessionTokenCookie, err := r.Cookie("session_token")
 	if err != nil {
-		slog.Warn("handlePostSessions warn", "err", err)
 		writeMessage(w, "Invalid session", http.StatusUnauthorized)
 		return
 	}
@@ -103,7 +94,6 @@ func handleDeleteSessionsCurrent(w http.ResponseWriter, r *http.Request) {
 		WHERE session_token = ($1) AND csrf_token = ($2);
 		`, reqSessionTokenCookie.Value, reqCSRFToken)
 	if err != nil {
-		slog.Warn("handlePostSessions warn", "err", err)
 		writeMessage(w, "Invalid session", http.StatusUnauthorized)
 		return
 	}

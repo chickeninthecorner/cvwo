@@ -121,22 +121,6 @@ func setResponseHeaders(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 }
 
-func getProfile(ctx context.Context, id *int) (Profile, error) {
-	var result Profile
-
-	if id == nil {
-		return result, nil
-	}
-
-	err := pool.QueryRow(ctx, "SELECT id, username, contribution, created_at FROM users WHERE id = ($1)", id).
-		Scan(&result.ID, &result.Username, &result.Contribution, &result.CreatedAt)
-	if err != nil {
-		return result, fmt.Errorf("getProfile: %w", err)
-	}
-
-	return result, nil
-}
-
 func getMiniProfile(ctx context.Context, id *int) (MiniProfile, error) {
 	var result MiniProfile
 

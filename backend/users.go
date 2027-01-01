@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -49,6 +51,38 @@ func authenticate(r *http.Request) (int, string, error) {
 	}
 
 	return userID, accessLevel, nil
+}
+
+func getProfile(ctx context.Context, id *int) (Profile, error) {
+	var result Profile
+
+	if id == nil {
+		return result, nil
+	}
+
+	err := pool.QueryRow(ctx, "SELECT id, username, contribution, created_at FROM users WHERE id = ($1)", id).
+		Scan(&result.ID, &result.Username, &result.Contribution, &result.CreatedAt)
+	if err != nil {
+		return result, fmt.Errorf("getProfile: %w", err)
+	}
+
+	return result, nil
+}
+
+func getProfileWithAccessLevel(ctx context.Context, id *int) (Profile, error) {
+	var result Profile
+
+	if id == nil {
+		return result, nil
+	}
+
+	err := pool.QueryRow(ctx, "SELECT id, username, contribution, created_at, access_level FROM users WHERE id = ($1)", id).
+		Scan(&result.ID, &result.Username, &result.Contribution, &result.CreatedAt, &result.AccessLevel)
+	if err != nil {
+		return result, fmt.Errorf("getProfile: %w", err)
+	}
+
+	return result, nil
 }
 
 func handlePostUsers(w http.ResponseWriter, r *http.Request) {
