@@ -100,7 +100,7 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
             setReplyDraft("");
             setReplyErrorMsg(null);
 			setIsReplyBoxShown(false);
-			addCommentsForClientHandler([newComment]);
+			addCommentsForClientHandler([newComment], true);
         }
         catch (error) {
             setReplyErrorMsg((error as Error).message);

@@ -91,36 +91,57 @@ export default function PostPage() {
         }
     };
 
-    const addCommentsForClient = async (comments: CommentData[]) => { 
-        if (commentById === null || commentChildIdByParentId === null) {
-            throw new Error("Cannot add reply without comment data");
+    const addCommentsForClient = async (comments: CommentData[], increaseCommentCount = false) => { 
+        if (commentById === null || commentChildIdByParentId === null || postData === null) {
+            throw new Error("Cannot add reply without comment/post data");
         }
 
+        comments.map((comment) => {
+            if (comment.parentId !== null) {
+                const parentComment = commentById.get(comment.parentId);
+                if (parentComment === undefined) {
+                    throw new Error("Cannot add reply without parent comment data");
+                }
+                if (increaseCommentCount) {
+                    parentComment.replyCount += 1;
+                }
+            }
+        })
+        
         setCommentById(getCommentByIdMap(commentById, comments));
         setCommentChildIdByParentId(getCommentChildIdsByParentIdMap(commentChildIdByParentId, comments));
+        setPostData({...postData, commentCount: postData.commentCount + (increaseCommentCount ? comments.length : 0)});
     }
 
     const deleteCommentForClient = async (id: number) => { 
-        if (commentById === null || commentChildIdByParentId === null) {
-            throw new Error("Cannot add reply without comment data");
+        if (commentById === null || commentChildIdByParentId === null || postData === null) {
+            throw new Error("Cannot add reply without comment/post data");
         }
 
-        const comment = commentById.get(id)
+        const comment = commentById.get(id);
         if (comment === undefined) {
-            throw new Error("Cannot add reply without comment data");
+            throw new Error("Cannot delete reply without comment data");
         }
         comment.body = null;
         comment.profile = null;
         comment.deleted = true;
 
+        if (comment.parentId !== null) {
+            const parentComment = commentById.get(comment.parentId);
+            if (parentComment === undefined) {
+                throw new Error("Cannot delete reply without parent comment data");
+            }
+            parentComment.replyCount -= 1;
+        }
+
         setCommentById(commentById);
-        setState(state + 1); // needed to rerender. passing the same object to the setter doesn't work
+        setPostData({...postData, commentCount: postData.commentCount - 1});
     }
 
     const handleRatingSubmit = async (rating: number) => {
         try {
             if (postData === null) {
-                throw new Error('Cannot comment on a post with no data');
+                throw new Error('Cannot comment on a post with no data/profile/rating data');
             }
             if (currentProfile === null) {
                 throw new Error('Cannot comment on a post with no profile');
@@ -251,10 +272,9 @@ export default function PostPage() {
             const data: IdResponse = await response.json();
             newComment.id = data.id;
             
-            setPostData({...postData, commentCount: postData.commentCount + 1});
             setCommentDraft("");
             setCommentErrorMsg(null);
-            addCommentsForClient([newComment]);
+            addCommentsForClient([newComment], true);
         }
         catch (error) {
             setCommentErrorMsg((error as Error).message);
