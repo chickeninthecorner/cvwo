@@ -32,8 +32,6 @@ export default function PostPage() {
     const [loadDate, _setLoadDate] = useState(new Date());
     const [commentById, setCommentById] = useState<null | Map<number, CommentData>>(null);
     const [commentChildIdByParentId, setCommentChildIdByParentId] = useState<null | Map<number | string, number[]>>(null);
-    // const commentById = postData === null ? null : getCommentByIdMap(new Map<number, CommentData>(), postData.comments)
-    // const commentChildIdByParentId = postData === null ? null : getCommentChildIdsByParentIdMap(new Map<number | string, number[]>(), postData.comments)
 
     const navigate = useNavigate();
 
@@ -95,7 +93,7 @@ export default function PostPage() {
     const fetchReplies = async (commentId: number) => {
         try {
             if (commentById === null || commentChildIdByParentId === null) {
-                throw new Error("aaa");
+                throw new Error("Cannot fetch replies without comment data");
             }
 
             const response = await fetch(
@@ -115,11 +113,19 @@ export default function PostPage() {
 			
 			setCommentById(getCommentByIdMap(commentById, unpackedData));
             setCommentChildIdByParentId(getCommentChildIdsByParentIdMap(commentChildIdByParentId, unpackedData));
-            console.log(unpackedData);
         } catch (error) {
             setCommentErrorMsg((error as Error).message);
         }
     };
+
+    const addClientComment = async (comment: CommentData) => { 
+        if (commentById === null || commentChildIdByParentId === null) {
+            throw new Error("Cannot add reply without comment data");
+        }
+
+        setCommentById(getCommentByIdMap(commentById, [comment]));
+        setCommentChildIdByParentId(getCommentChildIdsByParentIdMap(commentChildIdByParentId, [comment]));
+    }
 
     const handleRatingSubmit = async (rating: number) => {
         try {
@@ -255,10 +261,10 @@ export default function PostPage() {
             const data: IdResponse = await response.json();
             newComment.id = data.id;
             
-            postData.comments.unshift(newComment);
             setPostData({...postData, commentCount: postData.commentCount + 1});
             setCommentDraft("");
             setCommentErrorMsg(null);
+            addClientComment(newComment);
         }
         catch (error) {
             setCommentErrorMsg((error as Error).message);
@@ -347,6 +353,7 @@ export default function PostPage() {
                                     commentById={commentById}
                                     depth={0}
                                     fetchRepliesHandler={fetchReplies}
+                                    addClientCommentHandler={addClientComment}
                                 />
                             </Collapse>
                         ))

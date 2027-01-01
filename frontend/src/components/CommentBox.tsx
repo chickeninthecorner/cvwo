@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom'
 import { useState, useContext } from 'react'
 import { Typography, Box, Button, TextField, Stack, Collapse, Alert } from '@mui/material'
-import { unpackComments } from '../utils/comment.js';
 import { CurrentProfileContext } from '../App.js';
 import { TransitionGroup } from 'react-transition-group';
 import { getCharacterCount, getCookie, getConvenientElapsedString } from '../utils/utils.js';
 import type { MessageResponse, IdResponse } from '../utils/utils.js';
-import type { CommentResponse, CommentData } from '../utils/comment.js';
+import type { CommentData } from '../utils/comment.js';
 
 interface CommentBoxProps {
 	commentId: number;
@@ -15,9 +14,10 @@ interface CommentBoxProps {
 	commentById: Map<number, CommentData>;
 	depth: number;
 	fetchRepliesHandler: Function;
+	addClientCommentHandler: Function;
 }
 
-export default function CommentBox({commentId, postId, commentChildIdByParentId, commentById, depth, fetchRepliesHandler}: CommentBoxProps) {
+export default function CommentBox({commentId, postId, commentChildIdByParentId, commentById, depth, fetchRepliesHandler, addClientCommentHandler: addClientCommentHandler}: CommentBoxProps) {
 	const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
 
 	const [commentErrorMsg, setCommentErrorMsg] = useState<string | null>(null);
@@ -97,11 +97,10 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
             const data: IdResponse = await response.json();
             newComment.id = data.id;
             
-            // commentData.replies.unshift(newComment);
-            // setCommentData({...commentData, replyCount: commentData.replyCount + 1});
             setReplyDraft("");
             setReplyErrorMsg(null);
 			setIsReplyBoxShown(false);
+			addClientCommentHandler(newComment);
         }
         catch (error) {
             setReplyErrorMsg((error as Error).message);
@@ -159,6 +158,7 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 						commentById={commentById}
 						depth={depth + 1}
 						fetchRepliesHandler={fetchRepliesHandler}
+						addClientCommentHandler={addClientCommentHandler}
 						/>
 					</Collapse>
 				)}
