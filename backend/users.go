@@ -140,7 +140,7 @@ func handleGetUsersIDPosts(w http.ResponseWriter, r *http.Request) {
 		FROM users
 		INNER JOIN posts
 		ON posts.user_id = users.id
-		WHERE users.id = ($1)
+		WHERE users.id = ($1) AND NOT deleted
 		ORDER BY posts.activity_at DESC;`, userID)
 	if err != nil {
 		slog.Error("handleGetUsersIDPosts: Query", "err", err)
