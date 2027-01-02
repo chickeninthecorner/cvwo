@@ -21,7 +21,7 @@ interface TopicBoxProps {
 	topic: Topic;
 }
 
-export default function TopicBoxProps({ topic }: TopicBoxProps) {
+export function TopicBox({ topic }: TopicBoxProps) {
 	const [loadDate] = useState(new Date());
 
 	return (

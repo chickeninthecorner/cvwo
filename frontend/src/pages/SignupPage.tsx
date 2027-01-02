@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Typography, TextField, Stack, Button, Alert, Box } from "@mui/material"
-import type { MessageResponse } from "../utils/utils.js";
+import type { Message } from "../utils/utils.js";
 
 interface Credentials {
 	username: string;
@@ -34,7 +34,7 @@ export default function SignupPage() {
             );
 
 			if (!response.ok) {
-				const errorbody: MessageResponse = await response.json();
+				const errorbody: Message = await response.json();
 				throw new Error(errorbody.message);
 			}
 

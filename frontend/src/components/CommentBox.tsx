@@ -5,7 +5,7 @@ import { CurrentProfileContext } from '../App.js';
 import { TransitionGroup } from 'react-transition-group';
 import { getCharacterCount, getCookie, getConvenientElapsedString } from '../utils/utils.js';
 import { unpackComments } from '../utils/comment.js';
-import type { MessageResponse, IdResponse } from '../utils/utils.js';
+import type { Message, Id } from '../utils/utils.js';
 import type { Comment, CommentResponse } from '../utils/comment.js';
 
 interface CommentBoxProps {
@@ -97,11 +97,11 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
                 })
             
             if (!response.ok) {
-                const errorbody: MessageResponse = await response.json();
+                const errorbody: Message = await response.json();
                 throw new Error(errorbody.message);
             }
 
-            const data: IdResponse = await response.json();
+            const data: Id = await response.json();
             newComment.id = data.id;
             
             setReplyDraft("");
@@ -125,7 +125,7 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 			);
 
 			if (!response.ok) {
-				const errorbody: MessageResponse = await response.json();
+				const errorbody: Message = await response.json();
 				throw new Error(errorbody.message);
 			}
 
@@ -153,7 +153,7 @@ export default function CommentBox({commentId, postId, commentChildIdByParentId,
 			);
 
 			if (!response.ok) {
-				const errorbody: MessageResponse = await response.json();
+				const errorbody: Message = await response.json();
 				throw new Error(errorbody.message);
 			}
 

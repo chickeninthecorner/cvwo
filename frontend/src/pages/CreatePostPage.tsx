@@ -3,8 +3,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Alert, Collapse, TextField, Typography, Stack, Button, Autocomplete } from "@mui/material";
 import { CurrentProfileContext } from "../App";
 import { getCookie, getCharacterCount } from "../utils/utils";
-import type { PostData } from "../utils/post";
-import type { MessageResponse, IdResponse } from "../utils/utils";
+import type { Post } from "../utils/post";
+import type { Message, Id } from "../utils/utils";
 import type { TopicResponse } from "../utils/topic";
 
 export default function CreatePostPage() {
@@ -35,7 +35,7 @@ export default function CreatePostPage() {
 			);
 
 			if (!response.ok) {
-				const errorbody: MessageResponse = await response.json();
+				const errorbody: Message = await response.json();
 				throw new Error(errorbody.message);
 			}
 
@@ -96,7 +96,7 @@ export default function CreatePostPage() {
 			throw new Error('Cannot create a post without a topic')
 		}
 		try {
-			const postData: PostData = {
+			const postData: Post = {
 				id: -1,
 				profile: currentProfile,
 				topicId: selectedTopicId,
@@ -123,11 +123,11 @@ export default function CreatePostPage() {
 				})
 			
 			if (!response.ok) {
-				const errorbody: MessageResponse = await response.json();
+				const errorbody: Message = await response.json();
 				throw new Error(errorbody.message);
 			}
 
-			const data: IdResponse = await response.json();
+			const data: Id = await response.json();
 			const id = data.id;
 			
 			navigate(`/posts/${id}`)

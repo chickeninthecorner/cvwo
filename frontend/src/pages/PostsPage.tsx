@@ -2,16 +2,15 @@ import { useEffect, useState, useContext } from "react"
 import { useNavigate } from "react-router-dom"
 import { Button, Typography, Stack, TextField, Alert } from '@mui/material'
 import { unpackPosts } from "../utils/post.js"
-import PostBox from "../components/PostBox.js"
 import { CurrentProfileContext } from "../App.js"
-import { PostListHeader } from "../components/PostBox.js"
-import type { MessageResponse } from "../utils/utils.js"
-import type { PostResponse, PostData } from '../utils/post.js'
+import { PostListHeader, PostBox } from "../components/PostBox.js"
+import type { Message } from "../utils/utils.js"
+import type { PostResponse, Post } from '../utils/post.js'
 
 export default function PostsPage() {
     const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
 
-    const [postsData, setPostsData] = useState<PostData[] | null>(null);
+    const [postsData, setPostsData] = useState<Post[] | null>(null);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [search, setSearch] = useState("");
 
@@ -28,7 +27,7 @@ export default function PostsPage() {
             );
 
             if (!response.ok) {
-                const errorbody: MessageResponse = await response.json();
+                const errorbody: Message = await response.json();
 				throw new Error(errorbody.message);
             }
 

@@ -5,10 +5,10 @@ import StarIcon from '@mui/icons-material/Star';
 import { unpackProfile } from "../utils/profile.js";
 import { getConvenientElapsedString } from "../utils/utils.js";
 import { unpackPosts } from "../utils/post.js";
-import PostBox, { PostListHeader } from "../components/PostBox.js";
-import type { PostResponse, PostData } from "../utils/post.js";
+import { PostListHeader, PostBox } from "../components/PostBox.js";
+import type { PostResponse, Post } from "../utils/post.js";
 import type { ProfileResponse, Profile } from "../utils/profile.js";
-import type { MessageResponse } from "../utils/utils.js";
+import type { Message } from "../utils/utils.js";
 
 
 
@@ -20,7 +20,7 @@ export default function UserPage() {
 	const [profileErrorMsg, setProfileErrorMsg] = useState<string | null>(null);
 	const [postErrorMsg, setPostsErrorMsg] = useState<string | null>(null);
 	const [loadDate, _setLoadDate] = useState(new Date());
-	const [postsData, setPostsData] = useState<PostData[] | null>(null);
+	const [postsData, setPostsData] = useState<Post[] | null>(null);
 
 	const fetchProfileData = async () => {
 			try {
@@ -32,7 +32,7 @@ export default function UserPage() {
 				);
 	
 				if (!response.ok) {
-					const errorbody: MessageResponse = await response.json();
+					const errorbody: Message = await response.json();
 					throw new Error(errorbody.message);
 				}
 	
@@ -54,7 +54,7 @@ export default function UserPage() {
 			);
 
 			if (!response.ok) {
-				const errorbody: MessageResponse = await response.json();
+				const errorbody: Message = await response.json();
 				throw new Error(errorbody.message);
 			}
 

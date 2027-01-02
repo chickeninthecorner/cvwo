@@ -16,7 +16,7 @@ export interface PostResponse {
 	activityAt: string;
 }
 
-export interface PostData {
+export interface Post {
     id: number;
 	profile: Profile | null;
 	topicId: number;
@@ -30,7 +30,7 @@ export interface PostData {
 	activityAt: Date;
 }
 
-export function unpackPost(post: PostResponse, includeComments = true): PostData {
+export function unpackPost(post: PostResponse, includeComments = true): Post {
 	return {
 		id: post.id,
 		profile: post.profile === null ? null : unpackProfile(post.profile),
@@ -46,7 +46,7 @@ export function unpackPost(post: PostResponse, includeComments = true): PostData
 	};
 }
 
-export function unpackPosts(posts: PostResponse[]): PostData[] {
+export function unpackPosts(posts: PostResponse[]): Post[] {
 	return posts.map((post) => unpackPost(post, false));
 }
 

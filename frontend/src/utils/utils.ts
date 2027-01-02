@@ -1,4 +1,4 @@
-export interface IdResponse {
+export interface Id {
 	id: number;
 }
 
@@ -8,7 +8,7 @@ export function getCharacterCount(text: string) {
   return [...segmenter.segment(text)].length;
 }
 
-export interface MessageResponse {
+export interface Message {
 	message: string;
 }
 

@@ -4,7 +4,7 @@ import { Typography, TextField, Stack, Button, Alert, Box } from "@mui/material"
 import { CurrentProfileContext } from "../App.js";
 import { unpackProfile } from "../utils/profile.js";
 import type { ProfileResponse } from "../utils/profile.js";
-import type { MessageResponse } from "../utils/utils.js";
+import type { Message } from "../utils/utils.js";
 
 interface Credentials {
 	username: string;
@@ -48,7 +48,7 @@ export default function LoginPage() {
             );
 
 			if (!response.ok) {
-				const errorbody: MessageResponse = await response.json();
+				const errorbody: Message = await response.json();
 				throw new Error(errorbody.message);
 			}
 

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Typography, Box } from '@mui/material'
 import LightBulbIcon from '@mui/icons-material/Lightbulb';
 import { getConvenientElapsedString } from '../utils/utils.js';
-import type { PostData } from '../utils/post.js';
+import type { Post } from '../utils/post.js';
 
 const columns = '56px minmax(0, 1fr) 150px 150px 200px';
 
@@ -19,10 +19,10 @@ export function PostListHeader() {
 }
 
 interface PostBoxProps {
-	postData: PostData;
+	postData: Post;
 }
 
-export default function PostBox({ postData }: PostBoxProps) {
+export function PostBox({ postData }: PostBoxProps) {
 	const [loadDate] = useState(new Date());
 
 	return (

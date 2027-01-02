@@ -2,24 +2,24 @@ import { useEffect, useState, useContext } from "react"
 import { useParams, Link, useNavigate } from "react-router-dom"
 import { TransitionGroup } from "react-transition-group"
 import { TextField, Typography, Button, IconButton, Stack, Box, Alert, Collapse } from '@mui/material'
+import ArrowUpIcon from '@mui/icons-material/ArrowUpward'
+import ArrowDownward from '@mui/icons-material/ArrowDownward'
 import { unpackPost } from "../utils/post"
 import CommentBox from "../components/CommentBox"
 import { CurrentProfileContext } from "../App"
-import type { PostResponse, PostData } from '../utils/post'
-import type { Comment } from "../utils/comment"
-import type { PostRating } from "../utils/post_ratings"
-import ArrowUpIcon from '@mui/icons-material/ArrowUpward'
-import ArrowDownward from '@mui/icons-material/ArrowDownward'
-import type { IdResponse, MessageResponse } from "../utils/utils"
 import { getCookie, getCharacterCount, getConvenientElapsedString } from "../utils/utils"
 import { getCommentChildIdsByParentIdMap, getCommentByIdMap } from "../utils/comment"
+import type { Id, Message } from "../utils/utils"
+import type { PostResponse, Post } from '../utils/post'
+import type { Comment } from "../utils/comment"
+import type { PostRating } from "../utils/post_ratings"
 
 export default function PostPage() {
     const postId = useParams().id;
 
     const [currentProfile, _setCurrentProfile] = useContext(CurrentProfileContext);
 
-    const [postData, setPostData] = useState<PostData | null>(null);
+    const [postData, setPostData] = useState<Post | null>(null);
 	const [postErrorMsg, setPostErrorMsg] = useState<string | null>(null);
     const [commentDraft, setCommentDraft] = useState("");
     const [isSubmittingComment, setIsSubmittingComment] = useState(false);
@@ -55,7 +55,7 @@ export default function PostPage() {
             );
 
             if (!response.ok) {
-                const errorbody: MessageResponse = await response.json();
+                const errorbody: Message = await response.json();
 				throw new Error(errorbody.message);
             }
 
@@ -85,7 +85,7 @@ export default function PostPage() {
             );
 
             if (!response.ok) {
-                const errorbody: MessageResponse = await response.json();
+                const errorbody: Message = await response.json();
 				throw new Error(errorbody.message);
             }
 
@@ -179,7 +179,7 @@ export default function PostPage() {
             );
 
             if (!response.ok) {
-                const errorbody: MessageResponse = await response.json();
+                const errorbody: Message = await response.json();
 				throw new Error(errorbody.message);
             }
 
@@ -210,7 +210,7 @@ export default function PostPage() {
             );
 
             if (!response.ok) {
-                const errorbody: MessageResponse = await response.json();
+                const errorbody: Message = await response.json();
 				throw new Error(errorbody.message);
             }
 
@@ -271,11 +271,11 @@ export default function PostPage() {
                 })
             
             if (!response.ok) {
-                const errorbody: MessageResponse = await response.json();
+                const errorbody: Message = await response.json();
                 throw new Error(errorbody.message);
             }
 
-            const data: IdResponse = await response.json();
+            const data: Id = await response.json();
             newComment.id = data.id;
             
             setCommentDraft("");
